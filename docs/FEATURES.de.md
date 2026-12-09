@@ -90,5 +90,5 @@ Stand: **Alpha** (`3.0.0-alpha.0`). Entwickelt und getestet unter Linux.
 - Chat-Befehle von YouTube-Zuschauern werden nicht ausgeführt; der YouTube-Chat ist nur lesbar.
 - Eigene Cloud-Adressen blockt die Sicherheitsrichtlinie der App; die optionale Server-Edition gibt es noch nicht, Cloud-Sync hat also kein Gegenstück.
 - Ko-fi-Ereignisse können noch nicht ankommen (die App hat keinen Webhook-Empfänger); das Ko-fi-Overlay zeigt nur dein Widget.
-- Stream-Deck-Tasten sind über OpenDeck unter Linux bestätigt, nicht mit Elgatos eigener Software. Key Light wurde ohne das echte Gerät getestet.
+- Stream-Deck-Tasten sind über OpenDeck unter Linux bestätigt, nicht mit Elgatos eigener Software. Das Elgato Key Light ist unter Linux mit dem echten Gerät getestet.
 - OBS auf einem anderen PC wird nicht unterstützt (nur localhost).

@@ -91,5 +91,5 @@ Status: **alpha** (`3.0.0-alpha.0`). Developed and tested on Linux.
 - Chat commands from viewers on YouTube are not run; YouTube chat is read-only.
 - Custom cloud addresses are blocked by the app's security policy; the optional server edition does not exist yet, so Cloud sync has nothing to talk to.
 - Ko-fi events can not arrive yet (the app has no webhook receiver); the Ko-fi overlay only shows your widget.
-- Stream Deck keys are confirmed through OpenDeck on Linux, not with Elgato's own software. Key light support was tested without the physical device.
+- Stream Deck keys are confirmed through OpenDeck on Linux, not with Elgato's own software. The Elgato Key Light was tested with the real device on Linux.
 - OBS on another PC is not supported (localhost only).
