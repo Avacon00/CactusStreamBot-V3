@@ -1,0 +1,48 @@
+name: Fehler melden · Bug report
+description: Etwas funktioniert nicht wie erwartet. · Something does not work as expected.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Bitte keine Tokens, Passwörter, Webhook-Adressen oder Sicherungen posten** (auch nicht in Logs oder Screenshots). Schalte vor Screenshots den Streamer-Modus ein.
+        **Please do not post tokens, passwords, webhook URLs or backups** (also not in logs or screenshots). Turn on streamer mode before taking screenshots.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Steht unten links in der Seitenleiste. · Shown at the bottom left of the sidebar.
+      placeholder: 3.0.0-alpha.0
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options:
+        - Linux (.deb)
+        - Linux (AppImage)
+        - Windows (portabel · portable)
+        - Selbst gebaut · Built from source
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: Was ist passiert? · What happened?
+      description: Was hast du erwartet, was ist stattdessen passiert? · What did you expect, what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Schritte zum Nachstellen · Steps to reproduce
+      placeholder: |
+        1. ...
+        2. ...
+  - type: textarea
+    id: log
+    attributes:
+      label: Protokoll · Log (optional)
+      description: Nur die betroffenen Zeilen, ohne Zugangsdaten. · Only the relevant lines, without credentials.
+      render: text

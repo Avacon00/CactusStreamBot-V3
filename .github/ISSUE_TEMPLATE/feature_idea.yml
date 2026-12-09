@@ -1,0 +1,15 @@
+name: Idee · Feature idea
+description: Ein Wunsch oder Verbesserungsvorschlag. · A wish or an improvement.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Was wünschst du dir? · What would you like?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Wofür brauchst du es? · What do you need it for?
+      description: Ein Beispiel aus deinem Stream hilft. · An example from your stream helps.
