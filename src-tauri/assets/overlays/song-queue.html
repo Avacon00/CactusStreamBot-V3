@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Song Queue — CactusStreamBot</title>
+  <link rel="stylesheet" href="/shared/cactus-overlay.css" />
+  <script src="/shared/cactus-overlay.js" defer></script>
+  <style>
+    .song-current {
+      display: flex;
+      gap: 0.85em;
+      align-items: center;
+      padding: 0.7em 0.9em !important;
+      background: rgba(255, 255, 255, 0.06) !important;
+      border-color: var(--cactus-border) !important;
+    }
+    .song-current .song-copy { flex: 1; }
+    .song-progress { order: 1; margin-top: 0.2em; }
+    .song-progress progress {
+      width: 100%;
+      height: 6px;
+      -webkit-appearance: none;
+      appearance: none;
+      border: 0;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.14);
+      accent-color: var(--cactus-accent);
+    }
+    .song-progress progress::-webkit-progress-bar {
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+    }
+    .song-progress progress::-webkit-progress-value {
+      background: var(--cactus-accent);
+      border-radius: 999px;
+    }
+    .song-label {
+      font-size: 0.7em;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--cactus-accent-text) !important;
+    }
+    .song-index { font-size: 0.8em; }
+    .song-cover {
+      width: clamp(64px, 20vw, 108px);
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-radius: calc(var(--cactus-radius) * 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      flex-shrink: 0;
+    }
+    .song-copy { min-width: 0; display: grid; gap: 3px; overflow-wrap: anywhere; }
+    .song-copy strong { line-height: 1.25; font-size: 1.02em; }
+  </style>
+</head>
+<body data-stream-output>
+  <span id="cactus-status" class="cactus-status"></span>
+  <span id="cactus-params" class="cactus-params"></span>
+  <main id="song-panel" class="cactus-card" hidden>
+    <h1 id="heading" class="cactus-title">Song Queue</h1>
+    <ul id="queue" class="cactus-list"></ul>
+    <p id="empty" class="cactus-muted">Queue is empty</p>
+  </main>
+  <script>
+    // Inline-Listener wird während des Parsens registriert und läuft VOR dem
+    // Boot-Listener des Shared-Skripts (§4.8-Reihenfolge).
+    document.addEventListener("DOMContentLoaded", function () {
+      // ?mode=current-only zeigt nur den laufenden Titel. Der Publisher stellt
+      // ihn nach vorn (songrequestsService.publishQueue) — kein zweites Feld,
+      // keine erfundene Datenquelle (V2: "Mit Queue / Nur aktueller Song").
+      MODE = window.CactusOverlay.params.mode;
+      window.CactusOverlay.setText(
+        document.getElementById("heading"),
+        MODE === "current-only" ? "Now Playing" : "Song Queue"
+      );
+      window.CactusOverlay.onState = function (data) {
+        render(data || {});
+      };
+    });
+
+    var MAX_ENTRIES = 50;
+    var MODE = "full";
+
+    function render(data) {
+      var overlay = window.CactusOverlay;
+      var list = document.getElementById("queue");
+      var empty = document.getElementById("empty");
+      overlay.clear(list);
+      var all = Array.isArray(data.queue) ? data.queue : [];
+      var queue = MODE === "current-only"
+        ? all.filter(function (item) { return item && item.state === "playing"; }).slice(0, 1)
+        : all.slice(0, MAX_ENTRIES);
+      empty.style.display = queue.length === 0 ? "block" : "none";
+      document.getElementById("song-panel").hidden = queue.length === 0 &&
+        window.location.hash !== "#live-preview" && window.location.hash !== "#design-preview";
+      queue.forEach(function (item) {
+        if (!item || typeof item !== "object") {
+          return; // Defensive: nur echte Objekte rendern
+        }
+        var row = overlay.make("li", "cactus-row");
+        var title = typeof item.title === "string" && item.title ? item.title : "Unknown title";
+        var copy = overlay.make("div", "song-copy");
+        if (item.state === "playing") {
+          row.classList.add("song-current");
+          // Bei current-only steht „Now Playing“ schon in der Überschrift.
+          if (MODE !== "current-only") {
+            copy.appendChild(overlay.make("span", "song-label cactus-muted", "Now Playing"));
+          }
+          if (Number.isFinite(item.durationSec) && item.durationSec > 0 && Number.isFinite(item.positionSec)) {
+            var progress = document.createElement("progress");
+            progress.max = item.durationSec;
+            progress.value = Math.max(0, Math.min(item.positionSec, item.durationSec));
+            progress.setAttribute("aria-label", "Playback progress");
+            var progressWrap = overlay.make("div", "song-progress");
+            progress.className = "song-progress-fill";
+            progressWrap.appendChild(progress);
+            copy.appendChild(progressWrap);
+          }
+          if (typeof item.videoId === "string" && /^[A-Za-z0-9_-]{11}$/.test(item.videoId)) {
+            var cover = document.createElement("img");
+            cover.className = "song-cover";
+            cover.alt = "";
+            cover.src = "https://i.ytimg.com/vi/" + item.videoId + "/mqdefault.jpg";
+            cover.addEventListener("error", function () { cover.remove(); });
+            row.appendChild(cover);
+          }
+        }
+        row.appendChild(copy);
+        copy.appendChild(overlay.make("strong", "", title));
+        var metaParts = [];
+        if (typeof item.channelTitle === "string" && item.channelTitle) {
+          metaParts.push("by " + item.channelTitle);
+        }
+        var by = item.requestedBy;
+        if (by && typeof by === "object" && typeof by.displayName === "string" && by.displayName) {
+          metaParts.push("requested by " + by.displayName);
+        }
+        if (metaParts.length > 0) {
+          copy.appendChild(overlay.make("span", "cactus-muted", metaParts.join(" · ")));
+        }
+        // Der laufende Titel ist über „Now Playing“ (Zeile oder Überschrift) benannt,
+        // ein Zustands-Badge wäre dort doppelt.
+        if (typeof item.state === "string" && item.state && item.state !== "playing") {
+          row.appendChild(overlay.make("span", "cactus-badge", item.state));
+        }
+        list.appendChild(row);
+      });
+    }
+  </script>
+</body>
+</html>

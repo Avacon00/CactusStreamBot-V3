@@ -1,0 +1,53 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "CactusStreamBot V3 — Hauptfenster. IPC-Commands sind über den Katalog (CONVENTIONS §4.6) begrenzt; SQLite läuft über plugin-sql, native Befehle (eSpeak, Dialoge, Opener) über die freigegebenen Plugin-Permissions.",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "sql:default",
+    "sql:allow-load",
+    "sql:allow-execute",
+    "sql:allow-select",
+    "sql:allow-close",
+    {
+      "identifier": "fs:allow-exists",
+      "allow": [
+        { "path": "$APPDATA/media/**" }
+      ]
+    },
+    {
+      "identifier": "fs:allow-read-file",
+      "allow": [
+        { "path": "$APPDATA/media/**" }
+      ]
+    },
+    "dialog:default",
+    "opener:default",
+    {
+      "identifier": "opener:allow-open-path",
+      "allow": [
+        { "path": "$APPCONFIG" },
+        { "path": "$APPCONFIG/**" },
+        { "path": "$APPDATA" },
+        { "path": "$APPDATA/**" },
+        { "path": "$APPLOG" },
+        { "path": "$APPLOG/**" },
+        { "path": "$RESOURCE/streamdeck" },
+        { "path": "$RESOURCE/streamdeck/**" }
+      ]
+    },
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [
+        { "url": "https://*" },
+        { "url": "https://**" },
+        { "url": "http://127.0.0.1:*" },
+        { "url": "http://localhost:*" }
+      ]
+    },
+    "notification:default",
+    "autostart:default",
+    "log:default"
+  ]
+}

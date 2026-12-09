@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Raid Outgoing — CactusStreamBot</title>
+  <link rel="stylesheet" href="/shared/cactus-overlay.css" />
+  <script src="/shared/cactus-overlay.js" defer></script>
+</head>
+<body>
+  <span id="cactus-status" class="cactus-status"></span>
+  <span id="cactus-params" class="cactus-params"></span>
+  <main class="cactus-card" style="text-align: center" hidden>
+    <p class="cactus-muted" style="margin: 0 0 4px">Raiding to</p>
+    <div id="target" class="cactus-big cactus-break"></div>
+    <p id="viewers" class="cactus-muted"></p>
+  </main>
+  <script>
+    // Inline-Listener läuft VOR dem Boot-Listener des Shared-Skripts (§4.8).
+    document.addEventListener("DOMContentLoaded", function () {
+      window.CactusOverlay.onState = function (data, envelope) {
+        render(data || {}, envelope);
+      };
+    });
+
+    function render(data, envelope) {
+      var overlay = window.CactusOverlay;
+      var target = typeof data.target === "string" && data.target ? data.target : "";
+      overlay.setText(document.getElementById("target"), target);
+      var viewers = data.viewers;
+      var text =
+        typeof viewers === "number" && isFinite(viewers) && viewers >= 0
+          ? viewers + (viewers === 1 ? " viewer joining" : " viewers joining")
+          : "";
+      overlay.setText(document.getElementById("viewers"), text);
+      overlay.flash(target !== "", envelope, Number(overlay.params.duration));
+    }
+  </script>
+</body>
+</html>

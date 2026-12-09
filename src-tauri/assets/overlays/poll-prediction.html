@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Poll / Prediction — CactusStreamBot</title>
+  <link rel="stylesheet" href="/shared/cactus-overlay.css" />
+  <script src="/shared/cactus-overlay.js" defer></script>
+</head>
+<body>
+  <span id="cactus-status" class="cactus-status"></span>
+  <span id="cactus-params" class="cactus-params"></span>
+  <main class="cactus-card" hidden>
+    <div class="cactus-row">
+      <h1 id="poll-title" class="cactus-title" style="margin: 0">Poll</h1>
+      <span id="poll-status" class="cactus-badge" style="display: none"></span>
+    </div>
+    <ul id="options" class="cactus-list" style="margin-top: 10px"></ul>
+    <p id="empty" class="cactus-muted">No poll running</p>
+  </main>
+  <script>
+    // Inline-Listener läuft VOR dem Boot-Listener des Shared-Skripts (§4.8).
+    document.addEventListener("DOMContentLoaded", function () {
+      window.CactusOverlay.onState = function (data) {
+        render(data || {});
+      };
+    });
+
+    var MAX_OPTIONS = 10;
+
+    function render(data) {
+      var overlay = window.CactusOverlay;
+      overlay.setText(
+        document.getElementById("poll-title"),
+        typeof data.title === "string" && data.title ? data.title : "Poll"
+      );
+      var statusEl = document.getElementById("poll-status");
+      var status = typeof data.status === "string" && data.status ? data.status : "";
+      overlay.setText(statusEl, status);
+      statusEl.style.display = status ? "inline-block" : "none";
+
+      var list = document.getElementById("options");
+      var empty = document.getElementById("empty");
+      overlay.clear(list);
+      var options = Array.isArray(data.options) ? data.options.slice(0, MAX_OPTIONS) : [];
+      empty.style.display = "none";
+      overlay.setActive(options.length > 0);
+
+      // Prozentanteil an der Gesamtsumme — nicht-numerische Votes zählen 0.
+      var sum = 0;
+      options.forEach(function (option) {
+        if (option && typeof option === "object" && typeof option.votes === "number" && isFinite(option.votes)) {
+          sum += Math.max(0, option.votes);
+        }
+      });
+
+      options.forEach(function (option) {
+        if (!option || typeof option !== "object") {
+          return;
+        }
+        var votes =
+          typeof option.votes === "number" && isFinite(option.votes) ? Math.max(0, option.votes) : 0;
+        var pct = sum > 0 ? Math.round((votes / sum) * 100) : 0;
+        var row = overlay.make("li", "cactus-row");
+        var label = typeof option.label === "string" && option.label ? option.label : "Option";
+        row.appendChild(overlay.make("span", "", label));
+        row.appendChild(overlay.make("span", "cactus-muted", pct + "%"));
+        var progress = overlay.make("div", "cactus-progress");
+        var fill = overlay.make("span", "", null);
+        fill.style.width = pct + "%";
+        progress.appendChild(fill);
+        row.appendChild(progress);
+        list.appendChild(row);
+      });
+      overlay.fit();
+    }
+  </script>
+</body>
+</html>

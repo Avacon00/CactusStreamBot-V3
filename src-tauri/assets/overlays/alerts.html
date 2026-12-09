@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Alerts — CactusStreamBot</title>
+  <link rel="stylesheet" href="/shared/cactus-overlay.css" />
+  <script src="/shared/cactus-overlay.js" defer></script>
+  <style>
+    /* Studio Broadcast Alert Banner — Pop-In & Icon-Medaillon für alle 7 Themes */
+    @keyframes cactus-alert-pop {
+      0% { transform: translateY(14px) scale(0.95); opacity: 0; }
+      65% { transform: translateY(-2px) scale(1.01); opacity: 1; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    #alert {
+      display: none;
+      position: relative;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      gap: 1.1em;
+      text-align: left;
+    }
+    #alert.visible {
+      display: grid;
+      animation: cactus-alert-pop 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    #alert-video {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+    }
+    #alert-image {
+      display: none;
+      grid-column: 1 / -1;
+      max-width: 100%;
+      /* Titel und Text bleiben auch in der niedrigen Quelle (800 × 250) sichtbar. */
+      max-height: min(220px, calc(100vh - 160px));
+      margin: 0 auto 0.35em;
+      border-radius: calc(var(--cactus-radius) * 0.75);
+    }
+    #alert-image.visible { display: block; }
+    .v2-decor { display: none; }
+    .v2-icon {
+      width: 3.1em;
+      height: 3.1em;
+      border-radius: calc(var(--cactus-radius) * 0.8);
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid var(--cactus-accent);
+      color: var(--cactus-accent-text);
+      font-size: 1.35em;
+      font-weight: 800;
+      flex-shrink: 0;
+      box-shadow: 0 0 22px -5px var(--cactus-accent);
+    }
+    .v2-copy {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.15em;
+    }
+    #alert-title {
+      font-size: 0.78em;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--cactus-accent-text);
+      margin: 0;
+    }
+    #alert-message {
+      font-size: 1.35em;
+      font-weight: 800;
+      color: var(--cactus-fg);
+      line-height: 1.2;
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+    /*
+     * Eigenes Design (layout „media-text“ / „media-only“): keine Karte, kein Theme-Kasten.
+     * Die Datei passt sich proportional in die Browserquelle ein; Name und Text stehen darunter.
+     */
+    #alert.custom {
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35em;
+      box-sizing: border-box;
+      max-width: 100%;
+      max-height: calc(100vh - 40px);
+      margin: 20px auto;
+      font-size: calc(16px * var(--cactus-scale, 1));
+      text-align: center;
+    }
+    html[data-position] #alert.custom { margin: 0; }
+    #alert.custom.visible { display: flex; }
+    #alert.custom #alert-image,
+    #alert.custom #alert-video {
+      position: static;
+      flex: 0 1 auto;
+      width: auto;
+      height: auto;
+      min-height: 0;
+      max-width: 100%;
+      max-height: 100%;
+      margin: 0;
+      border-radius: 0;
+      object-fit: contain;
+    }
+    #alert.custom #alert-video[hidden] { display: none; }
+    #alert.custom .v2-icon,
+    #alert.custom.media-only .v2-copy { display: none; }
+    #alert.custom .v2-copy { flex: 0 0 auto; align-items: center; }
+    #alert.custom #alert-title,
+    #alert.custom #alert-message {
+      text-shadow: 0 2px 3px rgba(0, 0, 0, 0.95), 0 0 14px rgba(0, 0, 0, 0.85);
+    }
+    #alert.custom #alert-title { font-size: 1.2em; }
+    #alert.custom #alert-message { font-size: 1.9em; color: #fff; }
+    @media (prefers-reduced-motion: reduce) {
+      #alert.visible { animation: none; }
+    }
+  </style>
+</head>
+<body data-stream-output>
+  <span id="cactus-status" class="cactus-status"></span>
+  <span id="cactus-params" class="cactus-params"></span>
+  <video id="alert-video" playsinline hidden></video>
+  <main id="alert" class="cactus-card cactus-alert">
+    <img id="alert-image" alt="" />
+    <span class="v2-decor" aria-hidden="true"></span>
+    <span class="v2-icon" aria-hidden="true"><span id="alert-symbol" class="v2-icon-symbol">✦</span></span>
+    <div class="v2-copy">
+      <h1 id="alert-title" class="cactus-title v2-eyebrow"></h1>
+      <p id="alert-message" class="cactus-muted v2-actor v2-message"></p>
+    </div>
+  </main>
+  <script>
+    /*
+     * Alerts mit Warteschlange, Sound und Bild (16.11.2026, V2-Portierung).
+     *
+     * Die App publiziert einen Feed {alerts:[{id, kind, title, message, atMs,
+     * durationMs, soundFile?, volume?, imageFile?, videoFile?, videoOnly?, layout?, accent?}]}. Unbekannte IDs werden der
+     * Reihe nach (atMs) abgespielt — nie überschrieben, nie doppelt. Alerts,
+     * die beim Laden der Seite schon älter als ALERT_REPLAY_WINDOW_MS sind,
+     * werden nicht nachgespielt (OBS-Quelle neu geladen ≠ neue Alerts).
+     *
+     * Weiter verstanden: das alte Einzelformat {kind,title,message} und der
+     * Test-Alert der Fernbedienung {type:"test-alert", kind}.
+     *
+     * Ausschließlich textContent — Nutzertexte bleiben Text.
+     */
+
+    // Inline-Listener läuft VOR dem Boot-Listener des Shared-Skripts (§4.8).
+    document.addEventListener("DOMContentLoaded", function () {
+      // ?duration=… (ms, geprüft in shared/cactus-overlay.js) gilt für Alerts
+      // ohne eigene Standzeit und überstimmt sie, wenn sie in der URL steht.
+      AUTO_HIDE_MS = Number(window.CactusOverlay.params.duration);
+      var issues = window.CactusOverlay.paramIssues || [];
+      URL_DURATION = new URLSearchParams(window.location.search).has("duration") &&
+        !issues.some(function (issue) { return issue.key === "duration"; });
+      window.CactusOverlay.onState = function (data, envelope) {
+        receive(data || {}, envelope);
+      };
+    });
+
+    var AUTO_HIDE_MS = 8000;
+    var URL_DURATION = false;
+    var GAP_MS = 450;
+    var ALERT_REPLAY_WINDOW_MS = 10000;
+    var MEDIA_FILE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.[a-z0-9]{2,5}$/;
+    var pageLoadedAt = Date.now();
+    var known = {};
+    var knownOrder = [];
+    var queue = [];
+    // Grenzen der Warteschlange, auch während der Pause: die ältesten fallen weg, Veraltetes wird nicht nachgespielt.
+    var MAX_QUEUE = 50;
+    var MAX_WAIT_MS = 15 * 60 * 1000;
+    var MAX_KNOWN_IDS = 500; // deutlich mehr als der Feed der App je enthält
+    var playing = false;
+    var hideTimer = null;
+    var localCounter = 0;
+    var sound = null;
+    var current = null;
+    var paused = false;
+    var lastClearBeforeMs = 0;
+    var lastSkipTick = null;
+
+    function capitalize(text) {
+      return text.charAt(0).toUpperCase() + text.slice(1);
+    }
+
+    function mediaUrl(file) {
+      if (typeof file !== "string" || !MEDIA_FILE.test(file)) return null;
+      return "/api/media/" + encodeURIComponent(file) + "?token=" + encodeURIComponent(window.CactusOverlay.token || "");
+    }
+
+    /** Eigene Akzentfarbe der Art: nur Voreinstellung oder lesbares Hex, sonst "" (= Farbe des Themes). */
+    function entryAccent(value) {
+      if (typeof value !== "string") return "";
+      var lower = value.trim().toLowerCase();
+      return window.CactusOverlay.resolveAccentHex(lower) === null ? "" : lower;
+    }
+
+    /** Eintrag normalisieren; null = nichts Ableitbares (bleibt unsichtbar). */
+    function normalize(raw, fallbackId) {
+      if (!raw || typeof raw !== "object") return null;
+      var kind = typeof raw.kind === "string" ? raw.kind : "";
+      var title = typeof raw.title === "string" ? raw.title : "";
+      var message = typeof raw.message === "string" ? raw.message : "";
+      var layout = raw.layout === "media-text" || raw.layout === "media-only" ? raw.layout : "card";
+      var videoOnly = raw.videoOnly === true;
+      var videoUrl = typeof raw.videoFile === "string" && raw.videoFile.endsWith(".webm") ? mediaUrl(raw.videoFile) : null;
+      // Test-Alarme (remote.html): {type:"test-alert", kind} → Titel = Kind groß.
+      if (raw.type === "test-alert" && kind) {
+        title = title || capitalize(kind);
+        message = message || "Test alert";
+      }
+      var imageUrl = mediaUrl(raw.imageFile);
+      // Ein eigenes Design ohne abspielbare Datei fällt auf die Karte zurück.
+      if (!videoUrl && !imageUrl) layout = "card";
+      if (!title && kind && layout !== "media-only") title = capitalize(kind);
+      if (layout === "card" && (videoOnly ? !videoUrl : !title && !message && !videoUrl)) return null;
+      var duration = typeof raw.durationMs === "number" && isFinite(raw.durationMs) ? raw.durationMs : null;
+      return {
+        id: typeof raw.id === "string" && raw.id ? raw.id : fallbackId,
+        title: title,
+        kind: kind,
+        message: message,
+        atMs: typeof raw.atMs === "number" ? raw.atMs : Date.now(),
+        durationMs: URL_DURATION || duration === null ? AUTO_HIDE_MS : Math.min(30000, Math.max(2000, duration)),
+        soundUrl: mediaUrl(raw.soundFile),
+        volume: typeof raw.volume === "number" && isFinite(raw.volume) ? Math.min(100, Math.max(0, raw.volume)) / 100 : 0.8,
+        imageUrl: imageUrl,
+        videoUrl: videoUrl,
+        videoOnly: videoOnly,
+        layout: layout,
+        accent: entryAccent(raw.accent)
+      };
+    }
+
+    function remember(id) {
+      if (known[id]) return;
+      known[id] = true;
+      knownOrder.push(id);
+      if (knownOrder.length > MAX_KNOWN_IDS) delete known[knownOrder.shift()];
+    }
+
+    function dropStale() {
+      var oldest = Date.now() - MAX_WAIT_MS;
+      queue = queue.filter(function (entry) { return entry.atMs >= oldest; });
+    }
+
+    function enqueue(entry) {
+      if (!entry || known[entry.id]) return;
+      remember(entry.id);
+      queue.push(entry);
+      if (queue.length > MAX_QUEUE) queue.shift();
+    }
+
+    /** Pause, Überspringen und Leeren aus der App (Felder paused, skipTick, clearBeforeMs im Feed). */
+    function applyControl(data) {
+      var wasPaused = paused;
+      if (typeof data.paused === "boolean") paused = data.paused;
+      if (typeof data.clearBeforeMs === "number" && data.clearBeforeMs > lastClearBeforeMs) {
+        lastClearBeforeMs = data.clearBeforeMs;
+        queue = queue.filter(function (entry) { return entry.atMs > lastClearBeforeMs; });
+        if (playing && current && current.atMs <= lastClearBeforeMs) finishAlert();
+      }
+      if (typeof data.skipTick === "number") {
+        // Erster Wert nach dem Laden ist nur der Ausgangsstand, kein Überspringen.
+        if (lastSkipTick !== null && data.skipTick > lastSkipTick && playing) finishAlert();
+        lastSkipTick = data.skipTick;
+      }
+      return wasPaused && !paused;
+    }
+
+    /**
+     * Vorschau in den App-Einstellungen: ein Alert, der stehen bleibt und beim nächsten Stand sofort
+     * ersetzt wird. Nur in der Vorschau — in OBS hält nie etwas an.
+     */
+    function showPreview(raw) {
+      window.clearTimeout(hideTimer);
+      hideTimer = null;
+      queue = [];
+      hide();
+      var entry = normalize(raw, "preview");
+      playing = !!entry;
+      current = entry;
+      if (!entry) return;
+      entry.hold = true;
+      show(entry);
+    }
+
+    function receive(data, envelope) {
+      if (data.preview && document.documentElement.hasAttribute("data-overlay-preview")) {
+        showPreview(data.preview);
+        return;
+      }
+      var generation = envelope && typeof envelope.generation === "number" ? envelope.generation : null;
+      applyControl(data);
+      if (Array.isArray(data.alerts)) {
+        var entries = data.alerts
+          .map(function (raw) { return normalize(raw, ""); })
+          .filter(function (entry) { return entry && entry.id; })
+          .sort(function (a, b) { return a.atMs - b.atMs; });
+        entries.forEach(function (entry) {
+          if (known[entry.id]) return;
+          if (entry.atMs < pageLoadedAt - ALERT_REPLAY_WINDOW_MS) {
+            remember(entry.id); // alter Alert vor dem Laden der Quelle
+            return;
+          }
+          enqueue(entry);
+        });
+      } else {
+        localCounter += 1;
+        enqueue(normalize(data, "single-" + (generation !== null ? generation : "local-" + localCounter)));
+      }
+      playNext();
+    }
+
+    function stopSound() {
+      if (sound) {
+        try { sound.pause(); } catch (e) { /* bereits weg */ }
+        sound = null;
+      }
+    }
+
+    function hide() {
+      document.getElementById("alert").classList.remove("visible");
+      document.getElementById("alert-image").classList.remove("visible");
+      stopSound();
+      stopVideo();
+    }
+
+    function stopVideo() {
+      var video = document.getElementById("alert-video");
+      if (!video.hasAttribute("src")) return;
+      video.onended = null;
+      video.onerror = null;
+      video.pause();
+      video.hidden = true;
+      video.removeAttribute("src");
+      video.load();
+    }
+
+    function showVideo(entry, muted) {
+      var video = document.getElementById("alert-video");
+      var custom = entry.layout !== "card";
+      // Nur das Video und kein eigener Sound: Mit dem Videoende ist der Alert vorbei.
+      var endsAlert = custom ? entry.layout === "media-only" && !entry.soundUrl : entry.videoOnly;
+      function finishVideo() {
+        if (video.onended !== finishVideo) return;
+        if (endsAlert) finishAlert();
+        else if (!custom) stopVideo();
+        // Eigenes Design: das letzte Bild bleibt bis zum Ende der Standzeit stehen.
+      }
+      function videoError() {
+        if (video.onended !== finishVideo) return;
+        window.CactusOverlay.setText(document.getElementById("cactus-status"), "Alert video could not play");
+        if (endsAlert) finishAlert();
+        else stopVideo();
+      }
+      video.muted = muted;
+      video.volume = entry.volume;
+      video.loop = entry.hold === true;
+      video.onended = finishVideo;
+      video.onerror = videoError;
+      video.src = entry.videoUrl;
+      video.hidden = false;
+      try {
+        var started = video.play();
+        if (started) started.catch(videoError);
+      } catch (e) {
+        videoError();
+      }
+    }
+
+    /** Karte oder eigenes Design: Klassen umschalten und das Video an seinen Platz hängen. */
+    function applyLayout(entry) {
+      var custom = entry.layout !== "card";
+      var alert = document.getElementById("alert");
+      var video = document.getElementById("alert-video");
+      var title = document.getElementById("alert-title");
+      var message = document.getElementById("alert-message");
+      alert.classList.toggle("cactus-card", !custom);
+      alert.classList.toggle("cactus-alert", !custom);
+      alert.classList.toggle("custom", custom);
+      alert.classList.toggle("media-only", entry.layout === "media-only");
+      // Ohne Theme-Textklassen behält das eigene Design seine eigene Schrift.
+      title.classList.toggle("cactus-title", !custom);
+      message.classList.toggle("cactus-muted", !custom);
+      if (custom) alert.insertBefore(video, alert.firstChild);
+      else if (video.parentNode !== document.body) document.body.insertBefore(video, alert);
+    }
+
+    function playSound(entry) {
+      if (!entry.soundUrl || typeof window.Audio !== "function") return;
+      var overlay = window.CactusOverlay;
+      try {
+        sound = new window.Audio(entry.soundUrl);
+        sound.volume = entry.volume;
+        var started = sound.play();
+        if (started && typeof started.catch === "function") {
+          started.catch(function () { overlay.setText(document.getElementById("cactus-status"), "Alert sound could not play"); });
+        }
+      } catch (e) {
+        sound = null;
+      }
+    }
+
+    function show(entry) {
+      var overlay = window.CactusOverlay;
+      var muted = overlay.params.sound === "off" || window.location.hash === "#live-preview";
+      var custom = entry.layout !== "card";
+      applyLayout(entry);
+      // Eine eigene Sounddatei ersetzt den Videoton.
+      if (entry.videoUrl) showVideo(entry, muted || !!entry.soundUrl);
+      if (entry.videoOnly && !custom) {
+        if (!muted) playSound(entry);
+        return;
+      }
+
+      var alert = document.getElementById("alert");
+      var image = document.getElementById("alert-image");
+      // Eigene Farbe der Art nur an dieser Karte (nicht an :root); Alerts ohne Farbe räumen den Rest weg.
+      var accentHex = entry.accent ? overlay.resolveAccentHex(entry.accent) : null;
+      if (accentHex !== null) {
+        alert.style.setProperty("--cactus-accent", accentHex);
+        alert.style.setProperty("--cactus-accent-text", accentHex);
+      } else {
+        alert.style.removeProperty("--cactus-accent");
+        alert.style.removeProperty("--cactus-accent-text");
+      }
+      overlay.setText(document.getElementById("alert-symbol"), {
+        follow: "♥", sub: "★", resub: "★", gift: "✦", bits: "◆", raid: "⚡", redemption: "✦"
+      }[entry.kind] || "✦");
+      overlay.setText(document.getElementById("alert-title"), entry.title);
+      overlay.setText(document.getElementById("alert-message"), entry.message);
+      image.classList.remove("visible");
+      image.removeAttribute("src");
+      // Im eigenen Design ersetzt das Video das Bild.
+      if (entry.imageUrl && !(custom && entry.videoUrl)) {
+        image.onload = function () { image.classList.add("visible"); };
+        image.onerror = function () { image.classList.remove("visible"); };
+        image.src = entry.imageUrl;
+      }
+      // Animation RETRIGGERN: Klasse entfernen, Reflow erzwingen, neu setzen.
+      alert.classList.remove("visible", "enter");
+      void alert.offsetWidth;
+      alert.classList.add("visible", "enter");
+      if (!muted) playSound(entry);
+    }
+
+    function finishAlert() {
+      window.clearTimeout(hideTimer);
+      hideTimer = null;
+      current = null;
+      hide();
+      window.setTimeout(function () {
+        playing = false;
+        playNext();
+      }, GAP_MS);
+    }
+
+    function playNext() {
+      if (playing || paused) return;
+      dropStale();
+      if (queue.length === 0) return;
+      var entry = queue.shift();
+      current = entry;
+      playing = true;
+      hideTimer = window.setTimeout(finishAlert, entry.durationMs);
+      show(entry);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Emote Gigantify — CactusStreamBot</title>
+  <link rel="stylesheet" href="/shared/cactus-overlay.css" />
+  <script src="/shared/cactus-overlay.js" defer></script>
+  <style>
+    main { text-align: center; }
+    #emote { max-width: 200px; max-height: 200px; display: none; image-rendering: pixelated; }
+  </style>
+</head>
+<body>
+  <span id="cactus-status" class="cactus-status"></span>
+  <span id="cactus-params" class="cactus-params"></span>
+  <main class="cactus-card" hidden>
+    <img id="emote" alt="" />
+    <div id="text" class="cactus-big cactus-break" style="display: none"></div>
+  </main>
+  <script>
+    // Inline-Listener läuft VOR dem Boot-Listener des Shared-Skripts (§4.8).
+    document.addEventListener("DOMContentLoaded", function () {
+      if (new URLSearchParams(window.location.search).has("duration")) {
+        DEFAULT_HIDE_MS = Number(window.CactusOverlay.params.duration);
+      }
+      window.CactusOverlay.onState = function (data) {
+        render(data || {});
+      };
+    });
+
+    // Emote-Bilder NUR vom offiziellen Twitch-CDN oder relativ (lokal) —
+    // alles andere wird abgelehnt (kein externer Tracker im Overlay).
+    function allowedEmoteUrl(url) {
+      return (
+        typeof url === "string" &&
+        (url.indexOf("https://static-cdn.jtvnw.net/") === 0 || url.indexOf("/") === 0)
+      );
+    }
+
+    var DEFAULT_HIDE_MS = 5000;
+    var hideTimer = null;
+
+    function hideAll() {
+      var emote = document.getElementById("emote");
+      var text = document.getElementById("text");
+      emote.style.display = "none";
+      emote.removeAttribute("src");
+      text.style.display = "none";
+      window.CactusOverlay.setActive(false);
+    }
+
+    function render(data) {
+      var overlay = window.CactusOverlay;
+      var emote = document.getElementById("emote");
+      var text = document.getElementById("text");
+      if (hideTimer !== null) {
+        window.clearTimeout(hideTimer);
+        hideTimer = null;
+      }
+      if (allowedEmoteUrl(data.emoteUrl)) {
+        emote.setAttribute("src", data.emoteUrl);
+        emote.style.display = "inline-block";
+        text.style.display = "none";
+        overlay.setActive(true);
+      } else if (typeof data.text === "string" && data.text) {
+        // Kein (gültiges) Emote → Text-Fallback, ehrlich statt erfunden.
+        emote.removeAttribute("src");
+        emote.style.display = "none";
+        overlay.setText(text, data.text);
+        text.style.display = "block";
+        overlay.setActive(true);
+      } else {
+        hideAll();
+        return; // Nichts Anzeigbares → kein Auto-Hide-Timer nötig
+      }
+      // Auto-Hide: data.durationMs oder URL-Param ?duration=…, geklemmt 500..30000.
+      var ms =
+        typeof data.durationMs === "number" && isFinite(data.durationMs)
+          ? data.durationMs
+          : DEFAULT_HIDE_MS;
+      ms = Math.min(30000, Math.max(500, ms));
+      if (window.location.hash === "#design-preview") {
+        return; // Vorschau: Beispiel bleibt stehen
+      }
+      hideTimer = window.setTimeout(function () {
+        hideAll();
+        hideTimer = null;
+      }, ms);
+    }
+  </script>
+</body>
+</html>

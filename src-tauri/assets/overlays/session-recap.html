@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Session Recap — CactusStreamBot</title>
+  <link rel="stylesheet" href="/shared/cactus-overlay.css" />
+  <script src="/shared/cactus-overlay.js" defer></script>
+</head>
+<body>
+  <span id="cactus-status" class="cactus-status"></span>
+  <span id="cactus-params" class="cactus-params"></span>
+  <main class="cactus-card" hidden>
+    <h1 id="recap-title" class="cactus-title">Session Recap</h1>
+    <div id="stats" class="cactus-grid"></div>
+    <p id="empty" class="cactus-muted">No session data yet</p>
+  </main>
+  <script>
+    // Inline-Listener läuft VOR dem Boot-Listener des Shared-Skripts (§4.8).
+    document.addEventListener("DOMContentLoaded", function () {
+      // ?mode=list stellt die Kennzahlen untereinander statt ins Raster —
+      // für schmale Browserquellen. Wert geprüft in shared/cactus-overlay.js.
+      document.getElementById("stats").setAttribute("data-mode", window.CactusOverlay.params.mode);
+      window.CactusOverlay.onState = function (data) {
+        render(data || {});
+      };
+    });
+
+    function render(data) {
+      var overlay = window.CactusOverlay;
+      var title = typeof data.title === "string" && data.title ? data.title : "Session Recap";
+      overlay.setText(document.getElementById("recap-title"), title);
+
+      var grid = document.getElementById("stats");
+      var empty = document.getElementById("empty");
+      overlay.clear(grid);
+      var stats = Array.isArray(data.stats) ? data.stats : [];
+      empty.style.display = "none";
+      overlay.setActive(stats.length > 0);
+      stats.forEach(function (stat) {
+        if (!stat || typeof stat !== "object") {
+          return;
+        }
+        var cell = overlay.make("div", "");
+        var label = typeof stat.label === "string" && stat.label ? stat.label : "";
+        cell.appendChild(overlay.make("div", "cactus-muted", label));
+        var value = stat.value == null ? "—" : String(stat.value);
+        // Zahlen in der Akzent-TEXT-Rolle (kontrastgeprüft je Theme), damit der
+        // Recap im Stream nicht nur aus grauem Fließtext besteht.
+        cell.appendChild(overlay.make("div", "cactus-stat-value", value));
+        grid.appendChild(cell);
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Clip Replay — CactusStreamBot</title>
+  <link rel="stylesheet" href="/shared/cactus-overlay.css" />
+  <script src="/shared/cactus-overlay.js" defer></script>
+  <style>
+    #clip {
+      max-width: 100%;
+      display: block;
+      margin: 0 auto;
+      background: #000;
+      border-radius: calc(var(--cactus-radius) * 0.65);
+    }
+    #clip[hidden] { display: none; }
+    #clip-preview {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 280px;
+      margin: 0.35em auto 0.55em;
+      border-radius: calc(var(--cactus-radius) * 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background:
+        radial-gradient(circle at 50% 45%, rgba(56, 189, 248, 0.18), transparent 65%),
+        linear-gradient(135deg, rgba(15, 23, 42, 0.85) 0%, rgba(9, 13, 22, 0.92) 100%);
+      color: var(--cactus-fg);
+      font-weight: 800;
+      font-size: 0.85em;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    #clip-preview[hidden] { display: none; }
+  </style>
+</head>
+<body data-stream-output>
+  <span id="cactus-status" class="cactus-status"></span>
+  <span id="cactus-params" class="cactus-params"></span>
+  <main id="clip-panel" class="cactus-card" hidden>
+    <h1 class="cactus-title">Clip Replay</h1>
+    <video id="clip" playsinline autoplay hidden></video>
+    <div id="clip-preview" hidden>LIVE REPLAY · 1080P60</div>
+    <p id="note" class="cactus-muted cactus-break"></p>
+    <p id="message" class="cactus-muted cactus-break"></p>
+  </main>
+  <script>
+    // Inline-Listener läuft VOR dem Boot-Listener des Shared-Skripts (§4.8).
+    document.addEventListener("DOMContentLoaded", function () {
+      var video = document.getElementById("clip");
+      video.addEventListener("ended", hideClip);
+      video.addEventListener("error", hideClip);
+      window.CactusOverlay.onState = function (data) {
+        render(data || {});
+      };
+    });
+
+    // Allowlist = die Policy, die wirklich gilt (Befund 11.11.): GATEWAY_CSP
+    // setzt media-src 'self' data: blob: — jedes "https://…" war hier zwar
+    // „erlaubt", wurde aber von der CSP blockiert, die Wiedergabe schlug also
+    // IMMER fehl, während die Allowlist das Gegenteil versprach. "/…" ließ
+    // zudem protokollrelative URLs ("//evil.example/x") durch.
+    function allowedClipUrl(url) {
+      if (typeof url !== "string" || url === "") return false;
+      var parsed;
+      try {
+        parsed = new URL(url, window.location.origin);
+      } catch (e) {
+        return false;
+      }
+      return (
+        parsed.origin === window.location.origin ||
+        parsed.protocol === "data:" ||
+        parsed.protocol === "blob:"
+      );
+    }
+
+    function hideClip() {
+      document.getElementById("clip-panel").hidden = true;
+      document.getElementById("clip").hidden = true;
+      var preview = document.getElementById("clip-preview");
+      if (preview) preview.hidden = true;
+    }
+
+    function render(data) {
+      var overlay = window.CactusOverlay;
+      var video = document.getElementById("clip");
+      var preview = document.getElementById("clip-preview");
+      var note = document.getElementById("note");
+      overlay.setText(
+        document.getElementById("message"),
+        typeof data.message === "string" ? data.message : ""
+      );
+      if (data.previewFrame === true) {
+        video.hidden = true;
+        if (preview) preview.hidden = false;
+        overlay.setText(note, "");
+        document.getElementById("clip-panel").hidden = false;
+        return;
+      }
+      if (preview) preview.hidden = true;
+      var rehearsal = data.isTest === true;
+      if (rehearsal && !(Number.isFinite(data.expiresAtMs) && data.expiresAtMs > Date.now())) return;
+      var clipUrl = rehearsal ? "/shared/rehearsal-clip.webm?run=" + encodeURIComponent(data.testId || "") : data.clipUrl;
+      if (typeof clipUrl !== "string" || !clipUrl) {
+        return; // Ohne URL nichts tun (kein erfundenes Video)
+      }
+      if (!allowedClipUrl(clipUrl)) {
+        overlay.setText(note, "clip url rejected");
+        return;
+      }
+      overlay.setText(note, "");
+      // src-ATTRIBUT nur bei Wechsel setzen — identische Envelopes würden
+      // sonst den Clip endlos neu starten.
+      if (video.getAttribute("src") === clipUrl) {
+        return;
+      }
+      video.setAttribute("src", clipUrl);
+      video.hidden = false;
+      document.getElementById("clip-panel").hidden = false;
+      var promise = video.play();
+      if (promise && typeof promise.catch === "function") {
+        promise.catch(function (err) {
+          if (video.getAttribute("src") !== clipUrl) return;
+          hideClip();
+          overlay.setText(
+            note,
+            "playback failed: " + (err && err.message ? err.message : String(err))
+          );
+        });
+      }
+    }
+  </script>
+</body>
+</html>

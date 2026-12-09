@@ -1,0 +1,1283 @@
+/**
+ * CactusStreamBot V3 — Design-Tokens (Redesign v3).
+ *
+ * - Tailwind CSS 4, CSS-first (@theme inline).
+ * - Farben Hell/Dunkel: die Hex-Werte des Prototyps (Creme #eee7db / tiefes Blau #0c121a).
+ *   Eine feste Akzentfarbe (Lila), keine Auswahl. Pastellfamilien Mint, Rosa, Blau, Gelb,
+ *   Lila, Grau als .tint-* (--tint-f/s/b/i/p).
+ * - Schriften: Fredoka (Überschriften), Geist (Text), Geist Mono (Zahlen, Pfade).
+ * - Dropdown-Ursachenfix (§09): color-scheme je Modus + select-option-Regel —
+ *   geerbte helle Schrift auf hellem nativen Popup darf nicht wieder passieren.
+ */
+
+@import "tailwindcss";
+@import "../src-tauri/assets/overlays/shared/hype-train.css";
+
+@font-face {
+  font-family: "Geist Variable";
+  src: url("./assets/fonts/Geist-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Fredoka (SIL OFL 1.1, public/licenses/Fredoka-OFL.txt): Anzeige-Schrift fuer
+ * Ueberschriften im Redesign v3; Fliesstext bleibt Geist. */
+@font-face {
+  font-family: "Fredoka Variable";
+  src: url("./assets/fonts/Fredoka-Variable.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  src: url("./assets/fonts/GeistMono-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-field: var(--field);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-text: var(--destructive-text);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-text: var(--success-text);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-text: var(--warning-text);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-4-text: var(--chart-4-text);
+  --color-chart-5: var(--chart-5);
+  --color-glass: var(--glass);
+  --color-glass-border: var(--glass-border);
+
+  --font-sans: "Geist Variable", "Geist", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Geist Variable", "Geist", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+    "Liberation Mono", monospace;
+
+  /* Kompakte Radien im Nightbot-Maßstab (§08). */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.75rem;
+}
+
+/* ============================================================ Light (warm) */
+:root {
+  color-scheme: light;
+
+  /* EXAKTE Briefing-Werte (§09): */
+  --background: #eee7db;
+  --foreground: #312319;
+  --card: #f6f0e7;
+  --popover: #f6f0e7;
+  --field: #fbf6ee;
+  --muted-foreground: #574336;
+
+  /* Ergänzte Familien (konsistente warme Hues 82/55): */
+  --card-foreground: #312319;
+  --popover-foreground: #312319;
+  --muted: #e4d7c5;
+  --secondary: #e4d7c5;
+  --secondary-foreground: #312319;
+  --border: #d9cebe;
+  --input: #beae9b;
+  --destructive: #9c3c38;
+  --destructive-foreground: #fbf6ee;
+  --success: #306c48;
+  --success-foreground: #fbf6ee;
+  --warning: #815f27;
+  --warning-foreground: #fbf6ee;
+  --ring: var(--primary);
+
+  /* ---------------------------------------------------------- *-text (Befund 11.11.)
+   * Text-Varianten der Akzenttokens: dieselbe Farbfamilie (C/H unverändert),
+   * aber so viel dunkler, dass sie ALS SCHRIFTFARBE auf den üblichen Flächen
+   * (background/card/muted/secondary) und auf der eigenen Tint-Fläche
+   * (z. B. bg-warning/10) ≥ 4.5:1 erreichen — WCAG 1.4.3.
+   *
+   * Warum eigene Token statt Anpassung der Basis: --warning & Co. sind zugleich
+   * FLÄCHEN- und Borderfarbe (Badges, Alerts, Button-Fills). Sie aufdunkeln zu
+   * müssen, würde das Erscheinungsbild aller Badges ändern und die Paare mit
+   * *-foreground kippen lassen. scripts/audit-contrast.mjs prüft beide Rollen
+   * getrennt; die Basis-Tokens bleiben als Textfarbe ungeeignet und sind dort
+   * als dokumentierte Altlast geführt.
+   *
+   * Gemessen (audit-contrast.mjs, Light):
+   *   warning-text     card 6.42 · background 5.90 · muted 5.30 · sidebar-accent 4.73 · warning/10 5.78
+   *   success-text     card 6.30 · background 5.80 · muted 5.20 · sidebar-accent 4.65 · success/15 5.12
+   *   destructive-text card 6.39 · background 5.88 · muted 5.28 · sidebar-accent 4.72 · destructive/10 5.47
+   *   chart-4-text     card 6.33 · background 5.82 · muted 5.23 · sidebar-accent 4.67 · chart-4/15 5.21
+   * warning-text liegt bewusst bei L 0.46 statt 0.48: --sidebar-accent (0.86)
+   * ist die dunkelste Text-Fläche im Light-Theme und drückte den Wert bei 0.48
+   * auf 4.35:1. Einzelne Kanäle liegen wie bei den bestehenden Akzenttokens
+   * knapp außerhalb des sRGB-Gamuts; das Audit klemmt sie (konservative
+   * Schätzung) und die Reserve zu 4.5:1 ist groß genug, dass Gamut-Mapping
+   * nichts kippt. */
+  --warning-text: #715324;
+  --success-text: #306141;
+  --destructive-text: #8c3531;
+  --chart-4-text: #7f465f;
+
+  --sidebar: #eae0d0;
+  --sidebar-foreground: #574336;
+  --sidebar-accent: #e0ceb9;
+  --sidebar-accent-foreground: #312319;
+  --sidebar-border: #c3b19c;
+  --sidebar-primary: var(--primary);
+
+  --chart-1: #306c48;
+  --chart-2: #306785;
+  --chart-3: #815f27;
+  --chart-4: #934f71;
+  --chart-5: #6f568a;
+
+  --glass: rgba(255, 255, 255, 0.45);
+  --glass-border: rgba(255, 255, 255, 0.6);
+
+  --shadow-color: rgba(49, 35, 25, 0.12);
+
+  /* Akzent (Prototyp): Lila, keine Auswahl mehr. */
+  --primary: #6f568a;
+  --primary-hover: #7d6796;
+  --primary-foreground: #fbf6ee;
+}
+
+/* ============================================================ Dark */
+.dark {
+  color-scheme: dark;
+
+  /* EXAKTE Briefing-Werte (§09): */
+  --background: #0c121a;
+  --foreground: #e2e9ee;
+  --card: #121b29;
+  --popover: #121b29;
+  --muted-foreground: #a6b3bd;
+
+  /* Ergänzte Familien (kühle Hues 260/240): */
+  --card-foreground: #e2e9ee;
+  --popover-foreground: #e2e9ee;
+  --field: #252d3a;
+  --muted: #1b2433;
+  --secondary: #1b2433;
+  --secondary-foreground: #e2e9ee;
+  --border: #252d3a;
+  --input: #363d49;
+  --destructive: #fca0a7;
+  --destructive-foreground: #0c121a;
+  --success: #7cebb4;
+  --success-foreground: #0c121a;
+  --warning: #ffe19f;
+  --warning-foreground: #0c121a;
+  --ring: var(--primary);
+
+  /* ---------------------------------------------------------- *-text (Befund 11.11.)
+   * Dark: hier müssen die Text-Varianten HELLER sein als die Fläche.
+   * --warning (0.72) trägt bereits 6.91:1 auf --card und 5.97:1 auf der
+   * warning/10-Tint — es wird deshalb direkt referenziert (kein Drift).
+   * Die anderen drei Basiswerte reichten auf ihrer Tint-Fläche NICHT:
+   *   success 0.62 → 4.20:1 · chart-4 0.66 → 4.25:1 · destructive 0.58 → 3.66:1 (card)
+   * Gemessen mit den neuen Werten:
+   *   success-text     card 6.42 · background 6.97 · muted 5.76 · success/15 5.29
+   *   destructive-text card 5.48 · background 5.96 · muted 4.92 · destructive/10 5.14
+   *   chart-4-text     card 6.47 · background 7.02 · muted 5.80 · chart-4/15 5.35 */
+  --warning-text: var(--warning);
+  --success-text: #7cebb4;
+  --destructive-text: #fca0a7;
+  --chart-4-text: #f1a5d7;
+
+  --sidebar: #121b29;
+  --sidebar-foreground: #a6b3bd;
+  --sidebar-accent: #1b2433;
+  --sidebar-accent-foreground: #e2e9ee;
+  --sidebar-border: #2a323e;
+  --sidebar-primary: var(--primary);
+
+  --chart-1: #7cebb4;
+  --chart-2: #8dccf9;
+  --chart-3: #ffe19f;
+  --chart-4: #f1a5d7;
+  --chart-5: #a8afff;
+
+  --glass: rgba(255, 255, 255, 0.06);
+  --glass-border: rgba(255, 255, 255, 0.12);
+
+  --shadow-color: rgba(0, 0, 0, 0.4);
+
+  --primary: #a8afff;
+  --primary-hover: #b2b9ff;
+  --primary-foreground: #0c121a;
+}
+
+/* ============================================================ Dropdown-Fix (§09)
+ * Frühere Ursache: fehlendes color-scheme → geerbte helle Schrift auf hellem
+ * nativen Popup. Diese Regel ist die Regressionssicherung. */
+select option {
+  background-color: var(--popover);
+  color: var(--popover-foreground);
+}
+
+/* Hinweis (§09/§15): OBS-Overlay- und Gateway-Seiten laden dieses Sheet NICHT —
+ * sie bringen ihr eigenes /shared/cactus-overlay.css mit und bleiben damit
+ * unabhängig von App-Themes dauerhaft dunkel. Eine html[data-overlay]-Regel
+ * wäre hier totes CSS (geprüft: kein Gateway-Asset bindet index.css ein). */
+
+/* ============================================================ Basis */
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 0.875rem; /* 14px kompakt (Nightbot-Maßstab) */
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Fokus sichtbar halten (§08) */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  /* Lange IDs/URLs dürfen das Layout nicht sprengen (§08) */
+  code,
+  .break-ids {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  /* Interaktive Bedienelemente zeigen immer einen Pointer-Cursor */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary {
+    cursor: var(--cactus-click-cursor, pointer);
+  }
+
+  /* Einheitliche Schieberegler (Range-Inputs) im gesamten Bot */
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 0.5rem;
+    border-radius: 9999px;
+    background-color: color-mix(in srgb, var(--foreground) 14%, var(--card));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--foreground) 14%, transparent);
+    cursor: var(--cactus-click-cursor, pointer);
+  }
+
+  input[type="range"]:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 0.5rem;
+    border-radius: 9999px;
+    background: transparent;
+  }
+
+  input[type="range"]::-moz-range-track {
+    height: 0.5rem;
+    border-radius: 9999px;
+    background: transparent;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    box-sizing: border-box;
+    margin-top: -0.25rem;
+    height: 1rem;
+    width: 1rem;
+    border-radius: 9999px;
+    background-color: #ffffff;
+    border: 3px solid var(--primary);
+    box-shadow: 0 1px 3px var(--shadow-color);
+    cursor: var(--cactus-click-cursor, pointer);
+    transition: transform 120ms ease;
+  }
+
+  input[type="range"]:not(:disabled):hover::-webkit-slider-thumb {
+    transform: scale(1.08);
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    box-sizing: border-box;
+    height: 1rem;
+    width: 1rem;
+    border-radius: 9999px;
+    background-color: #ffffff;
+    border: 3px solid var(--primary);
+    box-shadow: 0 1px 3px var(--shadow-color);
+    cursor: var(--cactus-click-cursor, pointer);
+    transition: transform 120ms ease;
+  }
+}
+
+/* ============================================================ Textrollen (§08)
+ * Feste Rollen: Metadaten ≥ 12px, kleine Bedientexte ≥ 14px.
+ * Keine beliebigen 10px-Labels. */
+@layer components {
+  .text-page-title {
+    font-size: 1.5rem; /* 24px kompakt wie Nightbot */
+    line-height: 1.2;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .text-card-title {
+    font-size: 0.9375rem; /* 15px */
+    line-height: 1.35;
+    font-weight: 600;
+  }
+
+  .text-body {
+    font-size: 0.875rem; /* 14px */
+    line-height: 1.45;
+  }
+
+  .text-label {
+    font-size: 0.8125rem; /* 13px */
+    line-height: 1.4;
+    font-weight: 500;
+  }
+
+  .text-caption {
+    font-size: 0.75rem; /* 12px */
+    line-height: 1.35;
+  }
+
+  .text-meta {
+    font-size: 0.75rem; /* 12px — Minimum für Metadaten */
+    line-height: 1.35;
+    color: var(--muted-foreground);
+  }
+
+  /* Technische Kennungen (IDs, Ports, Hashes) in Mono (§08) */
+  .text-tech {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+
+  /* Chat besitzt eigene persistente Schriftgrößen (§08) */
+  .chat-text {
+    font-size: var(--chat-font-size, 1rem);
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  /* Skip-Link (§08): aus dem Sichtbereich, erscheint bei Tastaturfokus. */
+  .skip-link {
+    position: fixed;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 100;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-md);
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+    font-size: 0.875rem;
+    font-weight: 500;
+    transform: translateY(-200%);
+    transition: transform 120ms ease;
+  }
+
+  .skip-link:focus-visible {
+    transform: translateY(0);
+  }
+
+  /* Sanfte Ebenentrennung: sparsame Schatten (§08) */
+  .shadow-card {
+    box-shadow: 0 1px 2px var(--shadow-color), 0 2px 8px -4px var(--shadow-color);
+  }
+}
+
+.wizard-shell {
+  --wizard-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.wizard-panel[data-direction] {
+  animation: wizard-step-in 180ms var(--wizard-ease-out) both;
+  --wizard-step-offset: 8px;
+}
+
+.wizard-panel[data-direction="back"] {
+  --wizard-step-offset: -8px;
+}
+
+@keyframes wizard-step-in {
+  from { opacity: 0; transform: translateX(var(--wizard-step-offset)); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* Redesign v3, Etappe 3: Tint-Kopf je Schritt, Rail-Marken, weiche Farbflecken im Hintergrund */
+.font-display { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.015em; }
+.wizard-heading { font-family: var(--font-display); font-size: 26px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.16; }
+.wizard-heading:focus { outline: none; }
+.wizard-intro { max-width: 62ch; font-size: 14px; line-height: 1.55; color: var(--muted-foreground); }
+.wizard-step-icon { background-color: var(--tint-f); color: var(--tint-p); }
+/* Rail: Karte mit Titel/Zaehler, runde Schrittmarken, Verbindungslinie */
+.wizard-layout { display: grid; grid-template-columns: 228px minmax(0, 1fr); gap: 18px; align-items: start; }
+.wizard-rail {
+  position: sticky; top: 16px; display: flex; flex-direction: column; gap: 10px; padding: 14px 12px;
+  border-radius: 12px; border: 1px solid var(--border); background: color-mix(in srgb, var(--card) 78%, transparent);
+  backdrop-filter: blur(16px); box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.18);
+}
+.wizard-rail ol { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+.wizard-rs { position: relative; }
+.wizard-rs:not(:last-child)::before,
+.wizard-rs:not(:last-child)::after { content: ""; position: absolute; left: 19px; top: 34px; bottom: -4px; width: 2px; border-radius: 2px; pointer-events: none; }
+.wizard-rs:not(:last-child)::before { background: var(--border); }
+.wizard-rs:not(:last-child)::after { background: var(--primary); transform: scaleY(0); transform-origin: top; transition: transform 250ms var(--wizard-ease-out); }
+.wizard-rs.is-past::after { transform: scaleY(1); }
+.wizard-progress-fill { transition: transform 250ms var(--wizard-ease-out); }
+.wizard-blossom { animation: wizard-blossom-in 200ms var(--wizard-ease-out) both; transform-box: fill-box; transform-origin: center; }
+@keyframes wizard-blossom-in {
+  from { opacity: 0; transform: scale(0.85); }
+  to { opacity: 1; transform: scale(1); }
+}
+.wizard-rb {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 38px; padding: 6px 6px; border: 0; border-radius: 8px;
+  background: transparent; color: var(--muted-foreground); text-align: left; font-size: 13px; cursor: default;
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+.wizard-rb:not(:disabled) { cursor: var(--cactus-click-cursor, pointer); }
+.wizard-rb:not(:disabled):hover { background: var(--sidebar-accent); }
+.wizard-rc {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%;
+  border: 2px solid var(--border); background: var(--card); font-size: 12px; font-weight: 700; color: var(--muted-foreground);
+  transition: transform 200ms var(--wizard-ease-out), border-color 200ms ease, background-color 200ms ease, box-shadow 200ms ease;
+}
+.wizard-rs.is-done .wizard-rc { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); }
+.wizard-rs.is-cur .wizard-rc { border-color: var(--primary); color: var(--primary); transform: scale(1.06); box-shadow: 0 0 0 3.5px color-mix(in srgb, var(--primary) 24%, transparent); }
+.wizard-rs.is-skip .wizard-rc { border-style: dashed; border-color: var(--primary); color: var(--primary); }
+.wizard-rn { font-weight: 600; }
+.wizard-rs.is-cur .wizard-rn { color: var(--foreground); font-weight: 700; }
+.wizard-rs.is-done .wizard-rn { color: var(--foreground); }
+.wizard-railm { display: none; margin: 0 8px; gap: 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted-foreground); }
+@media (max-width: 860px) {
+  .wizard-layout { grid-template-columns: minmax(0, 1fr); }
+  .wizard-rail { display: none; }
+  .wizard-railm { display: grid; }
+}
+.wizard-card {
+  border-radius: 12px; border: 1px solid var(--border); background: color-mix(in srgb, var(--card) 78%, transparent);
+  backdrop-filter: blur(16px); box-shadow: 0 18px 36px -12px rgba(0, 0, 0, 0.2);
+}
+/* The panel scrolls independently so its controls remain reachable at short window heights. */
+.wizard-panel {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  max-height: calc(100dvh - 6rem);
+}
+.wizard-panel.wizard-welcome { grid-template-rows: minmax(0, 1fr) auto; }
+.wizard-scroll { overflow-y: auto; overscroll-behavior-y: contain; }
+@media (max-width: 860px) {
+  .wizard-panel { max-height: calc(100dvh - 8rem); }
+}
+.wizard-blob {
+  position: absolute;
+  z-index: -1;
+  width: 25rem;
+  height: 25rem;
+  border-radius: 50%;
+  background: var(--tint-p);
+  filter: blur(7.5rem);
+  opacity: 0.16;
+  pointer-events: none;
+}
+.wizard-blob-a { top: 22%; left: 18%; }
+.wizard-blob-b { bottom: 14%; right: 18%; }
+
+/* Seiten-Karten (Etappe 5): Kopfzeile in der Seitenfarbe, kompakt wie Nightbot. Nur oberste Karten
+ * (verschachtelte bleiben ruhig); Karten mit eigenem Tint (Gateway-Leiste, Wizard) setzen ihre
+ * Variablen selbst und gewinnen, weil .tint-* naeher am Element liegt. */
+[data-page-tint] [data-slot="card"]:not([data-slot="card"] [data-slot="card"]) > [data-slot="card-header"] {
+  background-color: var(--tint-f);
+  border-bottom: 1px solid var(--tint-b);
+  /* Ecken der Karte mitnehmen, ohne die Karte abzuschneiden (Fokusringe, Menues) */
+  border-top-left-radius: calc(var(--radius-xl) - 1px);
+  border-top-right-radius: calc(var(--radius-xl) - 1px);
+}
+/* Kompakte Karten im Nightbot-Maßstab: 12px Ecken, schlanke Kopfzeilen, 15px Titel */
+.dashboard-themed-widget[data-widget-theme] .dashboard-widget-card,
+[data-page-tint] [data-slot="card"]:not([data-slot="card"] [data-slot="card"]):has(> [data-slot="card-header"]) {
+  border-radius: 0.75rem;
+}
+.dashboard-themed-widget[data-widget-theme] .dashboard-widget-card > :first-child,
+[data-page-tint] [data-slot="card"]:not([data-slot="card"] [data-slot="card"]) > [data-slot="card-header"] {
+  padding-block: 0.625rem;
+  padding-inline-start: 1rem;
+  border-top-left-radius: calc(0.75rem - 1px);
+  border-top-right-radius: calc(0.75rem - 1px);
+}
+.dashboard-themed-widget[data-widget-theme] .dashboard-widget-card > :first-child :is(h2, h3, h4),
+[data-page-tint] [data-slot="card"]:not([data-slot="card"] [data-slot="card"]) [data-slot="card-title"] {
+  font-size: 0.9375rem; /* 15px kompakt wie Nightbot */
+  line-height: 1.35;
+}
+/* nur Karten MIT Kopfzeile: einfache Listenkarten (z. B. Befehls-Zeilen) behalten ihr eigenes Padding */
+.dashboard-themed-widget[data-widget-theme] .dashboard-widget-card > :first-child ~ [data-slot="card-content"],
+[data-page-tint] [data-slot="card"]:not([data-slot="card"] [data-slot="card"]) > [data-slot="card-header"] ~ [data-slot="card-content"] {
+  padding-inline: 1rem;
+  padding-bottom: 1rem;
+}
+
+/* Inhalt unter einer getoenten Kopfzeile braucht oben Luft (CardContent hat sonst pt-0) */
+[data-page-tint] [data-slot="card"]:not([data-slot="card"] [data-slot="card"]) > [data-slot="card-header"] ~ [data-slot="card-content"],
+.dashboard-themed-widget[data-widget-theme] .dashboard-widget-card > :first-child ~ [data-slot="card-content"] {
+  padding-top: 0.75rem;
+}
+[data-page-tint] [data-slot="card"]:not([data-slot="card"] [data-slot="card"]) [data-slot="card-title"] {
+  color: var(--tint-i);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.9375rem; /* 15px kompakt wie Nightbot */
+  line-height: 1.35;
+}
+
+/* Overlays-Seite (Etappe 4): getönte Detail-Kopfzeile, Statusleiste, Schachbrett für die Vorschau */
+.gateway-bar-head, .route-detail-title { color: var(--tint-i); }
+.gateway-bar-head { background-color: var(--tint-f); }
+.route-detail { border-top: 2px solid var(--tint-b); }
+.overlay-preview-frame {
+  /* Schachbrett für „transparenter Hintergrund" — Farben der Vorlage (--chk1/--chk2). */
+  --chk1: #f6f0e7;
+  --chk2: #e5dbcd;
+  background-color: var(--chk1);
+  background-image:
+    linear-gradient(45deg, var(--chk2) 25%, transparent 25%, transparent 75%, var(--chk2) 75%),
+    linear-gradient(45deg, var(--chk2) 25%, transparent 25%, transparent 75%, var(--chk2) 75%);
+  background-size: 20px 20px;
+  background-position: 0 0, 10px 10px;
+}
+
+.wizard-platform {
+  --platform-ink: var(--platform-light);
+  --platform-tint: 7%;
+  background-color: color-mix(in srgb, var(--platform-ink) var(--platform-tint), var(--card));
+  border-color: color-mix(in srgb, var(--platform-ink) 22%, var(--border));
+}
+
+.dark .wizard-platform {
+  --platform-ink: var(--platform-dark);
+  --platform-tint: 8%;
+}
+
+.wizard-platform[data-platform="twitch"] {
+  --platform-light: #6329bf;
+  --platform-dark: #bf9bff;
+}
+.wizard-platform[data-platform="youtube"] {
+  --platform-light: #b51b25;
+  --platform-dark: #ff8589;
+}
+.wizard-platform[data-platform="obs"] {
+  --platform-light: #36475d;
+  --platform-dark: #b0bdd0;
+}
+.wizard-platform[data-platform="discord"] {
+  --platform-light: #434fcb;
+  --platform-dark: #a7aeff;
+}
+
+/* Auswahl: die Karte läuft wie ein Wassertank von unten nach oben voll. Oben trägt die Füllung eine
+ * Wellenkante (Halbkreise), die sich langsam seitlich bewegt. Kein Hover-Versatz, kein Schatten. */
+.wizard-platform { overflow: hidden; }
+.wizard-platform::before {
+  --wave-h: 12px;
+  --wave-fill: color-mix(in srgb, var(--platform-ink) 22%, var(--card));
+  position: absolute;
+  z-index: -1;
+  inset: calc(var(--wave-h) * -1) 0 0 0;
+  background:
+    radial-gradient(circle at 12px 0, transparent 11.5px, var(--wave-fill) 12px) 0 0 / 24px var(--wave-h) repeat-x,
+    linear-gradient(var(--wave-fill), var(--wave-fill)) 0 var(--wave-h) / 100% calc(100% - var(--wave-h)) no-repeat;
+  content: "";
+  pointer-events: none;
+  transform: translateY(100%);
+  transition: transform 1100ms cubic-bezier(0.45, 0.05, 0.35, 1);
+}
+
+.wizard-platform[data-selected="true"] {
+  border-color: var(--platform-ink);
+}
+.wizard-platform[data-selected="true"]::before {
+  transform: translateY(0);
+  animation: wizard-wave 2.6s linear infinite;
+}
+@keyframes wizard-wave {
+  from { background-position: 0 0, 0 var(--wave-h); }
+  to { background-position: 24px 0, 0 var(--wave-h); }
+}
+.wizard-platform:has(input:focus-visible)::before {
+  transition: none;
+}
+.wizard-platform:has(input:disabled) {
+  cursor: default;
+}
+@media (forced-colors: active) {
+  .wizard-platform[data-selected="true"] { border-color: Highlight; }
+}
+
+.wizard-platform-icon {
+  background: color-mix(in srgb, var(--platform-ink) 16%, var(--card));
+  color: var(--platform-ink);
+}
+.wizard-platform-check {
+  border-color: var(--platform-ink);
+  color: var(--platform-ink);
+}
+.wizard-platform[data-selected="true"] .wizard-platform-check {
+  background: var(--platform-ink);
+  color: var(--card);
+}
+
+/* Konfetti in den Pastell-Tints des Redesigns (lila, blau, gelb) statt der alten Sattfarben */
+.wizard-celebration {
+  --wizard-confetti-purple: #6f568a;
+  --wizard-confetti-blue: #306785;
+  --wizard-confetti-orange: #815f27;
+}
+.dark .wizard-celebration {
+  --wizard-confetti-purple: #a8afff;
+  --wizard-confetti-blue: #8dccf9;
+  --wizard-confetti-orange: #ffe19f;
+}
+.wizard-celebration-art {
+  background: radial-gradient(ellipse at center, var(--secondary), transparent 68%);
+}
+.wizard-celebration-mark { animation: wizard-celebration-mark 250ms var(--wizard-ease-out) both; }
+.wizard-celebration-spark {
+  width: 7px;
+  height: 3px;
+  border-radius: 999px;
+  background-color: currentColor;
+  opacity: 0;
+  animation: wizard-celebration-spark 680ms var(--wizard-ease-out) both;
+}
+@keyframes wizard-celebration-mark {
+  from { opacity: 0; transform: translateY(6px) scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes wizard-celebration-spark {
+  0% { opacity: 0; transform: translateX(8px) scale(0.9); }
+  16% { opacity: 0.85; transform: translateX(22px) scale(1); }
+  100% { opacity: 0; transform: translateX(var(--wizard-spark-distance)) scale(0.9); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wizard-panel[data-direction] { animation: none; }
+  .wizard-platform::before { transition: none; animation: none !important; }
+  .wizard-celebration-spark, .wizard-celebration-mark, .wizard-blossom { animation: none; }
+  .wizard-progress-fill, .wizard-rs::after, .wizard-rc { transition: none; }
+}
+
+html[data-reduced-motion="true"] .wizard-panel[data-direction] { animation: none; }
+html[data-reduced-motion="true"] .wizard-platform::before { transition: none; animation: none !important; }
+html[data-reduced-motion="true"] .wizard-celebration-spark,
+html[data-reduced-motion="true"] .wizard-celebration-mark,
+html[data-reduced-motion="true"] .wizard-blossom { animation: none; }
+html[data-reduced-motion="true"] .wizard-rs::after,
+html[data-reduced-motion="true"] :is(.wizard-progress-fill, .wizard-rc) { transition: none; }
+
+.dashboard-hero-stats { container: hero-stats / inline-size; }
+
+/* App glass is applied only to surfaces with a known background and text palette. */
+html[data-glass-level="soft"] { --app-glass-opacity: 94%; --app-glass-blur: 8px; }
+html[data-glass-level="frosted"] { --app-glass-opacity: 88%; --app-glass-blur: 14px; }
+
+html:is([data-glass-level="soft"], [data-glass-level="frosted"]) .app-glass-backdrop {
+  background-image:
+    radial-gradient(ellipse at 16% 12%, color-mix(in srgb, var(--primary) 19%, transparent), transparent 48%),
+    radial-gradient(ellipse at 72% 4%, color-mix(in srgb, var(--chart-1) 18%, transparent), transparent 56%);
+}
+
+[data-glass-surface="sidebar"] { --app-glass-base: var(--sidebar); }
+[data-glass-surface="cockpit"] { --app-glass-base: var(--tint-f); }
+[data-glass-surface="preview"] { --app-glass-base: var(--card); }
+
+.appearance-glass-preview {
+  background-color: var(--secondary);
+  background-image:
+    radial-gradient(ellipse at 22% 25%, color-mix(in srgb, var(--primary) 65%, transparent), transparent 56%),
+    radial-gradient(ellipse at 78% 82%, color-mix(in srgb, var(--chart-1) 60%, transparent), transparent 52%),
+    repeating-linear-gradient(120deg, transparent 0 11px, color-mix(in srgb, var(--foreground) 18%, transparent) 12px 13px);
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  html:is([data-glass-level="soft"], [data-glass-level="frosted"]) [data-glass-surface] {
+    background-color: color-mix(in srgb, var(--app-glass-base) var(--app-glass-opacity), transparent);
+    -webkit-backdrop-filter: blur(var(--app-glass-blur));
+    backdrop-filter: blur(var(--app-glass-blur));
+    outline: 1px solid var(--glass-border);
+    outline-offset: -1px;
+  }
+}
+
+@media (forced-colors: active) {
+  html:is([data-glass-level="soft"], [data-glass-level="frosted"]) :is(.app-glass-backdrop, .appearance-glass-preview) { background-image: none; }
+  html:is([data-glass-level="soft"], [data-glass-level="frosted"]) [data-glass-surface] {
+    background-color: Canvas;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    outline: none;
+  }
+}
+
+.cactus-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-reduced-motion="true"]) [data-cactus-blink="both"] .cactus-eye,
+  html:not([data-reduced-motion="true"]) [data-cactus-blink="wink"] .cactus-eye-left {
+    animation: cactus-blink 150ms ease-in-out;
+  }
+}
+
+@keyframes cactus-blink {
+  0%, 100% { transform: scaleY(1); }
+  49%, 51% { transform: scaleY(0.08); }
+}
+
+@media (any-pointer: fine) {
+  html[data-cactus-cursor] {
+    --cactus-cursor-image: url("./assets/cactus-cursor.png") 2 2;
+    --cactus-click-cursor: var(--cactus-cursor-image), pointer;
+    cursor: var(--cactus-cursor-image), auto;
+  }
+
+  html[data-cactus-cursor] :where(
+    a[href], button:not(:disabled), summary, label[for],
+    [role="button"], [role="radio"], [role="switch"], [role="menuitem"], .cursor-pointer
+  ):not(:where(.cursor-grab, .cursor-grabbing, .cursor-not-allowed)) {
+    cursor: var(--cactus-click-cursor);
+  }
+
+  html[data-cactus-cursor] :where(
+    textarea, input:not([type]),
+    input:is([type="text"], [type="password"], [type="email"], [type="number"], [type="search"], [type="tel"], [type="url"]),
+    [contenteditable="true"]
+  ) {
+    cursor: text;
+  }
+
+  html[data-cactus-cursor] [data-cactus-cursor-covered] { cursor: none !important; }
+}
+
+.cactus-cursor-locator {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 2147483647;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cactus-cursor-locator[data-cactus-cursor-visible] { opacity: 1; }
+
+.cactus-cursor-locator > img {
+  display: block;
+  width: 32px;
+  height: 32px;
+  transform: scale(1);
+  transform-origin: 2px 2px;
+  transition: transform 220ms var(--ease-out-quart);
+}
+
+.cactus-cursor-locator:not([data-cactus-cursor-visible]) > img { transition: none; }
+
+.dashboard-hero-stats-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@container hero-stats (min-width: 670px) {
+  .dashboard-hero-stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.dashboard-widget-area {
+  container: dashboard / inline-size;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: 1px;
+  grid-auto-flow: row dense;
+  align-items: start;
+  column-gap: 1rem;
+  row-gap: 0;
+}
+
+/* Prototype content breakpoints: 640 / 940 / 1500 px, matching the boards.
+ * Masonry remains available for custom layouts and editing. */
+@container dashboard (min-width: 40rem) {
+  .dashboard-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dashboard-widget-wide { grid-column: span 2; }
+}
+
+@container dashboard (min-width: 58.75rem) {
+  .dashboard-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .dashboard-widget-wide { grid-column: span 2; }
+}
+
+/* Zwei Spalten (Hochkant Full HD): Reihenfolge wie im Prototyp — Aktivität und Song-Warteschlange
+ * nebeneinander, Hype Train darunter, dann Verbindungen und Soundboard, zuletzt Stream-Infos. */
+@container dashboard (max-width: 51.99rem) {
+  .dashboard-grid > [data-widget-theme="hype-train"] { order: 1; }
+  .dashboard-grid > [data-widget-theme="connection-status"],
+  .dashboard-grid > [data-widget-theme="soundboard-quick"] { order: 2; }
+  .dashboard-grid > [data-widget-theme="stream-info"] { order: 3; }
+}
+
+@container dashboard (min-width: 93.75rem) {
+  .dashboard-grid { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.05fr); }
+  /* Full HD / WQHD (MainFullHD, MainWQHD), nur in der Standard-Ansicht: drei gleichwertige Spalten —
+   * Chat | Aktivität + Hype Train | Song-Warteschlange; darunter Verbindungen | Soundboard | Stream-Infos.
+   * Feste Spalten je Widget, weil das dichte Raster den Hype Train sonst in die dritte Spalte schiebt.
+   * Die Ansichten Live/Setup/Moderation/Endscreen behalten ihre Boards (Chat zweispaltig, Stream-Infos voll). */
+  .dashboard-grid[data-mode="default"] > .dashboard-widget-wide { grid-column: span 1; }
+  .dashboard-grid[data-mode="default"] > [data-widget-theme="chat"],
+  .dashboard-grid[data-mode="default"] > [data-widget-theme="connection-status"] { grid-column: 1; }
+  .dashboard-grid[data-mode="default"] > [data-widget-theme="activity-feed"],
+  .dashboard-grid[data-mode="default"] > [data-widget-theme="hype-train"],
+  .dashboard-grid[data-mode="default"] > [data-widget-theme="soundboard-quick"] { grid-column: 2; }
+  .dashboard-grid[data-mode="default"] > [data-widget-theme="song-queue"],
+  .dashboard-grid[data-mode="default"] > .dashboard-themed-widget[data-widget-theme="stream-info"] { grid-column: 3; }
+}
+
+/* Canonical views use natural rows, not measured one-pixel masonry spans.
+ * Each mode has explicit areas so portrait and wide layouts retain the intended
+ * groups without feeding responsive offsets into ResizeObserver heights. */
+.dashboard-grid[data-dashboard-layout] {
+  grid-auto-rows: auto;
+  grid-auto-flow: row;
+  gap: 14px;
+  align-items: stretch;
+}
+.dashboard-grid[data-dashboard-layout] > section { grid-column: auto; }
+.dashboard-grid[data-dashboard-layout] .dashboard-widget-card { min-height: 0; height: 100%; }
+/* Prototyp-Ansichten: die Aktivitätsliste füllt die Karte (keine eigene Höhenkappe), wie im Board. */
+.dashboard-grid[data-dashboard-layout] [data-widget-theme="activity-feed"] ul[tabindex="0"] { max-height: none; }
+.dashboard-grid[data-dashboard-layout] > [data-collapsed="true"] { align-self: start; }
+/* Zusatz-Widgets neben den sieben Standard-Widgets: fließen als eigene Reihen unter die festen Bereiche. */
+.dashboard-grid[data-dashboard-layout="default"] > [data-extra="true"][data-widget-theme] { grid-area: auto; align-self: start; }
+@container dashboard (min-width: 40rem) {
+  .dashboard-grid[data-dashboard-layout] > [data-widget-theme="chat"] { grid-area: chat; }
+  .dashboard-grid[data-dashboard-layout] > [data-widget-theme="activity-feed"] { grid-area: activity; }
+  .dashboard-grid[data-dashboard-layout] > [data-widget-theme="hype-train"] { grid-area: hype; }
+  .dashboard-grid[data-dashboard-layout] > [data-widget-theme="song-queue"] { grid-area: songs; }
+  .dashboard-grid[data-dashboard-layout] > [data-widget-theme="connection-status"] { grid-area: connections; }
+  .dashboard-grid[data-dashboard-layout] > [data-widget-theme="soundboard-quick"] { grid-area: sounds; }
+  .dashboard-grid[data-dashboard-layout] > [data-widget-theme="stream-info"] { grid-area: info; }
+  .dashboard-grid[data-dashboard-layout] > [data-widget-theme="obs-stats"] { grid-area: obs; }
+  .dashboard-grid[data-dashboard-layout] > [data-widget-theme="system-load"] { grid-area: system; }
+  .dashboard-grid[data-dashboard-layout] > [data-widget-theme="chat-moderation"] { grid-area: moderation; }
+  .dashboard-grid[data-dashboard-layout] > [data-widget-theme="automod-queue"] { grid-area: automod; }
+  .dashboard-grid[data-dashboard-layout] > [data-widget-theme="shoutout-raid"] { grid-area: shoutout; }
+  .dashboard-grid[data-dashboard-layout] > [data-widget-theme="session-kpi"] { grid-area: kpi; }
+  .dashboard-grid[data-dashboard-layout="default"] { grid-template-areas: "chat chat" "activity songs" "hype songs" "connections sounds" "info info"; }
+  .dashboard-grid[data-dashboard-layout="live"] { grid-template-areas: "chat chat" "connections obs" "songs songs" "activity sounds" "info info"; }
+  .dashboard-grid[data-dashboard-layout="setup"] { grid-template-areas: "connections obs" "connections system" "info info"; }
+  .dashboard-grid[data-dashboard-layout="moderation"] { grid-template-areas: "chat chat" "activity activity" "moderation automod" "shoutout shoutout"; }
+  .dashboard-grid[data-dashboard-layout="end"] { grid-template-areas: "activity songs" "kpi songs" "shoutout shoutout" "info info"; }
+}
+@container dashboard (min-width: 58.75rem) {
+  .dashboard-grid[data-dashboard-layout="default"] { grid-template-areas: "chat chat activity" "chat chat hype" "songs connections sounds" "info info info"; }
+  .dashboard-grid[data-dashboard-layout="live"] { grid-template-areas: "chat chat connections" "chat chat obs" "songs activity sounds" "info info info"; }
+  .dashboard-grid[data-dashboard-layout="setup"] { grid-template-areas: "connections obs system" "info info info"; }
+  .dashboard-grid[data-dashboard-layout="moderation"] { grid-template-areas: "chat chat activity" "moderation automod shoutout"; }
+  .dashboard-grid[data-dashboard-layout="end"] { grid-template-areas: "activity songs kpi" "activity songs shoutout" "info info info"; }
+}
+@container dashboard (min-width: 93.75rem) {
+  .dashboard-grid[data-dashboard-layout="default"] { grid-template-areas: "chat activity songs" "chat hype songs" "connections sounds info" "connections sounds more"; grid-template-rows: auto auto auto 1fr; }
+  /* Erstes Zusatz-Widget rückt in die freie Fläche unter die Stream-Infos (daneben ragen Verbindungen und Soundboard hoch). */
+  .dashboard-grid[data-dashboard-layout="default"] > [data-extra-first="true"][data-extra="true"][data-widget-theme] { grid-area: more; }
+  /* Stream-Infos in der schmalen dritten Spalte: so hoch wie der Inhalt, nicht so hoch wie die Reihe daneben. */
+  .dashboard-grid[data-dashboard-layout="default"] > [data-widget-theme="stream-info"] { align-self: start; }
+}
+
+/* ============================================================ Pastell-Tints (Redesign v3, Etappe 1)
+ * Sechs Tints aus dem Design-Prototyp (redesign-v3): f = Kopfflaeche, s = Flaeche,
+ * b = Rahmen, i = Titel-/Textfarbe, p = Akzent. Die Grundfarben der App
+ * (--background, --card, ...) bleiben UNVERAENDERT; Tints liegen nur darauf.
+ * Kontrast (einmalig von Hand gerechnet, WCAG; scripts/audit-contrast.mjs kennt nur
+ * oklch-Token und erfasst diese Hex-Werte NICHT): Titelfarbe i auf Kopfflaeche f
+ * Hell 5.48-6.79:1, Dunkel 6.99-10.62:1; Akzent p als Chat-Name auf der Karte
+ * Hell 5.15-8.20:1, Dunkel 8.07-13.60:1. */
+.tint-mint  { --tint-f: #e2e3d7; --tint-s: #d8dccf; --tint-b: #bbc8b7; --tint-i: #306141; --tint-p: #306c48; }
+.tint-rosa  { --tint-f: #ece0db; --tint-s: #e7d8d5; --tint-b: #d8c0c4; --tint-i: #7f465f; --tint-p: #934f71; }
+.tint-blau  { --tint-f: #e2e2dd; --tint-s: #d8dbd8; --tint-b: #bbc7ca; --tint-i: #305d75; --tint-p: #306785; }
+.tint-gelb  { --tint-f: #eae2d4; --tint-s: #e4daca; --tint-b: #d3c4ad; --tint-i: #715324; --tint-p: #815f27; }
+.tint-lila  { --tint-f: #e8e1de; --tint-s: #e2d9d9; --tint-b: #cec2cb; --tint-i: #664e79; --tint-p: #6f568a; }
+.tint-grau  { --tint-f: #e5dbcd; --tint-s: #e4d1ba; --tint-b: #bcab96; --tint-i: #574336; --tint-p: #574336; }
+.dark .tint-mint { --tint-f: #1d3037; --tint-s: #223a3e; --tint-b: #294948; --tint-i: #7cebb4; --tint-p: #7cebb4; }
+.dark .tint-rosa { --tint-f: #28293a; --tint-s: #333043; --tint-b: #43394f; --tint-i: #f1a5d7; --tint-p: #f1a5d7; }
+.dark .tint-blau { --tint-f: #1e2d3e; --tint-s: #243648; --tint-b: #2d4257; --tint-i: #8dccf9; --tint-p: #8dccf9; }
+.dark .tint-gelb { --tint-f: #2a2f35; --tint-s: #36393b; --tint-b: #464743; --tint-i: #ffe19f; --tint-p: #ffe19f; }
+.dark .tint-lila { --tint-f: #212a3e; --tint-s: #283149; --tint-b: #333c58; --tint-i: #a8afff; --tint-p: #a8afff; }
+.dark .tint-grau { --tint-f: #1b2433; --tint-s: #333b47; --tint-b: #383f4b; --tint-i: #a6b3bd; --tint-p: #a6b3bd; }
+
+/* Markenfarben (Twitch/YouTube), Hell und Dunkel wie im Prototyp. */
+:root { --brand-twitch: #9146ff; --brand-youtube: #e60000; --preview-light: #f6f0e7; --preview-dark: #121b29; --preview-accent-light: #6f568a; --preview-accent-dark: #a8afff; }
+.dark { --brand-twitch: #a970ff; --brand-youtube: #ff4b4b; }
+
+/* Kaktus-Illustration (Dashboard-Hero) — Farben aus dem Redesign-Prototyp. */
+:root {
+  --cactus-body: #abbeab; --cactus-hi: #d2d8ca; --cactus-pot: #dcd0bd; --cactus-pot2: #cab99e;
+  --cactus-rosa: #dcc6c8; --cactus-gelb: #cebfa6; --cactus-line: #306c48; --cactus-face: #312319; --cactus-card: #f6f0e7;
+  --cactus-eye-fill: #fff8ed;
+  --hero-dot: rgba(48, 108, 72, 0.1);
+}
+.dark {
+  --cactus-body: #58a485; --cactus-hi: #79b69d; --cactus-pot: #a59672; --cactus-pot2: #d0b987;
+  --cactus-rosa: #a5769c; --cactus-gelb: #d0b987; --cactus-line: #2e5348; --cactus-face: #0c121a; --cactus-card: #121b29;
+  --cactus-eye-fill: #e1f0e8;
+  --hero-dot: rgba(124, 235, 180, 0.07);
+}
+
+/* ============================================================ Widget Themes & DnD
+ * Je Widget ein Tint (Zuordnung wie im Prototyp, neue Widgets sinngemaess):
+ * chat lila · activity-feed rosa · song-queue/live-queues rosa · connection-status mint
+ * soundboard-quick gelb · obs-stats blau · session-info lila · alerts-preview/goals gelb
+ * quick-actions mint · chat-moderation rosa · automod-queue gelb · shoutout-raid mint. */
+.dashboard-themed-widget[data-widget-theme="chat"],
+.dashboard-themed-widget[data-widget-theme="session-info"] { --tint-f: #e8e1de; --tint-s: #e2d9d9; --tint-b: #cec2cb; --tint-i: #664e79; --tint-p: #6f568a; }
+.dashboard-themed-widget[data-widget-theme="activity-feed"],
+.dashboard-themed-widget[data-widget-theme="song-queue"],
+.dashboard-themed-widget[data-widget-theme="live-queues"],
+.dashboard-themed-widget[data-widget-theme="hype-train"],
+.dashboard-themed-widget[data-widget-theme="chat-moderation"] { --tint-f: #ece0db; --tint-s: #e7d8d5; --tint-b: #d8c0c4; --tint-i: #7f465f; --tint-p: #934f71; }
+.dashboard-themed-widget[data-widget-theme="connection-status"],
+.dashboard-themed-widget[data-widget-theme="system-load"],
+.dashboard-themed-widget[data-widget-theme="quick-actions"],
+.dashboard-themed-widget[data-widget-theme="shoutout-raid"] { --tint-f: #e2e3d7; --tint-s: #d8dccf; --tint-b: #bbc8b7; --tint-i: #306141; --tint-p: #306c48; }
+.dashboard-themed-widget[data-widget-theme="soundboard-quick"],
+.dashboard-themed-widget[data-widget-theme="alerts-preview"],
+.dashboard-themed-widget[data-widget-theme="goals"],
+.dashboard-themed-widget[data-widget-theme="keylight"],
+.dashboard-themed-widget[data-widget-theme="automod-queue"] { --tint-f: #eae2d4; --tint-s: #e4daca; --tint-b: #d3c4ad; --tint-i: #715324; --tint-p: #815f27; }
+.dashboard-themed-widget[data-widget-theme="obs-stats"],
+.dashboard-themed-widget[data-widget-theme="session-kpi"] { --tint-f: #e2e2dd; --tint-s: #d8dbd8; --tint-b: #bbc7ca; --tint-i: #305d75; --tint-p: #306785; }
+.dark .dashboard-themed-widget[data-widget-theme="chat"],
+.dark .dashboard-themed-widget[data-widget-theme="session-info"] { --tint-f: #212a3e; --tint-s: #283149; --tint-b: #333c58; --tint-i: #a8afff; --tint-p: #a8afff; }
+.dark .dashboard-themed-widget[data-widget-theme="activity-feed"],
+.dark .dashboard-themed-widget[data-widget-theme="song-queue"],
+.dark .dashboard-themed-widget[data-widget-theme="live-queues"],
+.dark .dashboard-themed-widget[data-widget-theme="hype-train"],
+.dark .dashboard-themed-widget[data-widget-theme="chat-moderation"] { --tint-f: #28293a; --tint-s: #333043; --tint-b: #43394f; --tint-i: #f1a5d7; --tint-p: #f1a5d7; }
+.dark .dashboard-themed-widget[data-widget-theme="connection-status"],
+.dark .dashboard-themed-widget[data-widget-theme="system-load"],
+.dark .dashboard-themed-widget[data-widget-theme="quick-actions"],
+.dark .dashboard-themed-widget[data-widget-theme="shoutout-raid"] { --tint-f: #1d3037; --tint-s: #223a3e; --tint-b: #294948; --tint-i: #7cebb4; --tint-p: #7cebb4; }
+.dark .dashboard-themed-widget[data-widget-theme="soundboard-quick"],
+.dark .dashboard-themed-widget[data-widget-theme="alerts-preview"],
+.dark .dashboard-themed-widget[data-widget-theme="goals"],
+.dark .dashboard-themed-widget[data-widget-theme="keylight"],
+.dark .dashboard-themed-widget[data-widget-theme="automod-queue"] { --tint-f: #2a2f35; --tint-s: #36393b; --tint-b: #464743; --tint-i: #ffe19f; --tint-p: #ffe19f; }
+.dark .dashboard-themed-widget[data-widget-theme="obs-stats"],
+.dark .dashboard-themed-widget[data-widget-theme="session-kpi"] { --tint-f: #1e2d3e; --tint-s: #243648; --tint-b: #2d4257; --tint-i: #8dccf9; --tint-p: #8dccf9; }
+
+/* Karte: Tint-Rahmen oben, Kopfflaeche in der Tint-Farbe, Titel in der Tint-Textfarbe.
+ * Reine CSS-Huelle ueber den bestehenden Karten (CardHeader = erstes Kind) —
+ * die Widget-Komponenten selbst bleiben unveraendert. */
+.dashboard-themed-widget[data-widget-theme] .dashboard-widget-card {
+  border-top: 2px solid var(--tint-b);
+  overflow: clip;
+}
+.dashboard-themed-widget[data-widget-theme] .dashboard-widget-card > :first-child {
+  background-color: var(--tint-f);
+}
+.dashboard-themed-widget[data-widget-theme] .dashboard-widget-card > :first-child :is(h2, h3, h4) {
+  color: var(--tint-i);
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+
+/* Einklappbare Karten (Redesign v3, Etappe 2): Umschalter oben rechts in der Kopfzeile,
+ * Kopfzeile bekommt rechts Platz dafuer, eingeklappt bleibt nur die Kopfzeile sichtbar. */
+.dashboard-themed-widget { position: relative; }
+.dashboard-themed-widget[data-widget-theme] .dashboard-widget-card > :first-child {
+  padding-inline-end: 1rem;
+  cursor: var(--cactus-click-cursor, pointer);
+}
+.widget-collapse-toggle {
+  position: absolute;
+  inset-block-start: 0.5rem;
+  inset-inline-end: 0.5rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.625rem;
+  border: 1px solid var(--tint-b);
+  background: var(--tint-s);
+  color: var(--tint-i);
+  cursor: var(--cactus-click-cursor, pointer);
+  transition: transform 150ms var(--ease-out-quart), background-color 150ms;
+}
+.widget-collapse-toggle:hover { background: var(--tint-b); }
+/* Prototyp zeigt keinen Pfeil: die Kopfzeile klappt zu, der Knopf bleibt nur per Tastatur sichtbar */
+.widget-collapse-toggle:not(:focus-visible) { opacity: 0; pointer-events: none; }
+.dashboard-themed-widget[data-collapsed="true"] .widget-collapse-toggle > svg { transform: rotate(-90deg); }
+.dashboard-themed-widget[data-collapsed="true"] .dashboard-widget-card > :not(:first-child) { display: none; }
+
+/* Chat: Benutzernamen in Tint-Farben (Zuordnung je Nutzer stabil, siehe chatNameTint) */
+.chat-name-mint { color: #306c48; } .chat-name-rosa { color: #934f71; } .chat-name-blau { color: #306785; }
+.chat-name-gelb { color: #815f27; } .chat-name-lila { color: #6f568a; }
+.dark .chat-name-mint { color: #7cebb4; } .dark .chat-name-rosa { color: #f1a5d7; } .dark .chat-name-blau { color: #8dccf9; }
+.dark .chat-name-gelb { color: #ffe19f; } .dark .chat-name-lila { color: #a8afff; }
+
+/* Soundboard-Pads: je Pad ein Tint, flach & kompakt im Nightbot-Stil */
+.sound-pad {
+  border: 1px solid var(--tint-b);
+  background: var(--tint-f);
+  color: var(--tint-i);
+  box-shadow: none;
+}
+article.sound-pad { color: inherit; }
+
+/* ============================================================ Reduced Motion (§08)
+ * Kurze funktionale Bewegung ja, dauerhaft pulsierende CTAs nein;
+ * Systemeinstellung wird respektiert. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* App-seitige Reduzierung (Einstellung appearance.reducedMotion) */
+html[data-reduced-motion="true"] *,
+html[data-reduced-motion="true"] *::before,
+html[data-reduced-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+/* ============================================================ Scrollbars (ruhige Oberfläche) */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+
+/* Ergonomie & Overflow-Schutz für schmale Container + Motion-Kurven */
+:root {
+  --ease-out-quart: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.dashboard-widget-area {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.dashboard-grid > * {
+  min-width: 0;
+}
+
+@keyframes overlay-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.ui-overlay-motion[data-state="open"] {
+  animation: overlay-pop-in 140ms var(--ease-out-quart);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-overlay-motion[data-state="open"] {
+    animation: none;
+  }
+}
+
+/* Einstellungen: der Abschnittstitel steht schon in der Kopfzeile des einklappbaren Abschnitts. */
+.settings-acc-body h2.text-card-title { display: none; }
+
+/* Chat-Blasen (Prototyp): runder Buchstabe, farbige Sprechblase, Rollen als Textmarke. */
+.chat-avatar { background-color: color-mix(in srgb, currentColor 14%, var(--card)); }
+.chat-bubble { background-color: color-mix(in srgb, currentColor 11%, var(--card)); }
+.chat-bubble .chat-name-text { color: inherit; }
+.chat-bubble > div:last-child { color: var(--foreground); }
+.chat-role { border-radius: 999px; padding: 0 0.5rem; font-size: 0.75rem; font-weight: 600; line-height: 1.3; background-color: color-mix(in srgb, currentColor 14%, var(--card)); }
+
+/* Stream-Infos läuft über die volle Breite (Prototyp). */
+.dashboard-grid:not([data-dashboard-layout]) > .dashboard-widget-wide.dashboard-themed-widget[data-widget-theme="stream-info"] { grid-column: 1 / -1; }
+.dark .overlay-preview-frame { --chk1: #121b29; --chk2: #1b2433; }
+
+/* Einstellungen: Karten innerhalb eines Abschnitts sind schlichte Felder (Prototyp: weiße Zeilenkästen). */
+.settings-acc-body [data-slot="card"] {
+  background-color: var(--field);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  box-shadow: none;
+}
+.settings-acc-body [data-slot="card-title"] {
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+/* Spaltenhöhen kompakt: Aktivität + Hype Train stehen neben dem Chat und gleichen dessen Höhe aus,
+ * damit Song-Warteschlange, Verbindungen und Soundboard darunter eine saubere Dreier-Reihe bilden. */
+.dashboard-themed-widget[data-widget-theme="activity-feed"]:not([data-collapsed="true"]) .dashboard-widget-card { min-height: 20rem; }
+.dashboard-themed-widget[data-widget-theme="hype-train"]:not([data-collapsed="true"]) .dashboard-widget-card { min-height: 9.5rem; }
+
+.hype-train-scene {
+  --hype-train-color: var(--tint-p, var(--primary));
+  --hype-train-detail: var(--card);
+  --hype-train-lamp: var(--warning);
+}
+.hype-train-scene .hype-train-art { height: 4.25rem; }
+
+/* Song-Wünsche-Widget (Prototyp): Abschnittsbeschriftung in Tint-Farbe */
+.sr-label { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--tint-i); }
+.sr-now { border: 1px solid var(--tint-b); background: var(--tint-f); border-radius: 1rem; padding: 0.875rem; }
+
+/* Chat-Chips (Prototyp): aktiver Modus in Mint, unabhängig vom Chat-Tint */
+.chat-mode-chips { --chip-on-f: #e2e3d7; --chip-on-b: #bbc8b7; --chip-on-i: #306141; }
+.dark .chat-mode-chips { --chip-on-f: #1d3037; --chip-on-b: #294948; --chip-on-i: #7cebb4; }
+
+/* Ankündigungsfarben (Twitch: primary, blue, green, orange, purple) als Pastellpunkte */
+.announce-dot-primary { background: var(--primary); }
+.announce-dot-blue { background: #8dccf9; }
+.announce-dot-green { background: #7cebb4; }
+.announce-dot-orange { background: #ffe19f; }
+.announce-dot-purple { background: #c9b6f5; }
+/* Raid-Knopf in Mint wie im Prototyp */
+.raid-chip { background: var(--tint-s); border-color: var(--tint-b); color: var(--tint-i); }
+
+/* Konten (Prototyp): Plattformzeile mit „Daten bearbeiten“; das Formular klappt darunter auf */
+.accounts-form[data-open="false"] { display: none; }
+
+/* Einstellungen (Prototyp): Schalterzeilen sind eigene Kästen mit fettem Titel und Beschreibung. */
+.settings-acc-body div.rounded-2xl.border.border-border {
+  background-color: color-mix(in srgb, var(--secondary) 60%, var(--field));
+  border-color: var(--border);
+  border-radius: 0.75rem;
+  padding: 0.625rem 0.875rem;
+}
+.settings-acc-body .rounded-2xl {
+  border-radius: 0.75rem;
+}
+.settings-acc-body label.cursor-pointer { font-weight: 600; }
+/* Keep the title and its controls on separate lines in the portrait reference. */
+.dashboard-page-header > :first-child { flex: 1 1 500px; }
+
+/* Setup diagnostic cards keep their intrinsic height beside the longer connection list. */
+.dashboard-grid[data-dashboard-layout="setup"] > :is([data-widget-theme="obs-stats"], [data-widget-theme="system-load"]) { align-self: start; }
+
+/* Key-Light-Widget: einheitliche Regler für Helligkeit (Füllstand) und Temperatur (kalt → warm) */
+.keylight-slider {
+  appearance: none;
+  -webkit-appearance: none;
+  height: 0.5rem;
+  border-radius: 999px;
+  cursor: var(--cactus-click-cursor, pointer);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--foreground) 14%, transparent);
+}
+.keylight-slider:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.keylight-light-slider {
+  background: linear-gradient(
+    90deg,
+    var(--primary) 0%,
+    var(--primary) var(--slider-pct, 0%),
+    color-mix(in srgb, var(--foreground) 14%, var(--card)) var(--slider-pct, 0%),
+    color-mix(in srgb, var(--foreground) 14%, var(--card)) 100%
+  );
+}
+.keylight-temp-slider {
+  background: linear-gradient(90deg, #cfe3ff 0%, #fff3dc 50%, #ffb36b 100%);
+}
+.keylight-slider::-webkit-slider-runnable-track {
+  background: transparent;
+  height: 0.5rem;
+  border-radius: 999px;
+}
+.keylight-slider::-moz-range-track {
+  background: transparent;
+  height: 0.5rem;
+  border-radius: 999px;
+}
+.keylight-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  box-sizing: border-box;
+  margin-top: -0.25rem;
+  height: 1rem;
+  width: 1rem;
+  border-radius: 9999px;
+  background-color: #ffffff;
+  border: 3px solid var(--primary);
+  box-shadow: 0 1px 3px var(--shadow-color);
+  transition: transform 120ms ease;
+}
+.keylight-slider:not(:disabled):hover::-webkit-slider-thumb {
+  transform: scale(1.08);
+}
+.keylight-slider::-moz-range-thumb {
+  box-sizing: border-box;
+  height: 1rem;
+  width: 1rem;
+  border-radius: 9999px;
+  background-color: #ffffff;
+  border: 3px solid var(--primary);
+  box-shadow: 0 1px 3px var(--shadow-color);
+  transition: transform 120ms ease;
+}

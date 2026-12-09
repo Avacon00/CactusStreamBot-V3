@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cactus Remote — CactusStreamBot</title>
+  <link rel="stylesheet" href="/shared/cactus-overlay.css" />
+  <script src="/shared/cactus-overlay.js" defer></script>
+  <style>
+    /* Remote ist eine BEDIENSEITE, kein Overlay — nicht transparent. */
+    body { background: #0b0f0e; }
+    select, option { background: #101514; color: #f2f5f4; }
+    select, button {
+      font: inherit;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--cactus-border);
+      color: var(--cactus-fg);
+      background: #101514;
+    }
+    button { cursor: pointer; }
+    button:disabled { opacity: 0.5; cursor: default; }
+    pre {
+      background: #101514;
+      border: 1px solid var(--cactus-border);
+      border-radius: 8px;
+      padding: 12px;
+      overflow: auto;
+      max-height: 50vh;
+      font-size: 12px;
+      margin: 12px 0 0;
+    }
+    pre:empty { display: none; }
+    section { margin-bottom: 20px; }
+    .section-title { font-size: 16px; margin: 0 0 8px; }
+    .remote-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  </style>
+</head>
+<body>
+  <span id="cactus-status" class="cactus-status"></span>
+  <main class="cactus-card">
+    <h1 class="cactus-title">Cactus Remote</h1>
+
+    <section>
+      <h2 class="cactus-title section-title">Test Alerts</h2>
+      <div class="remote-row">
+        <button id="btn-follow" type="button">Follow</button>
+        <button id="btn-sub" type="button">Sub</button>
+        <button id="btn-bits" type="button">Bits</button>
+      </div>
+      <p id="alert-result" class="cactus-muted"></p>
+    </section>
+
+    <section>
+      <h2 class="cactus-title section-title">State Viewer</h2>
+      <div class="remote-row">
+        <select id="route-select" aria-label="Overlay route"></select>
+        <button id="btn-refresh" type="button">Refresh</button>
+      </div>
+      <pre id="state-output"></pre>
+    </section>
+  </main>
+  <script>
+    // Fernbedienungs-Seite: kein eigener Zustand (das Shared-Skript pollt
+    // für route "remote" bewusst nicht), nur explizite Aktionen. Der Inline-
+    // Listener läuft VOR dem Boot-Listener des Shared-Skripts (§4.8).
+    // Routenliste EXAKT wie OVERLAY_ROUTES in @cactus/contracts.
+    var OVERLAY_ROUTES = [
+      "song-queue",
+      "alerts",
+      "community",
+      "channel-points",
+      "session-recap",
+      "shoutout",
+      "raid-outgoing",
+      "commercial-break",
+      "stream-info",
+      "clip-replay",
+      "subathon",
+      "goals",
+      "poll-prediction",
+      "fusion-chat",
+      "audio",
+      "audio-visualizer",
+      "emote-gigantify",
+      "kofi"
+    ];
+
+    document.addEventListener("DOMContentLoaded", function () {
+      var overlay = window.CactusOverlay;
+
+      // --- State Viewer -------------------------------------------------
+      var select = document.getElementById("route-select");
+      OVERLAY_ROUTES.forEach(function (route) {
+        var option = overlay.make("option", "", route);
+        option.value = route;
+        select.appendChild(option);
+      });
+      var output = document.getElementById("state-output");
+      document.getElementById("btn-refresh").addEventListener("click", function () {
+        overlay.setText(output, "Loading…");
+        overlay
+          .fetchState(select.value)
+          .then(function (envelope) {
+            // JSON ausschließlich via textContent — niemals innerHTML.
+            overlay.setText(output, JSON.stringify(envelope, null, 2));
+          })
+          .catch(function (err) {
+            // Ehrliche Fehleranzeige (z. B. 404 "no state published yet").
+            overlay.setText(
+              output,
+              "Error: " + (err && err.message ? err.message : String(err))
+            );
+          });
+      });
+
+      // --- Test Alerts ---------------------------------------------------
+      var buttons = [
+        document.getElementById("btn-follow"),
+        document.getElementById("btn-sub"),
+        document.getElementById("btn-bits")
+      ];
+      var resultEl = document.getElementById("alert-result");
+
+      function setButtons(disabled) {
+        buttons.forEach(function (button) {
+          button.disabled = disabled;
+        });
+      }
+
+      function sendTestAlert(kind) {
+        setButtons(true);
+        overlay.setText(resultEl, "Sending…");
+        overlay
+          .postControl({ type: "test-alert", kind: kind, atMs: Date.now() }, "alerts")
+          .then(function () {
+            overlay.setText(resultEl, "Sent test alert: " + kind);
+          })
+          .catch(function (err) {
+            overlay.setText(
+              resultEl,
+              "Error: " + (err && err.message ? err.message : String(err))
+            );
+          })
+          .finally(function () {
+            setButtons(false);
+          });
+      }
+
+      buttons[0].addEventListener("click", function () { sendTestAlert("follow"); });
+      buttons[1].addEventListener("click", function () { sendTestAlert("sub"); });
+      buttons[2].addEventListener("click", function () { sendTestAlert("bits"); });
+
+      // Kein onState: remote hat keinen eigenen Zustands-Envelope.
+    });
+  </script>
+</body>
+</html>

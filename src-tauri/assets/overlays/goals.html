@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Goals — CactusStreamBot</title>
+  <link rel="stylesheet" href="/shared/cactus-overlay.css" />
+  <script src="/shared/cactus-overlay.js" defer></script>
+</head>
+<body>
+  <span id="cactus-status" class="cactus-status"></span>
+  <span id="cactus-params" class="cactus-params"></span>
+  <main class="cactus-card" hidden>
+    <h1 class="cactus-title">Goals</h1>
+    <ul id="goals" class="cactus-list"></ul>
+    <p id="empty" class="cactus-muted">No goals yet</p>
+  </main>
+  <script>
+    // Inline-Listener läuft VOR dem Boot-Listener des Shared-Skripts (§4.8).
+    document.addEventListener("DOMContentLoaded", function () {
+      window.CactusOverlay.onState = function (data) {
+        render(data || {});
+      };
+    });
+
+    var MAX_ENTRIES = 10;
+
+    function render(data) {
+      var overlay = window.CactusOverlay;
+      var list = document.getElementById("goals");
+      var empty = document.getElementById("empty");
+      overlay.clear(list);
+      var goals = Array.isArray(data.goals) ? data.goals.slice(0, MAX_ENTRIES) : [];
+      empty.style.display = "none";
+      overlay.setActive(goals.length > 0);
+      goals.forEach(function (goal) {
+        if (!goal || typeof goal !== "object") {
+          return;
+        }
+        var row = overlay.make("li", "cactus-row");
+        var label = typeof goal.label === "string" && goal.label ? goal.label : "Goal";
+        row.appendChild(overlay.make("span", "", label));
+        var current = goal.current;
+        var target = goal.target;
+        var hasNumbers =
+          typeof current === "number" &&
+          typeof target === "number" &&
+          isFinite(current) &&
+          isFinite(target);
+        if (hasNumbers) {
+          row.appendChild(overlay.make("span", "cactus-muted", current + " / " + target));
+        }
+        var progress = overlay.make("div", "cactus-progress");
+        var fill = overlay.make("span", "", null);
+        if (hasNumbers && target > 0) {
+          var pct = Math.min(100, Math.max(0, (current / target) * 100));
+          fill.style.width = pct + "%";
+        }
+        progress.appendChild(fill);
+        row.appendChild(progress);
+        list.appendChild(row);
+      });
+      overlay.fit();
+    }
+  </script>
+</body>
+</html>

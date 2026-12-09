@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hype Train — CactusStreamBot</title>
+  <link rel="stylesheet" href="/shared/cactus-overlay.css" />
+  <link rel="stylesheet" href="/shared/hype-train.css" />
+  <script src="/shared/cactus-overlay.js" defer></script>
+  <style>
+    html[data-position] .hype-train-overlay { box-sizing: border-box; max-width: 500px; }
+    .hype-train-heading, .hype-train-metrics { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .hype-train-heading { margin: 0; }
+    .hype-train-heading small { margin-left: .5em; color: var(--cactus-muted); }
+    .hype-train-level { color: var(--cactus-accent-text); font-weight: 700; white-space: nowrap; }
+    .hype-train-overlay .hype-train-scene {
+      --hype-train-color: var(--cactus-accent);
+      --hype-train-detail: #171421;
+      --hype-train-lamp: #fde68a;
+      position: relative;
+      overflow: hidden;
+      height: 6em;
+    }
+    .hype-train-overlay .hype-train-art { height: 100%; }
+    .hype-train-metrics { font-variant-numeric: tabular-nums; margin-top: 5px; }
+    .hype-train-overlay .cactus-progress { margin-top: 0; }
+  </style>
+</head>
+<body>
+  <span id="cactus-status" class="cactus-status"></span>
+  <span id="cactus-params" class="cactus-params"></span>
+  <main class="cactus-card hype-train-overlay" hidden>
+    <header class="hype-train-heading">
+      <h1 class="cactus-title">Hype Train<small id="hype-test" hidden>Test</small></h1>
+      <span id="hype-level" class="hype-train-level"></span>
+    </header>
+    <div class="hype-train-scene" aria-hidden="true">
+      <div id="hype-art" style="height: 100%"></div>
+    </div>
+    <div id="hype-progress" class="cactus-progress" role="progressbar" aria-label="Hype Train progress" aria-valuemin="0" aria-valuemax="100">
+      <span></span>
+    </div>
+    <div class="hype-train-metrics cactus-muted">
+      <span id="hype-points"></span>
+      <span id="hype-time"></span>
+    </div>
+  </main>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var overlay = window.CactusOverlay;
+      var card = document.querySelector(".hype-train-overlay");
+      var scene = card.querySelector(".hype-train-scene");
+      var progress = document.getElementById("hype-progress");
+      var clock = document.getElementById("hype-time");
+      var lastLevel = 0;
+      var lastCelebrated = 0;
+      var trainId = null;
+      var clockTimer;
+      var departureTimer;
+      var confettiTimer;
+      var sound;
+      var sourceSoundEnabled = overlay.params.sound !== "off";
+      var testLabel = document.getElementById("hype-test");
+      var number = new Intl.NumberFormat(document.documentElement.lang || "en");
+      var durationMs = 600;
+      scene.style.setProperty("--train-departure-duration", durationMs + "ms");
+
+      // Fixed, bundled illustration shared with the dashboard.
+      fetch("/shared/hype-train.svg")
+        .then(function (response) {
+          if (!response.ok) throw new Error("HTTP " + response.status);
+          return response.text();
+        })
+        .then(function (svg) {
+          var image = new DOMParser().parseFromString(svg, "image/svg+xml").documentElement;
+          if (image.localName !== "svg" || image.namespaceURI !== "http://www.w3.org/2000/svg") {
+            throw new Error("Invalid Hype Train illustration");
+          }
+          document.getElementById("hype-art").replaceChildren(document.importNode(image, true));
+        })
+        .catch(function (error) { console.warn("Hype Train illustration:", error.message); });
+
+      function playCue(cue) {
+        if (!sourceSoundEnabled || window.location.hash === "#live-preview" ||
+            window.location.hash === "#design-preview" || typeof window.Audio !== "function") return;
+        if (sound) sound.pause();
+        sound = new window.Audio("/shared/hype-train-" + cue + ".wav");
+        sound.volume = 0.55;
+        var started = sound.play();
+        if (started) started.catch(function (error) { console.debug("Hype Train sound:", error.message); });
+      }
+
+      function celebrate() {
+        var previous = scene.querySelector(".hype-confetti");
+        if (previous) previous.remove();
+        window.clearTimeout(confettiTimer);
+        var confetti = document.createElement("div");
+        confetti.className = "hype-confetti";
+        var colors = ["var(--cactus-accent)", "#86efac", "#fde68a", "#f9a8d4"];
+        for (var i = 0; i < 12; i += 1) {
+          var piece = document.createElement("span");
+          piece.style.setProperty("--confetti-x", (i * 15 - 90) + "px");
+          piece.style.setProperty("--confetti-y", (-11 - (i * 13 % 29)) + "px");
+          piece.style.setProperty("--confetti-angle", (i % 2 === 0 ? 135 : -145) + "deg");
+          piece.style.backgroundColor = colors[i % colors.length];
+          confetti.appendChild(piece);
+        }
+        scene.appendChild(confetti);
+        confettiTimer = window.setTimeout(function () { confetti.remove(); }, 700);
+      }
+
+      function depart() {
+        window.clearTimeout(clockTimer);
+        if (card.hidden || card.dataset.departing === "true") return;
+        playCue("departure");
+        card.dataset.departing = scene.dataset.departing = "true";
+        lastLevel = 0;
+        lastCelebrated = 0;
+        trainId = null;
+        var confetti = scene.querySelector(".hype-confetti");
+        if (confetti) confetti.remove();
+        window.clearTimeout(confettiTimer);
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          overlay.setActive(false);
+        } else {
+          departureTimer = window.setTimeout(function () { overlay.setActive(false); }, durationMs);
+        }
+      }
+
+      function updateClock(expiresAtMs) {
+        if (!Number.isFinite(expiresAtMs)) {
+          overlay.setText(clock, "");
+          return;
+        }
+        var remaining = expiresAtMs - Date.now();
+        if (remaining <= 0) {
+          depart();
+          return;
+        }
+        var seconds = Math.ceil(remaining / 1000);
+        overlay.setText(clock, Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0"));
+        clockTimer = window.setTimeout(function () { updateClock(expiresAtMs); }, (remaining % 1000) || 1000);
+      }
+
+      overlay.onState = function (data) {
+        sourceSoundEnabled = data && typeof data.soundEnabled === "boolean"
+          ? data.soundEnabled : overlay.params.sound !== "off";
+        if (!sourceSoundEnabled && sound) {
+          sound.pause();
+          sound = null;
+        }
+        if (!data || data.active !== true || !Number.isFinite(data.level) || data.level < 1 ||
+            (Number.isFinite(data.expiresAtMs) && data.expiresAtMs <= Date.now())) {
+          depart();
+          return;
+        }
+
+        window.clearTimeout(departureTimer);
+        window.clearTimeout(clockTimer);
+        if (card.hidden || card.dataset.departing === "true" || data.trainId !== trainId) playCue("arrival");
+        var level = Math.floor(data.level);
+        var points = Number.isFinite(data.progress) ? Math.max(0, data.progress) : 0;
+        var goal = Number.isFinite(data.goal) ? Math.max(0, data.goal) : 0;
+        var levelFull = goal > 0 && points >= goal;
+        var percent = levelFull ? 100 : goal > 0 ? Math.min(99, Math.round(points / goal * 100)) : 0;
+        if (data.trainId !== trainId) {
+          lastLevel = 0;
+          lastCelebrated = 0;
+          trainId = data.trainId;
+        }
+        var completed = levelFull ? level : level > lastLevel ? level - 1 : 0;
+        if (completed > lastCelebrated) {
+          lastCelebrated = completed;
+          if (lastLevel > 0) celebrate();
+        }
+        lastLevel = level;
+
+        card.dataset.departing = scene.dataset.departing = "false";
+        scene.dataset.trainLevel = String(Math.min(level, 3));
+        testLabel.hidden = data.isTest !== true;
+        overlay.setText(document.getElementById("hype-level"), "Level " + level);
+        overlay.setText(document.getElementById("hype-points"), goal ? number.format(points) + " / " + number.format(goal) : number.format(points));
+        progress.setAttribute("aria-valuenow", String(percent));
+        progress.firstElementChild.style.width = percent + "%";
+        overlay.setActive(true);
+        updateClock(data.expiresAtMs);
+      };
+    });
+  </script>
+</body>
+</html>

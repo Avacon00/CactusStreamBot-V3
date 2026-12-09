@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Audio — CactusStreamBot</title>
+  <link rel="stylesheet" href="/shared/cactus-overlay.css" />
+  <script src="/shared/cactus-overlay.js" defer></script>
+</head>
+<body data-stream-output>
+  <span id="cactus-status" class="cactus-status"></span>
+  <main class="cactus-card" data-audio-diagnostics>
+    <h1 class="cactus-title">Audio</h1>
+    <p id="label" class="cactus-muted"></p>
+    <p id="note" class="cactus-muted"></p>
+    <!-- Ein einziges Audio-Element; src wird ausschließlich aus geprüften
+         Quellen gesetzt (Base64-WAV mit Zeichensatz-Check oder lokale URL). -->
+    <audio id="player"></audio>
+  </main>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var overlay = window.CactusOverlay;
+      var player = document.getElementById("player");
+      var note = document.getElementById("note");
+      var label = document.getElementById("label");
+      var activeJob = null;
+      var offeredJob = null;
+      var base64 = /^[A-Za-z0-9+/]+={0,2}$/;
+      var mediaTypes = ["audio/wav", "audio/mpeg", "audio/ogg", "audio/webm", "audio/mp4", "audio/flac"];
+
+      function acknowledge(jobId, action) {
+        return overlay.postControl({ jobId: jobId, action: action });
+      }
+
+      function finish(action) {
+        if (activeJob === null) return;
+        var jobId = activeJob;
+        activeJob = null;
+        acknowledge(jobId, action).catch(function () {
+          return acknowledge(jobId, action);
+        }).catch(function () {
+          overlay.setText(note, "Could not confirm audio playback");
+        });
+      }
+
+      player.addEventListener("ended", function () { finish("done"); });
+      player.addEventListener("error", function () {
+        if (activeJob === null) return;
+        overlay.setText(note, "Audio playback failed");
+        finish("failed");
+      });
+
+      function stop() {
+        activeJob = null;
+        player.pause();
+        player.removeAttribute("src");
+        player.load();
+      }
+
+      overlay.onState = function (data) {
+        if (!data || typeof data.jobId !== "string") return;
+        var jobId = data.jobId;
+        if (activeJob !== null && (jobId !== activeJob || data.action === "stop")) stop();
+        if (offeredJob !== jobId || data.action === "stop") offeredJob = null;
+        if (data.action !== "play" || offeredJob === jobId) return;
+
+        offeredJob = jobId;
+        acknowledge(jobId, "claim").then(function () {
+          if (offeredJob !== jobId) return;
+          if (activeJob !== null) stop();
+          activeJob = jobId;
+          var mime = mediaTypes.indexOf(data.mime) >= 0 ? data.mime : "audio/wav";
+          if (typeof data.wavBase64 !== "string" || data.wavBase64.length > 16000000 || !base64.test(data.wavBase64)) {
+            overlay.setText(note, "Audio source rejected");
+            finish("failed");
+            return;
+          }
+          overlay.setText(note, "");
+          overlay.setText(label, typeof data.label === "string" ? data.label : "");
+          player.src = "data:" + mime + ";base64," + data.wavBase64;
+          Promise.resolve(player.play()).then(function () {
+            if (activeJob === jobId) acknowledge(jobId, "playing").catch(function () {});
+          }).catch(function () {
+            if (activeJob !== jobId) return;
+            overlay.setText(note, "Audio playback failed");
+            player.pause();
+            finish("failed");
+          });
+        }).catch(function () {
+          // Another source may have claimed this job, or it may have expired.
+        });
+      };
+      overlay.start(500);
+    });
+  </script>
+</body>
+</html>

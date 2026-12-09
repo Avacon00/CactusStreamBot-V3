@@ -1,0 +1,126 @@
+{
+  "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+  "UUID": "com.cactusstreambot.deck",
+  "Name": "CactusStreamBot",
+  "Version": "0.1.0.0",
+  "Author": "CactusStreamBot",
+  "Description": "Clip, Marker, Shoutout, Soundboard und OBS-Szene über den lokalen CactusStreamBot.",
+  "Icon": "icon",
+  "CodePath": "bin/plugin.js",
+  "SDKVersion": 2,
+  "Nodejs": {
+    "Version": "20"
+  },
+  "Software": {
+    "MinimumVersion": "6.9"
+  },
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    },
+    {
+      "Platform": "mac",
+      "MinimumVersion": "12"
+    }
+  ],
+  "PropertyInspectorPath": "inspector.html",
+  "Actions": [
+    {
+      "UUID": "com.cactusstreambot.deck.clip",
+      "Name": "Clip",
+      "Icon": "imgs/clip",
+      "States": [
+        {
+          "Image": "imgs/clip",
+          "TitleAlignment": "middle",
+          "FontSize": 14
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "Tooltip": "Clip"
+    },
+    {
+      "UUID": "com.cactusstreambot.deck.marker",
+      "Name": "Marker",
+      "Icon": "imgs/marker",
+      "States": [
+        {
+          "Image": "imgs/marker",
+          "TitleAlignment": "middle",
+          "FontSize": 14
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "Tooltip": "Marker"
+    },
+    {
+      "UUID": "com.cactusstreambot.deck.shoutout",
+      "Name": "Shoutout",
+      "Icon": "imgs/shoutout",
+      "States": [
+        {
+          "Image": "imgs/shoutout",
+          "TitleAlignment": "middle",
+          "FontSize": 14
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "Tooltip": "Shoutout"
+    },
+    {
+      "UUID": "com.cactusstreambot.deck.sound",
+      "Name": "Soundboard",
+      "Icon": "imgs/sound",
+      "States": [
+        {
+          "Image": "imgs/sound",
+          "TitleAlignment": "middle",
+          "FontSize": 14
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "Tooltip": "Soundboard"
+    },
+    {
+      "UUID": "com.cactusstreambot.deck.scene",
+      "Name": "OBS-Szene",
+      "Icon": "imgs/scene",
+      "States": [
+        {
+          "Image": "imgs/scene",
+          "TitleAlignment": "middle",
+          "FontSize": 14
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "Tooltip": "OBS-Szene"
+    },
+    {
+      "UUID": "com.cactusstreambot.deck.action",
+      "Name": "Aktion",
+      "Icon": "imgs/action",
+      "States": [
+        {
+          "Image": "imgs/action",
+          "TitleAlignment": "middle",
+          "FontSize": 14
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "Tooltip": "Aktion ausführen"
+    }
+  ]
+}

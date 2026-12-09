@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>CactusBot Remote</title>
+<style>
+  :root { color-scheme: dark light; --bg:#0f1514; --card:#18211f; --fg:#eef3f1; --muted:#9fb0aa; --accent:#5eead4; --warn:#fcd34d; --bad:#fca5a5; --border:#2a3a36; }
+  @media (prefers-color-scheme: light) { :root { --bg:#f4efe6; --card:#fffaf2; --fg:#1d2321; --muted:#5d6a65; --accent:#0f766e; --warn:#92400e; --bad:#b91c1c; --border:#ddd3c2; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.4 system-ui, sans-serif; background:var(--bg); color:var(--fg); padding:16px; max-width:640px; margin-inline:auto; }
+  h1 { font-size:22px; margin:0 0 4px; } h2 { font-size:16px; margin:20px 0 8px; }
+  p { margin:6px 0; } .muted { color:var(--muted); font-size:14px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:14px; margin-top:12px; }
+  .warn { color:var(--warn); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:10px; }
+  button { font:inherit; min-height:56px; border-radius:14px; border:1px solid var(--border); background:var(--card); color:var(--fg); padding:10px 12px; }
+  button.primary { background:var(--accent); color:#04201c; border-color:transparent; font-weight:600; }
+  button:disabled { opacity:.5; } button:active:not(:disabled) { transform:scale(.98); }
+  input { font:inherit; width:100%; min-height:52px; border-radius:12px; border:1px solid var(--border); background:var(--bg); color:var(--fg); padding:10px 12px; letter-spacing:.12em; text-transform:uppercase; }
+  #result { min-height:1.4em; margin-top:12px; } #result.bad { color:var(--bad); }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<h1>CactusBot Remote</h1>
+<p class="muted warn">Not encrypted: only use this on your own home network.</p>
+
+<section id="pair" class="card" hidden>
+  <p>Enter the pairing code shown in the app (Settings, Local control).</p>
+  <label for="code" class="muted">Pairing code</label>
+  <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="ABCD-EFGH">
+  <p><button id="pair-btn" class="primary" type="button">Pair this phone</button></p>
+</section>
+
+<section id="control" hidden>
+  <div id="sounds-card" class="card" hidden><h2>Sounds</h2><div id="sounds" class="grid"></div></div>
+  <div id="stream-card" class="card" hidden><h2>Stream</h2>
+    <div class="grid"><button id="clip" type="button">Create clip</button><button id="marker" type="button">Set marker</button></div>
+  </div>
+  <p id="nothing" class="muted" hidden>Nothing is enabled for the phone remote. Turn something on in the app.</p>
+  <p><button id="logout" type="button">Sign out</button></p>
+</section>
+
+<p id="result" role="status" aria-live="polite"></p>
+<script src="/app.js"></script>
+</body>
+</html>

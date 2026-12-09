@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <!-- YouTube braucht die Herkunft der Seite (sonst Fehler 153). Die URL trägt kein Token. -->
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Player — CactusStreamBot</title>
+  <style>
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #000; }
+    iframe { display: block; width: 100%; height: 100%; border: 0; }
+  </style>
+</head>
+<body>
+  <div id="youtube-player"></div>
+  <script>
+    /*
+     * YouTube-Player des App-Fensters (Route /player, ohne Token und ohne Gateway-Zustand).
+     * Die App bettet diese Seite über http://localhost ein, weil YouTube eine Einbettung direkt
+     * aus tauri://localhost mit Fehler 153 ablehnt. Befehle und Ereignisse laufen per postMessage,
+     * ausschließlich mit den App-Ursprüngen.
+     */
+    (function () {
+      var APP_ORIGINS = ["tauri://localhost", "http://tauri.localhost", "http://localhost:1420"];
+      var VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
+      var STATUS_MS = 500;
+
+      var parentOrigin = null;
+      var player = null;
+      var ready = false;
+      var apiFailed = false;
+      var videoId = null;
+
+      function read(method) {
+        try {
+          var value = player[method]();
+          return typeof value === "number" && isFinite(value) ? value : undefined;
+        } catch (e) { return undefined; }
+      }
+
+      function post(event, data) {
+        if (parentOrigin === null) return;
+        var message = { type: "cactus-player-event", event: event, videoId: videoId };
+        if (data !== undefined) message.data = data;
+        if (ready) {
+          message.duration = read("getDuration");
+          message.position = read("getCurrentTime");
+          message.volume = read("getVolume");
+        }
+        window.parent.postMessage(message, parentOrigin);
+      }
+
+      window.addEventListener("message", function (event) {
+        if (event.source !== window.parent || APP_ORIGINS.indexOf(event.origin) < 0) return;
+        var message = event.data;
+        if (!message || message.type !== "cactus-player") return;
+        if (message.cmd === "init") {
+          parentOrigin = event.origin;
+          if (ready) post("ready");
+          else if (apiFailed) post("api-failed");
+          return;
+        }
+        if (parentOrigin !== event.origin || !ready) return;
+        if (message.cmd === "load" && typeof message.videoId === "string" && VIDEO_ID.test(message.videoId)) {
+          videoId = message.videoId;
+          player.loadVideoById(videoId);
+        } else if (message.cmd === "play") player.playVideo();
+        else if (message.cmd === "pause") player.pauseVideo();
+        else if (message.cmd === "volume" && typeof message.volume === "number") player.setVolume(message.volume);
+      });
+
+      function fail() {
+        apiFailed = true;
+        post("api-failed");
+      }
+
+      window.onYouTubeIframeAPIReady = function () {
+        player = new window.YT.Player("youtube-player", {
+          host: "https://www.youtube-nocookie.com",
+          width: "100%",
+          height: "100%",
+          playerVars: { controls: 1, playsinline: 1, rel: 0 },
+          events: {
+            onReady: function () {
+              ready = true;
+              post("ready");
+              window.setInterval(function () { post("status"); }, STATUS_MS);
+            },
+            onStateChange: function (event) { post("state", event.data); },
+            onError: function (event) { post("error", event.data); },
+            onAutoplayBlocked: function () { post("blocked"); }
+          }
+        });
+      };
+
+      var script = document.createElement("script");
+      script.src = "https://www.youtube.com/iframe_api";
+      script.async = true;
+      script.onerror = fail;
+      document.head.appendChild(script);
+    })();
+  </script>
+</body>
+</html>

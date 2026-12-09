@@ -1,0 +1,3366 @@
+{
+  "creator": {
+    "settings": {
+      "title": "Creator-Schnellzugriff",
+      "description": "Starte Programme und öffne Social-Seiten direkt aus dem Dashboard. Füge das Widget über „Widgets verwalten“ hinzu.",
+      "defaultBrowser": "Browser-Vorgabe",
+      "systemBrowser": "Systembrowser",
+      "inheritBrowser": "Vorgabe verwenden",
+      "unavailable": "Nicht verfügbar",
+      "missingChoice": "{name} · fehlt",
+      "opensIn": "Öffnet in: {browser}",
+      "chooseBrowser": "Browserdatei auswählen",
+      "reselectBrowser": "Browser neu auswählen",
+      "searchApps": "Installationen suchen",
+      "searchComplete": "Installationsliste aktualisiert.",
+      "addEntry": "Neuer Eintrag",
+      "entryLimit": "Du kannst bis zu 64 Einträge hinzufügen.",
+      "empty": "Noch keine Programme oder Links eingerichtet.",
+      "unnamed": "Unbenannter Eintrag",
+      "name": "Name",
+      "program": "Programm",
+      "noProgram": "Programm wählen",
+      "programHint": "Wähle eine erkannte Installation oder die ausführbare Datei.",
+      "chooseProgram": "Programm auswählen",
+      "url": "Webadresse",
+      "urlHint": "HTTPS-Adresse ohne eingebettete Zugangsdaten.",
+      "entryBrowser": "Browser für {name}",
+      "twitchHint": "Öffnet den Stream Manager des verbundenen Twitch-Kanals.",
+      "test": "{name} testen",
+      "testButton": "Testen",
+      "started": "Start angefordert.",
+      "moveUp": "{name} nach oben",
+      "moveDown": "{name} nach unten",
+      "remove": "{name} entfernen",
+      "saveBeforeTest": "Speichere die Änderungen, bevor du einen Eintrag testest.",
+      "presets": {
+        "discord": "Discord",
+        "discordWeb": "Discord Web",
+        "instagram": "Instagram",
+        "x": "X / Twitter",
+        "twitch": "Twitch Stream Manager",
+        "youtube": "YouTube Studio",
+        "link": "Eigener Weblink",
+        "app": "Eigene Anwendung"
+      },
+      "errors": {
+        "completeEntries": "Ergänze pro Eintrag einen Namen und ein gültiges Ziel. Wähle bei Programmen die ausführbare Datei.",
+        "loadFailed": "Der Creator-Schnellzugriff konnte nicht geladen werden.",
+        "saveFailed": "Die Änderungen konnten nicht gespeichert werden. Versuche es erneut.",
+        "pickerFailed": "Die Datei konnte nicht ausgewählt werden. Prüfe, ob sie noch vorhanden ist.",
+        "searchFailed": "Installierte Programme konnten nicht gesucht werden. Versuche es erneut.",
+        "launchFailed": "Das Ziel konnte nicht geöffnet werden. Prüfe Programm oder Adresse und versuche es erneut."
+      }
+    },
+    "widget": {
+      "chooseBrowser": "Browser neu auswählen",
+      "started": "Öffnen angefordert.",
+      "edit": "Bearbeiten",
+      "editLabel": "Creator-Schnellzugriff bearbeiten",
+      "empty": "Füge Programme oder Links hinzu, die du beim Streamen schnell öffnen willst."
+    },
+    "errors": {
+      "browserMissing": "Der gewählte Browser fehlt. Wähle einen Browser in den Einstellungen neu aus.",
+      "programMissing": "Das Programm fehlt. Wähle es in den Einstellungen neu aus.",
+      "channelMissing": "Verbinde zuerst einen Twitch-Kanal.",
+      "httpsRequired": "Gib eine HTTPS-Adresse ohne Zugangsdaten ein.",
+      "invalidProgram": "Wähle eine ausführbare Programmdatei.",
+      "failed": "Der Schnellzugriff konnte nicht ausgeführt werden."
+    }
+  },
+  "common": {
+    "comingLater": "Kommt später",
+    "loading": "Wird geladen …",
+    "save": "Speichern",
+    "saved": "Gespeichert",
+    "cancel": "Abbrechen",
+    "delete": "Löschen",
+    "edit": "Bearbeiten",
+    "create": "Erstellen",
+    "add": "Hinzufügen",
+    "remove": "Entfernen",
+    "close": "Schließen",
+    "back": "Zurück",
+    "retry": "Erneut versuchen",
+    "enabled": "Aktiviert",
+    "disabled": "Deaktiviert",
+    "no": "Nein",
+    "copy": "Kopieren",
+    "copied": "In Zwischenablage kopiert",
+    "copyFailed": "Kopieren fehlgeschlagen",
+    "refresh": "Aktualisieren",
+    "never": "Nie",
+    "now": "Jetzt",
+    "minutes": "Minuten",
+    "seconds": "Sekunden",
+    "deleteConfirmBody": "Dieser Schritt kann nicht rückgängig gemacht werden.",
+    "unsavedChangesTitle": "Ungespeicherte Änderungen",
+    "unsavedChangesBody": "Du hast ungespeicherte Änderungen. Speichern oder verwerfen?",
+    "discard": "Verwerfen",
+    "createdAt": "Erstellt",
+    "migrate": "Migrieren",
+    "unsaved": "Ungespeicherte Änderungen"
+  },
+  "app": {
+    "close": {
+      "title": "CactusStreamBot beenden?",
+      "body": "Musik, Timer, Overlays und Verbindungen laufen im Tray weiter.",
+      "bodyNoTray": "Musik, Timer, Overlays und Verbindungen werden beendet.",
+      "hide": "In den Systemtray",
+      "quit": "Vollständig beenden",
+      "remember": "Nicht mehr fragen",
+      "dirtyWarning": "Ungespeicherte Einstellungen gehen dabei verloren.",
+      "commandFailed": "Aktion fehlgeschlagen",
+      "persistFailed": "Auswahl konnte nicht gespeichert werden"
+    }
+  },
+  "states": {
+    "not-configured": "Nicht konfiguriert",
+    "checking": "Prüfung läuft",
+    "connected": "Verbunden",
+    "degraded": "Eingeschränkt",
+    "reconnecting": "Verbinde erneut",
+    "error": "Fehler",
+    "disconnected": "Getrennt"
+  },
+  "devices": {
+    "noSdk": "Nicht verbunden — keine SDK-Anbindung in dieser App"
+  },
+  "kofi": {
+    "test": "Testereignis senden",
+    "testMessage": "CactusStreamBot V3 — Ko-fi-Testereignis (kein echter Betrag)",
+    "testSent": "Testereignis an das Ko-fi-Overlay gesendet",
+    "testFailed": "Testereignis fehlgeschlagen",
+    "testHint": "Sendet ein sichtbar als Test gekennzeichnetes Ereignis ohne Betrag an die Overlay-Route „kofi“. Dafür muss der Gateway laufen und die Route auf der Overlays-Seite gepaart sein."
+  },
+  "streamerMode": {
+    "toggle": "Streamer-Modus",
+    "detailsHidden": "Details im Streamer-Modus ausgeblendet",
+    "hint": "Blendet Zugangsdaten aus",
+    "on": "An",
+    "off": "Aus"
+  },
+  "palette": {
+    "title": "Befehlspalette",
+    "description": "Tippe, um eine Seite, einen Einstellungs-Bereich, einen Schalter oder eine Aktion zu finden. Mit den Pfeiltasten wählen, mit Enter ausführen.",
+    "inputLabel": "Befehl suchen",
+    "placeholder": "Seite, Einstellung oder Aktion suchen …",
+    "listLabel": "Treffer",
+    "count": "{count} Treffer",
+    "noResult": "Nichts gefunden für „{query}“.",
+    "toggleTheme": "Hell/Dunkel wechseln",
+    "toggleStreamerMode": "Streamer-Modus ein/aus",
+    "toggleSidebar": "Seitenleiste ein/aus",
+    "showHotkeys": "Tastenkürzel anzeigen",
+    "runAction": "Aktion ausführen: {name}",
+    "kinds": {
+      "page": "Seite",
+      "settings": "Einstellung",
+      "toggle": "Schalter",
+      "help": "Hilfe",
+      "action": "Läuft wirklich"
+    }
+  },
+  "hotkeys": {
+    "title": "Tastenkürzel",
+    "description": "Strg gilt unter Windows und Linux, Cmd auf dem Mac. Im Einrichtungsassistenten sind die Kürzel aus.",
+    "palette": "Befehlspalette öffnen",
+    "help": "Diese Hilfe öffnen",
+    "settings": "Einstellungen öffnen",
+    "theme": "Hell/Dunkel wechseln",
+    "streamerMode": "Streamer-Modus ein/aus",
+    "pages": "Seite in der Seitenleiste öffnen",
+    "pageN": "Seite öffnen"
+  },
+  "stats": {
+    "title": "Statistik",
+    "subtitle": "Deine Streams im Rückblick: Dauer, Zuschauer, Follower, Abos und mehr. Gezeigt wird nur, was die App wirklich gespeichert hat.",
+    "empty": {
+      "title": "Noch keine Streams gespeichert",
+      "body": "Sobald du live gehst, legt die App für jeden Stream eine Sitzung an. Danach erscheinen hier Dauer, Ereignisse und Zuschauer-Verlauf."
+    },
+    "running": "Läuft gerade",
+    "noData": "keine Daten",
+    "noViewerData": "Keine Zuschauerdaten gemessen",
+    "retention": "Der Verlauf reicht so weit zurück, wie du es unter Datenschutz eingestellt hast.",
+    "retentionLink": "Aufbewahrung ändern",
+    "range": {
+      "label": "Zeitraum",
+      "7": "7 Tage",
+      "30": "30 Tage",
+      "all": "Alles"
+    },
+    "totals": {
+      "title": "Zeitraum im Überblick",
+      "subtitle": "Summen über alle Streams im gewählten Zeitraum",
+      "streams": "Streams",
+      "hours": "Zeit live",
+      "follows": "Neue Follower",
+      "subs": "Abos",
+      "bits": "Bits",
+      "raids": "Eingehende Raids",
+      "peak": "Höchste Zuschauerzahl"
+    },
+    "streams": {
+      "title": "Streams",
+      "subtitle": "Wähle einen Stream für die Details",
+      "peak": "Spitze",
+      "follows": "{count} Follower",
+      "followsOne": "1 Follower",
+      "subs": "{count} Abos",
+      "subsOne": "1 Abo",
+      "bits": "{count} Bits"
+    },
+    "detail": {
+      "title": "Stream im Detail",
+      "none": "Wähle links einen Stream.",
+      "duration": "Dauer",
+      "peak": "Spitze",
+      "average": "Durchschnitt"
+    },
+    "curve": {
+      "title": "Zuschauer im Verlauf",
+      "none": "Für diesen Stream wurden keine Zuschauerzahlen gespeichert. Die App misst sie erst seit dieser Version und nur, solange ein Stream läuft.",
+      "label": "Zuschauer von {from} bis {to} Uhr: Spitze {peak}, Durchschnitt {average}",
+      "peakAxis": "Spitze {peak}"
+    },
+    "events": {
+      "title": "Ereignisse",
+      "none": "In diesem Stream wurden keine Ereignisse gespeichert."
+    },
+    "kinds": {
+      "follow": "Neue Follower",
+      "sub": "Neue Abos",
+      "resub": "Erneuerte Abos",
+      "giftsub": "Geschenk-Abo-Aktionen",
+      "bits": "Bits-Spenden",
+      "raid": "Eingehende Raids",
+      "reward-redemption": "Eingelöste Belohnungen",
+      "command-run": "Befehle genutzt",
+      "tts-spoken": "Vorgelesene Nachrichten",
+      "song-played": "Songs gespielt",
+      "poll-created": "Umfragen gestartet",
+      "giveaway-drawn": "Gewinnspiele gezogen",
+      "mod-action": "Moderationsaktionen"
+    },
+    "topCommands": "Häufigste Befehle",
+    "topRewards": "Häufigste Belohnungen",
+    "earners": {
+      "title": "Zuschauer mit den meisten Punkten",
+      "subtitle": "Nach insgesamt verdienten Treuepunkten (Chatnachrichten werden nicht gezählt)",
+      "none": "Noch hat niemand Punkte verdient.",
+      "points": "{count} Punkte"
+    }
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "commands": "Befehle",
+    "moderation": "Moderation",
+    "community": "Community",
+    "stats": "Statistik",
+    "soundboard": "Soundboard",
+    "overlays": "Overlays & Browser-Quellen",
+    "settings": "Einstellungen",
+    "sidebarAria": "Hauptnavigation",
+    "mainAria": "Seitenbereiche",
+    "connectionOpen": "Klicken zum Einrichten oder erneut Anmelden",
+    "connectionsAria": "Verbindungszustände",
+    "collapse": "Navigation einklappen",
+    "expand": "Navigation ausklappen",
+    "skipToContent": "Zum Inhalt springen",
+    "remote": {
+      "label": "Handy",
+      "off": "Handy-Fernsteuerung aus",
+      "waiting": "Läuft, wartet auf ein Handy",
+      "connected": "Handy-Fernsteuerung: verbunden ({count})"
+    },
+    "groups": {
+      "overview": "Übersicht",
+      "community": "Funktionen",
+      "system": "System"
+    },
+    "tagline": "Dein Stream-Begleiter",
+    "connections": "Verbindungen",
+    "connectionsActive": "{active} von {total} aktiv",
+    "overlaysShort": "Overlay",
+    "commandsShort": "Chat-Befehle",
+    "actions": "Aktionen",
+    "version": "Version {version}"
+  },
+  "topbar": {
+    "switchLanguage": "Sprache wechseln (DE/EN)"
+  },
+  "theme": {
+    "light": "Hell",
+    "dark": "Dunkel",
+    "system": "System"
+  },
+  "errors": {
+    "pageNotFound": {
+      "title": "Seite nicht gefunden",
+      "body": "Diese Adresse existiert nicht. Kehre zum Dashboard zurück."
+    },
+    "pageLoad": {
+      "title": "Die Seite konnte nicht geladen werden",
+      "retry": "Erneut versuchen"
+    },
+    "generic": "Etwas ist schiefgelaufen",
+    "loadFailed": "Daten konnten nicht geladen werden",
+    "saveFailed": "Speichern fehlgeschlagen — deine Eingaben bleiben erhalten",
+    "retryable": "Wiederholbar",
+    "notRetryable": "Nicht wiederholbar"
+  },
+  "support": {
+    "footer": "Entwickelt aus Liebe zum Code",
+    "author": "SirNugg3tron",
+    "ideasLabel": "Ideen & Wünsche",
+    "ideasHint": "Ideen bitte als GitHub-Issue einreichen — der Link führt zum Ideen-Repository.",
+    "ideasLink": "Idee auf GitHub einreichen",
+    "version": "Version {version}",
+    "aboutTitle": "Über CactusStreamBot",
+    "twitchLink": "Twitch-Kanal: SirNugg3tron",
+    "deck": {
+      "title": "Stream Deck – Diagnose",
+      "hint": "Zeigt, was die App gerade über Gateway, Kopplung und Plugin weiß.",
+      "gateway": "Gateway",
+      "gatewayRunning": "läuft auf Port {port}",
+      "gatewayStopped": "gestoppt",
+      "integration": "Integration",
+      "on": "an",
+      "off": "aus",
+      "pairing": "Kopplung",
+      "paired": "gekoppelt",
+      "notPaired": "nicht gekoppelt",
+      "plugin": "Plugin",
+      "online": "online",
+      "offline": "meldet sich nicht",
+      "none": "–",
+      "lastContact": "Letzter Kontakt",
+      "never": "noch nie",
+      "ago": {
+        "seconds": "vor {count} s",
+        "minutes": "vor {count} min",
+        "hours": "vor {count} h",
+        "days": "vor {count} Tagen"
+      },
+      "ports": "Portsuche des Plugins",
+      "portsValue": "18455 bis 18484",
+      "unknown": "unbekannt",
+      "diagnosis": {
+        "unknown": "Der Zustand ist noch nicht bekannt.",
+        "gateway-stopped": "Das Gateway läuft nicht, das Plugin kann die App nicht erreichen. „Stream Deck reparieren“ startet es.",
+        "integration-off": "Die Integration ist ausgeschaltet, Tasten werden abgelehnt. Schalte sie unter Einstellungen → Lokale Steuerung ein.",
+        "not-paired": "Das Deck ist nicht gekoppelt. „Stream Deck reparieren“ erzeugt einen Code für das Plugin.",
+        "plugin-offline": "Gekoppelt, aber das Plugin meldet sich nicht. Prüfe, ob OpenDeck oder die Stream-Deck-Software läuft und das Plugin geladen ist. Hilft das nicht, nutze „Stream Deck reparieren“.",
+        "ok": "Alles in Ordnung: Das Plugin ist verbunden."
+      },
+      "recheck": "Neu prüfen",
+      "repair": "Stream Deck reparieren",
+      "repairConfirm": "Die bisherige Kopplung wird entwertet, das Plugin braucht danach den neuen Code.",
+      "repairYes": "Ja, neu koppeln"
+    },
+    "wizardRerunTitle": "Setup-Wizard erneut starten",
+    "wizardRerunBody": "Der Wizard führt erneut durch Sicherheit, Plattformen und Geräte. Bestehende Einstellungen bleiben erhalten und können dort übersprungen werden.",
+    "wizardRerunButton": "Wizard öffnen",
+    "factoryReset": {
+      "open": "Reset CactusBot",
+      "title": "CactusBot zurücksetzen?",
+      "description": "Alle lokalen App-Daten werden dauerhaft gelöscht. Dazu gehören Einstellungen, Zugangsdaten, der Tresor, Verläufe, importierte Medien, Kopplungen und lokale Backups. Exportierte Kopien außerhalb der App-Ordner bleiben erhalten. CactusBot startet neu und öffnet den Einrichtungsassistenten bei 0 %.",
+      "confirm": "Daten löschen und neu starten",
+      "failed": "Der Reset konnte nicht gestartet werden. Prüfe das App-Protokoll und versuche es erneut."
+    }
+  },
+  "wizard": {
+    "title": "Einrichtung",
+    "subtitle": "In wenigen Schritten startklar — alles kann später in den Einstellungen geändert werden.",
+    "stepOf": "Schritt {current} von {total}",
+    "skip": "Überspringen",
+    "skipAll": "Einrichtung später fortsetzen",
+    "continue": "Weiter",
+    "complete": "Einrichtung abschließen",
+    "completed": "Einrichtung abgeschlossen",
+    "steps": {
+      "welcome": "Willkommen",
+      "security": "Sicherheit",
+      "platforms": "Plattformen",
+      "twitch": "Twitch",
+      "youtube": "YouTube",
+      "obs": "OBS",
+      "discord": "Discord",
+      "finish": "Fertig"
+    },
+    "welcome": {
+      "title": "Willkommen beim CactusStreamBot!",
+      "desc": "Richte deinen Arbeitsbereich für Chat, OBS und Community ein.",
+      "language": "Sprache wählen",
+      "theme": "Darstellung auswählen",
+      "start": "Jetzt starten!",
+      "time": "ca. 5 Minuten · du kannst alles später ändern",
+      "german": "Deutsch",
+      "english": "English"
+    },
+    "security": {
+      "unlockHint": "Gib dein App-Passwort ein. Erst dann lassen sich Zugangsdaten speichern.",
+      "lockedError": "Die App ist gesperrt. Entsperre sie oben mit deinem App-Passwort.",
+      "showField": "{field} anzeigen",
+      "hideField": "{field} verbergen",
+      "strength": "Passwortstärke",
+      "strengthValue": "Stufe {level} von 4 · {count} Zeichen",
+      "vault": "AES-256-GCM-Tresor",
+      "vaultReady": "AES-256-GCM-Tresor bereit",
+      "passwordsMatch": "Passwörter stimmen überein",
+      "heading": "App-Sicherheit aktivieren?",
+      "body": "Mit einem App-Passwort schützt du deine Einstellungen und verschlüsselst gespeicherte Zugangsdaten.",
+      "enable": "Passwort festlegen",
+      "password": "Passwort",
+      "passwordRepeat": "Passwort wiederholen",
+      "passwordMismatch": "Passwörter stimmen nicht überein",
+      "passwordTooShort": "Mindestens {min} Zeichen",
+      "skip": "Ohne App-Sicherheit fortfahren",
+      "enabledSuccess": "App-Sicherheit aktiviert — Secrets werden ab jetzt verschlüsselt gespeichert",
+      "noteDisabled": "Du kannst die App-Sicherheit später in den Einstellungen aktivieren.",
+      "plaintextAck": "Ich verstehe, dass meine Zugangsdaten unverschlüsselt auf diesem Rechner gespeichert werden."
+    },
+    "platforms": {
+      "selection": "{count} von {total} Plattformen ausgewählt",
+      "availableFeatures": "{count} Funktionen nach der Einrichtung",
+      "heading": "Welche Plattformen nutzt du?",
+      "body": "Wähle die Plattformen aus, die du einrichten möchtest. Du kannst auch direkt mit der lokalen Einrichtung weitermachen.",
+      "twitch": "Twitch",
+      "youtube": "YouTube",
+      "obs": "OBS Studio",
+      "discord": "Discord",
+      "hints": {
+        "twitch": "Chat, Follows, Abos und Kanalpunkte",
+        "youtube": "Live-Chat im gemeinsamen Feed",
+        "obs": "Szenen steuern und Audio ausgeben",
+        "discord": "Stream-Benachrichtigungen per Webhook"
+      }
+    },
+    "twitch": {
+      "heading": "Twitch Integration",
+      "body": "Fordere mit der Client-ID deiner Twitch-App einen Anmeldecode an.",
+      "clientId": "Client-ID",
+      "clientIdHint": "Aus dem Twitch Developer Dashboard (eigene OAuth-App).",
+      "startDeviceCode": "Anmeldecode anfordern",
+      "codeLabel": "Dein Code",
+      "openVerification": "Twitch-Anmeldeseite öffnen",
+      "waiting": "Warte auf Bestätigung bei Twitch …",
+      "success": "Twitch-Anmeldung bestätigt",
+      "failed": "Anmeldung fehlgeschlagen — Code abgelaufen oder abgelehnt",
+      "channelName": "Kanalname",
+      "scopesNote": "Beim Verbinden fragt die App nur Chat, Kanalpunkte und die Ereignisse (Follower, Abos, Bits, Hype Train, Werbung) an. Weitere Rechte wie Moderation oder Raids schaltest du danach einzeln unter Einstellungen → Konten frei. Du siehst die Liste bei Twitch vor der Bestätigung.",
+      "skip": "Twitch überspringen",
+      "pending": "Code wird angefordert …",
+      "copyCode": "Code kopieren",
+      "browserFailed": "Die Twitch-Anmeldeseite konnte nicht geöffnet werden.",
+      "expired": "Der Code ist abgelaufen. Fordere einen neuen an.",
+      "denied": "Twitch hat die Anmeldung abgelehnt.",
+      "verifying": "Twitch-Verbindung wird geprüft …",
+      "accessToken": "Access Token",
+      "refreshToken": "Refresh Token (optional)",
+      "show": "Anzeigen",
+      "hide": "Verbergen",
+      "manualTokens": "Token manuell eingeben",
+      "howGenerator": "Twitch Token Generator öffnen",
+      "connect": "Prüfen & verbinden",
+      "scopesTitle": "Welche Twitch-Rechte brauche ich?",
+      "scopesMissing": "Diesem Token fehlen Rechte für die folgenden Funktionen. Sie sind nur nötig, wenn du die Funktion nutzt: Schalte sie später unter Einstellungen → Konten frei oder erzeuge im Generator ein Token mit genau diesen Rechten.",
+      "scopeGroups": {
+        "chat": "Chat lesen und schreiben",
+        "tts-rewards": "Kanalpunkte und Sprachausgabe",
+        "moderation": "Moderation und AutoMod",
+        "predictions-polls": "Offizielle Umfragen und Vorhersagen",
+        "clips": "Clips erstellen",
+        "stream-info": "Titel und Kategorie bearbeiten",
+        "chat-commands": "Weitere Chat-Befehle (Rollen, Werbung, Verwarnen, Flüstern)",
+        "raids": "Raids starten und abbrechen"
+      }
+    },
+    "youtube": {
+      "heading": "YouTube verbinden",
+      "body": "Melde dich bei Google an, um den YouTube-Live-Chat im gemeinsamen Feed anzuzeigen.",
+      "clientId": "Client-ID",
+      "clientIdHint": "OAuth-Client-ID vom Typ Desktop-App in der Google Cloud Console. Aktiviere dort die YouTube Data API v3.",
+      "channelId": "Kanal-ID",
+      "authorize": "Mit Google anmelden",
+      "waiting": "Schließe die Anmeldung im Systembrowser ab.",
+      "success": "YouTube verbunden",
+      "quotaNote": "YouTube-Kontingente und fehlende Livestreams sind normale Zustände — die App zeigt sie ehrlich an.",
+      "skip": "YouTube überspringen",
+      "accountSaved": "YouTube-Konto gespeichert",
+      "chatConnected": "Live-Chat ist verbunden.",
+      "chatError": "Der Live-Chat konnte nicht gestartet werden.",
+      "chatWaiting": "Aktuell ist kein Live-Chat verbunden."
+    },
+    "obs": {
+      "heading": "OBS verbinden",
+      "body": "Für TTS-Ausgabe in Stream/Aufnahme braucht die App eine WebSocket-Verbindung zu OBS (Einstellungen → WebSocket-Server).",
+      "host": "Host",
+      "port": "Port",
+      "password": "Passwort",
+      "connect": "Verbinden",
+      "success": "OBS verbunden",
+      "failed": "OBS-Verbindung fehlgeschlagen",
+      "browserSourceNote": "Die Browser-Audioquelle „Cactus“ kannst du später auf der Overlays-Seite anlegen.",
+      "skip": "OBS überspringen",
+      "invalidAddress": "Gib einen Host und einen Port zwischen 1 und 65535 ein."
+    },
+    "discord": {
+      "heading": "Discord-Benachrichtigungen",
+      "body": "Richte Benachrichtigungen für deinen Discord-Kanal per Webhook ein.",
+      "webhookEnabled": "Discord-Benachrichtigungen aktivieren",
+      "webhookUrl": "Webhook-URL",
+      "events": "Ereignisse",
+      "skip": "Discord überspringen",
+      "webhookStored": "Eine Webhook-URL ist im Secret-Speicher hinterlegt.",
+      "webhookRequired": "Gib eine Discord-Webhook-URL ein."
+    },
+    "preflight": {
+      "label": "Verbindungsstatus",
+      "credentials": "Zugangsdaten",
+      "test": "Verbindungstest",
+      "ready": "Einsatzbereit",
+      "done": "Erfüllt",
+      "pending": "Ausstehend",
+      "failed": "Fehlgeschlagen"
+    },
+    "finish": {
+      "heading": "Deine Einrichtung im Überblick",
+      "body": "Prüfe deine Auswahl und schließe die Einrichtung ab. Die Verbindungen findest du auch in den Einstellungen.",
+      "summaryTitle": "Deine Einrichtung",
+      "openDashboard": "Zum Dashboard",
+      "statusConfigured": "Gespeichert",
+      "statusSkipped": "Übersprungen",
+      "statusConnected": "Verbunden",
+      "statusEnabled": "Aktiviert",
+      "statusPending": "Ausstehend",
+      "statusTested": "Getestet",
+      "statusTestFailed": "Test fehlgeschlagen",
+      "retest": "Erneut testen",
+      "retestPlatform": "{platform} erneut testen",
+      "check": {"twitch": "Twitch prüfen", "youtube": "YouTube prüfen", "obs": "OBS prüfen", "discord": "Discord prüfen"}
+    },
+    "navigation": "Einrichtungsschritte",
+    "close": "Zum Dashboard",
+    "resume": "Einrichtung fortsetzen",
+    "saveAndContinue": "Speichern und weiter",
+    "authorizationCancelled": "Anmeldung abgebrochen. Du kannst es erneut versuchen.",
+    "darkMode": "Dunkler Modus",
+    "celebration": {
+      "active": "Aktivierte Integrationen",
+      "vault": "Tresor aktiv",
+      "overlays": "Overlays einrichten",
+      "commands": "Chat-Befehle öffnen",
+      "loading": "Dein Stream-Cockpit wird vorbereitet …",
+      "ready": "Öffne das Dashboard, um deine Stream-Verbindungen zu prüfen.",
+      "failed": "Das Dashboard konnte nicht vorbereitet werden. Du kannst es direkt öffnen."
+    },
+    "test": {
+      "action": "Testen",
+      "twitchClientMissing": "Gib zuerst deine Twitch-Client-ID ein.",
+      "twitchChannelInvalid": "Gib einen Twitch-Kanalnamen aus Buchstaben, Zahlen oder Unterstrichen ein.",
+      "twitchClientAccepted": "Twitch hat die Client-ID akzeptiert. Melde dich an, um den Kanal zu prüfen.",
+      "twitchReady": "Twitch-Konto und Kanal wurden bestätigt.",
+      "youtubeClientInvalid": "Gib eine Google-OAuth-Client-ID ein, die auf .apps.googleusercontent.com endet.",
+      "youtubeChannelInvalid": "Gib eine YouTube-Kanal-ID ein, die mit UC beginnt und 24 Zeichen hat.",
+      "youtubeFormat": "Das Format stimmt. Melde dich bei Google an, um Konto und Kanal bei YouTube zu prüfen.",
+      "youtubeNotFound": "YouTube hat keinen passenden Kanal gefunden.",
+      "youtubeReady": "YouTube hat die Anmeldung und den Kanal bestätigt.",
+      "obsAddress": "Gib einen Host und einen Port zwischen 1 und 65535 ein.",
+      "obsReady": "OBS hat die WebSocket-Anmeldung bestätigt.",
+      "discordEnable": "Aktiviere Discord-Benachrichtigungen, um den Webhook zu prüfen.",
+      "discordUrlInvalid": "Gib eine gültige Discord-Webhook-URL ein.",
+      "discordReady": "Webhook ist gültig. Es wurde keine Nachricht gesendet.",
+      "failed": {
+        "twitch": "Twitch konnte die Daten nicht bestätigen. Prüfe die Client-ID, den Kanal und deine Anmeldung.",
+        "youtube": "YouTube konnte die Daten nicht bestätigen. Prüfe deine Anmeldung und ob die YouTube Data API aktiviert ist.",
+        "obs": "Der OBS-Test ist fehlgeschlagen. Prüfe WebSocket-Server, Host, Port und Passwort.",
+        "discord": "Discord konnte den Webhook nicht bestätigen. Prüfe, ob die URL aktuell ist."
+      }
+    },
+    "rail": {
+      "later": "Später",
+      "optional": "optional",
+      "status": { "configured": "Einstellungen gespeichert", "connected": "Aktiv verbunden", "enabled": "Aktiviert" }
+    }
+  },
+  "statusText": {
+    "locked": "App-Sicherheit ist gesperrt – bitte zuerst entsperren.",
+    "chatLogin": "Twitch hat die Chat-Anmeldung abgelehnt. Token unter Einstellungen → Konten prüfen.",
+    "subscriptions": "{count} Ereignis-Abos",
+    "subscriptionsPartial": "{ok} von {total} Ereignis-Abos – fehlgeschlagen: {failed}",
+    "subscriptionsNone": "Keine Ereignis-Abos: {error}",
+    "retry": "Neuer Versuch in {seconds} s",
+    "socketClosed": "Verbindung beendet (Code {code})",
+    "noToken": "Kein Twitch-Token gespeichert. Anmelden unter Einstellungen → Konten.",
+    "noClientId": "Keine Twitch-Client-ID gespeichert.",
+    "twitchDisabled": "Twitch ist ausgeschaltet.",
+    "refreshing": "Twitch-Token wird erneuert …",
+    "badChannel": "Ungültiger Kanalname.",
+    "stopped": "Getrennt",
+    "tokenInvalid": "Das Twitch-Token ist ungültig.",
+    "tokenOtherClient": "Das Token gehört zu einer anderen Client-ID. Bitte neu anmelden.",
+    "obsPassword": "OBS hat das Passwort abgelehnt.",
+    "obsPasswordMissing": "OBS verlangt ein Passwort. Speichere es unter Einstellungen → OBS.",
+    "obsClosed": "OBS hat die Verbindung beendet (Code {code}).",
+    "obsUnreachable": "OBS ist nicht erreichbar. Läuft OBS mit aktiviertem WebSocket-Server?",
+    "obsNotConnected": "OBS ist nicht verbunden.",
+    "audioFailed": "„{name}“ lässt sich nicht abspielen.",
+    "ttsNoObs": "Diese Stimme kann nicht über die OBS-Quelle sprechen. Wähle eine andere oder schalte die OBS-Ausgabe unter Einstellungen → Audio aus.",
+    "ttsNoEngine": "Keine eSpeak-Stimme gefunden. Wähle bei „Provider“ eine andere, zum Beispiel WebSpeech.",
+    "ttsDisabled": "Die Sprachausgabe ist ausgeschaltet (Einstellungen → Sprachausgabe).",
+    "discordOff": "Discord ist aus oder „Aktion“ nicht ausgewählt (Einstellungen → Deck-Geräte).",
+    "chatNotConnected": "Chat nicht verbunden",
+    "chatBudget": "Chat-Limit erreicht, Nachricht ausgelassen"
+  },
+  "twitchErrors": {"selfShoutout": "Twitch erlaubt keinen Shoutout an den eigenen Kanal. Gib einen anderen Kanal ein.", "notLive": "Twitch erlaubt das nur, wenn du selbst live bist und mindestens einen Zuschauer hast.", "selfRaid": "Du kannst deinen eigenen Kanal nicht raiden.", "shoutoutCooldown": "Twitch begrenzt Shoutouts. Warte einen Moment und versuche es dann noch einmal.", "reconnectLink": "Rechte freischalten",
+    "missingScope": "Dafür fehlt dem Twitch-Zugang ein Recht. Schalte es in den Einstellungen unter Konten frei.", "notModerator": "Twitch erlaubt das nur Moderatoren dieses Kanals. Prüfe das Konto in den Einstellungen.", "unauthorized": "Twitch hat den Zugang abgelehnt. Verbinde Twitch in den Einstellungen neu.", "rateLimited": "Zu viele Anfragen an Twitch. Warte kurz und versuche es erneut.", "serverError": "Twitch antwortet gerade nicht richtig. Versuche es gleich noch einmal."},
+  "dashboard": {
+    "setupProgress": {
+      "count": "{completed} von {total}",
+      "summary": "Einrichtung: {completed} von {total} bestätigt",
+      "unknownCount": "{count} unbekannt",
+      "twitch": "Twitch-Verbindungen",
+      "deck": "Stream-Deck-Kopplung",
+      "obs": "OBS-Verbindung",
+      "overlays": "Gültige Overlay-URL (keine Prüfung der OBS-Quelle)",
+      "rewards": "Aktive Sound-Kanalpunkt-Verknüpfung",
+      "music": "Musikkonfiguration (keine Wiedergabeprüfung)",
+      "unknown": "Unbekannt",
+      "ready": "Bestätigt",
+      "open": "Offen"
+    },
+    "live": "Live",
+    "offline": "Offline",
+    "noSession": "Keine laufende Session",
+    "widgets": {
+      "connection-status": "Verbindungen",
+      "chat": "Chat",
+      "song-queue": "YouTube / Last.fm Warteschlange",
+      "session-info": "Session",
+      "alerts-preview": "Alert-Vorschau",
+      "goals": "Ziele",
+      "activity-feed": "Aktivität",
+      "soundboard-quick": "Soundboard",
+      "obs-stats": "OBS Stream-Statistik",
+      "quick-actions": "Schnellaktionen",
+      "live-queues": "Mod & TTS",
+      "keylight": "Key Light",
+      "creator-shortcuts": "Creator-Schnellzugriff",
+      "system-load": "Systemauslastung",
+      "hype-train": "Hype Train",
+      "session-kpi": "Session KPI",
+      "stream-info": "Stream-Infos",
+      "chat-moderation": "Chat-Moderation",
+      "automod-queue": "AutoMod-Warteschlange",
+      "shoutout-raid": "Shoutout / Raid"
+    },
+    "cockpit": {
+      "aria": "Live-Cockpit",
+      "shieldActive": "Shield-Mode aktiv"
+    },
+    "connections": {
+      "title": "Verbindungen",
+      "twitchChat": "Twitch-Chat",
+      "twitchEvents": "Twitch-Events",
+      "twitchApi": "Twitch-API",
+      "obs": "OBS",
+      "openObs": "OBS einrichten",
+      "connect": "Verbinden",
+      "openSetup": "Einrichtung öffnen",
+      "more": "Weitere Verbindungen"
+    },
+    "chat": {
+      "title": "Chat",
+      "pause": "Anzeige pausieren",
+      "resume": "Anzeige fortsetzen",
+      "clear": "Chat leeren",
+      "clearConfirmTitle": "Chat-Verlauf lokal leeren?",
+      "clearConfirmDesc": "Entfernt die angezeigten Nachrichten aus dem Widget. Der echte Twitch-Chat bleibt unberührt.",
+      "notice": {"slowOn": "Slow-Modus an: eine Nachricht alle {seconds} Sekunden.", "slowOnPlain": "Slow-Modus an.", "slowOff": "Slow-Modus aus.", "followersOn": "Nur-Follower-Modus an (seit mindestens {duration}).", "followersOnZero": "Nur-Follower-Modus an.", "followersOff": "Nur-Follower-Modus aus.", "subsOn": "Nur-Abonnenten-Modus an.", "subsOff": "Nur-Abonnenten-Modus aus.", "emoteOnlyOn": "Nur-Emotes-Modus an.", "emoteOnlyOff": "Nur-Emotes-Modus aus."},
+      "cycleHeight": "Chat-Höhe wechseln (S / M / L / XL)",
+      "paused": "Anzeige pausiert — Nachrichten laufen weiter",
+      "empty": "Noch keine Nachrichten",
+      "dropped": "{count} ältere Nachrichten ausgeblendet (Puffer 500)",
+      "youtubeBadge": "YouTube",
+      "twitchBadge": "Twitch",
+      "ariaFeed": "Chat-Nachrichten",
+      "roleBroadcaster": "Broadcaster",
+      "roleModerator": "Moderator",
+      "roleVip": "VIP",
+      "bits": "{count} Bits",
+      "openAccounts": "Konten verbinden",
+      "composerLabel": "Nachricht an den Twitch-Chat",
+      "placeholder": "Nachricht senden …",
+      "send": "Senden",
+      "identityHint": "Gesendet wird über das verbundene Twitch-Konto (Einstellungen → Konten). Mit / siehst du die Befehle, die die App ausführen kann. Einen Sende-Puffer gibt es nicht: drosselt Twitch, erscheint die NOTICE im Chat.",
+      "disabledHint": "Zum Senden muss der Twitch-Chat verbunden sein.",
+      "emptyInput": "Nur Leerzeichen — es gibt nichts zu senden.",
+      "sendFailed": "Senden fehlgeschlagen: {error}",
+      "shortenFailed": "Ein Link konnte nicht gekürzt werden und wurde unverändert gesendet.",
+      "filterAria": "Chat nach Plattform filtern",
+      "filters": {
+        "all": "Alle",
+        "twitch": "Twitch",
+        "youtube": "YouTube"
+      },
+      "filterEmpty": "Keine Nachrichten für diesen Filter.",
+      "newMessages": "{count} neue Nachrichten",
+      "modReason": "Moderiert über Dashboard",
+      "modDelete": "Nachricht von {name} löschen",
+      "modDeletedToast": "Nachricht gelöscht.",
+      "modTimeout60": "Timeout 60 s für {name}",
+      "modTimedOutToast": "{name} für {seconds} s stummgeschaltet.",
+      "modMore": "Weitere Aktionen für {name}",
+      "modTimeout600Label": "Timeout 10 Min",
+      "modShoutoutLabel": "Shoutout",
+      "modBanLabel": "Dauerhaft bannen",
+      "banConfirmTitle": "{name} bannen?",
+      "banConfirmDesc": "Die Person wird dauerhaft aus dem Twitch-Kanal gebannt.",
+      "modBannedToast": "{name} gebannt.",
+      "openTwitchChat": "Twitch-Chat",
+      "openStreamManager": "Twitch Stream Manager für #{channel} öffnen",
+      "openStreamManagerFailed": "Der Twitch Stream Manager konnte nicht geöffnet werden.",
+      "streamManagerHandedOff": "Link an den Browser übergeben.",
+      "openTwitchChatHint": "Echten Twitch-Chat im eigenen Fenster öffnen",
+      "openTwitchChatNoChannel": "Erst unter Einstellungen → Konten einen Twitch-Kanal einrichten",
+      "roleSubscriber": "Abonnent",
+      "roleShort": {
+        "broadcaster": "Streamer",
+        "moderator": "Mod",
+        "vip": "VIP",
+        "subscriber": "Abo"
+      },
+      "modes": {
+        "label": "Chat-Modi",
+        "slow": "Slow-Modus",
+        "subscribers": "Nur Abonnenten",
+        "shield": "Shield-Modus",
+        "on": "An",
+        "off": "Aus",
+        "seconds": "{sec} s",
+        "unavailable": "Chat-Modi nicht abrufbar (fehlt das Recht moderator:manage:chat_settings? Unter Einstellungen → Konten freischalten)."
+      },
+      "slash": {
+        "listLabel": "Chat-Befehle",
+        "unknown": "Unbekannter Befehl „/{name}“. Er wurde nicht gesendet.",
+        "unsupported": "„/{name}“ gibt es in der App nicht. Nutze dafür den Twitch-Chat.",
+        "usage": "So geht es: {usage}",
+        "missingScope": "Dem Twitch-Token fehlt die Berechtigung {scope}. Schalte sie unter Einstellungen → Konten frei.",
+        "userNotFound": "Den Twitch-Namen „{name}“ gibt es nicht.",
+        "rejected": "Twitch hat „/{name}“ abgelehnt: {reason}",
+        "failed": "„/{name}“ ist fehlgeschlagen: {reason}",
+        "done": "„/{name}“ wurde ausgeführt.",
+        "broadcasterOnly": "„/{name}“ geht nur mit dem Konto des Kanals.",
+        "nothingPinned": "Es ist gerade nichts angeheftet.",
+        "dropped": "Twitch hat die Nachricht nicht angenommen: {reason}",
+        "success": {
+          "unbanned": "{name} darf wieder schreiben.",
+          "warned": "{name} wurde verwarnt.",
+          "monitored": "{name} wird jetzt beobachtet.",
+          "restricted": "Nachrichten von {name} sehen jetzt nur noch Mods.",
+          "unmonitored": "Beobachtung und Einschränkung für {name} sind aufgehoben.",
+          "blocked": "{name} ist blockiert.",
+          "unblocked": "{name} ist nicht mehr blockiert.",
+          "modded": "{name} hat jetzt Moderator-Rechte.",
+          "unmodded": "{name} hat keine Moderator-Rechte mehr.",
+          "vipped": "{name} ist jetzt VIP.",
+          "unvipped": "{name} ist kein VIP mehr.",
+          "moderators": "Moderatoren ({count}): {names}",
+          "moderatorsMore": "Moderatoren (die ersten {count}): {names} – es gibt noch weitere.",
+          "moderatorsNone": "Es gibt keine Moderatoren.",
+          "vips": "VIPs ({count}): {names}",
+          "vipsMore": "VIPs (die ersten {count}): {names} – es gibt noch weitere.",
+          "vipsNone": "Es gibt keine VIPs.",
+          "commercial": "Werbung läuft ({seconds} s).",
+          "whispered": "Flüsternachricht an {name} übergeben. Ob sie ankommt, meldet Twitch nicht.",
+          "pinned": "Nachricht gesendet und für 20 Minuten angeheftet.",
+          "unpinned": "Angeheftete Nachricht gelöst.",
+          "colored": "Deine Chatfarbe ist geändert."
+        },
+        "confirm": {
+          "clearTitle": "Chat für alle leeren?",
+          "clearDesc": "Entfernt alle Nachrichten im Twitch-Chat, für alle Zuschauer. Das lässt sich nicht rückgängig machen.",
+          "clearLabel": "Chat leeren",
+          "raidTitle": "Raid zu {name} starten?",
+          "raidDesc": "Nach dem Countdown wechseln deine Zuschauer zu diesem Kanal. Mit /unraid brichst du vorher ab.",
+          "raidLabel": "Raid starten",
+          "modTitle": "{name} zum Moderator machen?",
+          "modDesc": "Die Person darf dann Nachrichten löschen und Zuschauer sperren. Mit /unmod nimmst du die Rechte zurück.",
+          "modLabel": "Moderator machen",
+          "commercialTitle": "Werbung für {seconds} Sekunden starten?",
+          "commercialDesc": "Deine Zuschauer sehen sofort Werbung. Sie lässt sich nicht abbrechen.",
+          "commercialLabel": "Werbung starten"
+        },
+        "commands": {
+          "clear": {
+            "description": "Den Chat für alle leeren"
+          },
+          "ban": {
+            "args": "<Name> [Grund]",
+            "description": "Dauerhaft bannen"
+          },
+          "timeout": {
+            "args": "<Name> [Dauer] [Grund]",
+            "description": "Zeitweise stummschalten (Standard 10 Min., z. B. 30s, 10m, 1h)"
+          },
+          "announce": {
+            "args": "<Text>",
+            "description": "Ankündigung senden"
+          },
+          "announceblue": {
+            "args": "<Text>",
+            "description": "Ankündigung in Blau"
+          },
+          "announcegreen": {
+            "args": "<Text>",
+            "description": "Ankündigung in Grün"
+          },
+          "announceorange": {
+            "args": "<Text>",
+            "description": "Ankündigung in Orange"
+          },
+          "announcepurple": {
+            "args": "<Text>",
+            "description": "Ankündigung in Lila"
+          },
+          "slow": {
+            "args": "[Sekunden]",
+            "description": "Slow-Modus einschalten (3 bis 120, Standard 30)"
+          },
+          "slowoff": {
+            "description": "Slow-Modus ausschalten"
+          },
+          "followers": {
+            "args": "[Mindestdauer]",
+            "description": "Nur Follower dürfen schreiben (z. B. 10m, 1d, 1mo)"
+          },
+          "followersoff": {
+            "description": "Nur-Follower-Modus ausschalten"
+          },
+          "subscribers": {
+            "description": "Nur Abonnenten dürfen schreiben"
+          },
+          "subscribersoff": {
+            "description": "Nur-Abonnenten-Modus ausschalten"
+          },
+          "emoteonly": {
+            "description": "Nur Emotes erlauben"
+          },
+          "emoteonlyoff": {
+            "description": "Nur-Emotes-Modus ausschalten"
+          },
+          "shield": {
+            "description": "Shield-Modus einschalten"
+          },
+          "shieldoff": {
+            "description": "Shield-Modus ausschalten"
+          },
+          "shoutout": {
+            "args": "<Kanal>",
+            "description": "Shoutout für einen Kanal senden"
+          },
+          "raid": {
+            "args": "<Kanal>",
+            "description": "Raid zu einem Kanal starten"
+          },
+          "unraid": {
+            "description": "Laufenden Raid abbrechen"
+          },
+          "marker": {
+            "args": "[Beschreibung]",
+            "description": "Stream-Markierung setzen"
+          },
+          "me": {
+            "args": "<Text>",
+            "description": "Nachricht als Aktion schreiben"
+          },
+          "unban": {
+            "args": "<Name>",
+            "description": "Bann oder Timeout aufheben"
+          },
+          "untimeout": {
+            "args": "<Name>",
+            "description": "Timeout aufheben"
+          },
+          "warn": {
+            "args": "<Name> <Grund>",
+            "description": "Verwarnen: Die Person muss bestätigen, bevor sie weiterschreibt"
+          },
+          "monitor": {
+            "args": "<Name>",
+            "description": "Nachrichten der Person beobachten"
+          },
+          "unmonitor": {
+            "args": "<Name>",
+            "description": "Beobachtung aufheben"
+          },
+          "restrict": {
+            "args": "<Name>",
+            "description": "Nachrichten der Person nur noch Mods zeigen"
+          },
+          "unrestrict": {
+            "args": "<Name>",
+            "description": "Einschränkung aufheben"
+          },
+          "block": {
+            "args": "<Name>",
+            "description": "Für dein Konto blockieren"
+          },
+          "unblock": {
+            "args": "<Name>",
+            "description": "Blockierung aufheben"
+          },
+          "pin": {
+            "args": "<Text>",
+            "description": "Nachricht senden und 20 Minuten anheften"
+          },
+          "unpin": {
+            "description": "Angeheftete Nachricht lösen"
+          },
+          "uniquechat": {
+            "description": "Wiederholte Nachrichten verbieten"
+          },
+          "uniquechatoff": {
+            "description": "Wiederholte Nachrichten wieder erlauben"
+          },
+          "commercial": {
+            "args": "[Sekunden]",
+            "description": "Werbung starten (30, 60, 90, 120, 150 oder 180; Standard 30)"
+          },
+          "mod": {
+            "args": "<Name>",
+            "description": "Moderator-Rechte geben"
+          },
+          "unmod": {
+            "args": "<Name>",
+            "description": "Moderator-Rechte nehmen"
+          },
+          "mods": {
+            "description": "Moderatoren anzeigen"
+          },
+          "vip": {
+            "args": "<Name>",
+            "description": "VIP-Status geben"
+          },
+          "unvip": {
+            "args": "<Name>",
+            "description": "VIP-Status nehmen"
+          },
+          "vips": {
+            "description": "VIPs anzeigen"
+          },
+          "w": {
+            "args": "<Name> <Text>",
+            "description": "Flüstern (Twitch verlangt eine bestätigte Telefonnummer)"
+          },
+          "color": {
+            "args": "<Farbe>",
+            "description": "Eigene Namensfarbe ändern (z. B. blue, hot_pink, spring_green)"
+          }
+        }
+      }
+    },
+    "songQueue": {
+      "current": "Läuft gerade",
+      "playsInObs": "Spielt über die OBS-Musikquelle"
+    },
+    "session": {
+      "title": "Session",
+      "startedAt": "Gestartet",
+      "duration": "Dauer",
+      "events": "{count} Ereignisse",
+      "eventsOne": "1 Ereignis",
+      "recapHint": "Zusammenfassung auf der Community-Seite",
+      "editStreamInfo": "Stream-Info",
+      "streamEditor": {
+        "title": "Stream-Titel & Kategorie",
+        "description": "Aktualisiert Titel und Kategorie direkt auf deinem Twitch-Kanal.",
+        "disconnected": "Twitch-API ist nicht verbunden (Einstellungen → Konten).",
+        "loading": "Kanaldaten werden geladen…",
+        "streamTitle": "Stream-Titel",
+        "streamTitlePlaceholder": "z. B. Heute wird gecodet!",
+        "category": "Kategorie / Spiel",
+        "selectedCategory": "Aktuell gewählt: {name}",
+        "noCategory": "Keine Kategorie gewählt",
+        "clearCategory": "Zurücksetzen",
+        "categoryQueryPlaceholder": "Spiel oder Kategorie suchen…",
+        "search": "Suchen",
+        "noResults": "Keine passende Kategorie gefunden.",
+        "save": "Übernehmen",
+        "saved": "Stream-Info auf Twitch aktualisiert.",
+        "saveError": "Aktualisierung fehlgeschlagen: {error}"
+      }
+    },
+    "alertsPreview": {
+      "title": "Alert-Vorschau",
+      "body": "Sende ein Testsignal an die gekoppelte Alert-Quelle.",
+      "testFollow": "Follow testen",
+      "testSub": "Abo testen",
+      "testBits": "Bits testen",
+      "unpaired": "Kopple eine Alert-Quelle, um deine Alerts zu testen.",
+      "openOverlays": "Overlays einrichten"
+    },
+    "goals": {
+      "title": "Ziele",
+      "empty": "Keine Ziele eingerichtet",
+      "manage": "Verwalten"
+    },
+    "mode": {
+      "label": "Modus",
+      "default": "Standard",
+      "live": "Live",
+      "setup": "Setup",
+      "moderation": "Moderation",
+      "end": "Endscreen"
+    },
+    "layoutSaved": "Layout gespeichert",
+    "editLayout": "Bearbeiten",
+    "resetLayout": "Standardlayout wiederherstellen",
+    "dragHandle": "Widget verschieben",
+    "dragLabel": "Zum Neuanordnen ziehen",
+    "moveLeft": "Widget nach links verschieben",
+    "moveRight": "Widget nach rechts verschieben",
+    "toggleWidth": "Breite umschalten ({widget})",
+    "cycleHeight": "Höhe wechseln ({widget})",
+    "swapWith": "Tauschen mit: {widget}",
+    "addWidget": "Widget hinzufügen",
+    "setupPaused": "Deine Einrichtung ist unterbrochen.",
+    "dragHandleFor": "{widget} verschieben",
+    "dragInstructions": "Mit der Leertaste aufnehmen, mit den Pfeiltasten verschieben und mit der Leertaste ablegen. Escape bricht ab.",
+    "dragStarted": "{widget} aufgenommen.",
+    "dragTarget": "Über {widget}.",
+    "dragDropped": "Widget abgelegt.",
+    "dragCancelled": "Verschieben abgebrochen.",
+    "activity": {
+      "viewer": "Ein Community-Mitglied",
+      "reward": "Kanalpunkte-Belohnung",
+      "event": "Stream-Ereignis",
+      "loadFailed": "Aktivitäten konnten nicht geladen werden.",
+      "empty": "Noch keine Aktivitäten. Gespeichert wird nur, während dein Stream läuft.",
+      "filterAria": "Aktivitäten filtern",
+      "filters": {
+        "all": "Alle",
+        "support": "Support",
+        "rewardsRaids": "Rewards & Raids",
+        "communityMusic": "Musik & Community"
+      },
+      "filterEmpty": "Keine passenden Aktivitäten.",
+      "replayAlert": "Alert erneut auslösen",
+      "replaySent": "Alert an Overlay gesendet.",
+      "events": {
+        "follow": "{name} folgt dem Kanal",
+        "sub": "{name} hat ein Abo abgeschlossen",
+        "resub": "{name} hat ein Abo verlängert",
+        "giftsub": "{name} hat Abos verschenkt ({count})",
+        "raid": "Raid von {name} ({count} Zuschauende)",
+        "bits": "{name} hat {count} Bits gesendet",
+        "reward-redemption": "Eingelöst · {title}",
+        "song-played": "Gespielt · {title}",
+        "poll-created": "Umfrage erstellt",
+        "giveaway-drawn": "Verlosung ausgewertet"
+      },
+      "kinds": {
+        "follow": "Follow",
+        "sub": "Abo",
+        "resub": "Abo",
+        "giftsub": "Geschenkabo",
+        "raid": "Raid",
+        "bits": "Bits",
+        "reward-redemption": "Kanalpunkte",
+        "song-played": "Song",
+        "poll-created": "Umfrage",
+        "giveaway-drawn": "Gewinnspiel"
+      }
+    },
+    "soundboard": {
+      "loadFailed": "Sounds konnten nicht geladen werden.",
+      "empty": "Keine aktiven Sounds.",
+      "searchPlaceholder": "Sound filtern…",
+      "durationSeconds": "{n} Sek.",
+      "durationMinutes": "{time} Min.",
+      "durationLessThanSecond": "< 1 Sek.",
+      "searchEmpty": "Kein Sound passt zur Suche.",
+      "play": "{name} abspielen",
+      "playing": "{name} wird abgespielt.",
+      "playFailed": "{name} konnte nicht abgespielt werden.",
+      "stop": "Alle Sounds stoppen",
+      "open": "Soundboard öffnen",
+      "volume": "Lautstärke"
+    },
+    "quickActions": {
+      "refreshObs": "OBS-Szenen aktualisieren",
+      "noConnections": "Twitch oder OBS verbinden, um Schnellaktionen zu nutzen.",
+      "clip": "Clip erstellen",
+      "clipCreated": "Clip erstellt.",
+      "copyClip": "Clip-Link kopieren",
+      "openClip": "Clip öffnen",
+      "clipCopied": "Clip-Link kopiert.",
+      "shieldOn": "Shield-Mode an",
+      "shieldOff": "Shield-Mode aus",
+      "replay": "Replay sichern",
+      "replaySaved": "OBS Replay Buffer gespeichert.",
+      "markerPlaceholder": "Stream-Marker Notiz…",
+      "marker": "Marker",
+      "markerSaved": "Marker bei {seconds} s gesetzt.",
+      "targetMode": "Ziel-Aktion wählen",
+      "shoutout": "Shoutout",
+      "raid": "Raid",
+      "channelPlaceholder": "Kanalname…",
+      "sendShoutout": "Senden",
+      "shoutoutSent": "Shoutout an {channel} gesendet.",
+      "confirmRaid": "Raid an {channel} wirklich starten?",
+      "raidStart": "Raid starten",
+      "raidStarted": "Raid auf {channel} gestartet.",
+      "raidCancel": "Laufenden Raid abbrechen",
+      "raidCancelled": "Raid abgebrochen.",
+      "obsScenes": "OBS-Szenen",
+      "noScenes": "Keine OBS-Szenen verfügbar.",
+      "ulanziPlaceholder": "Ulanzi Text senden…",
+      "ulanziSend": "Senden",
+      "ulanziSent": "An Ulanzi gesendet."
+    },
+    "liveQueues": {
+      "tabModeration": "Moderation",
+      "tabTts": "TTS",
+      "modEmpty": "Keine offenen AutoMod- oder Entbannungs-Einträge.",
+      "audioRoute": "Audio-Route",
+      "routeBoth": "OBS + Lokal",
+      "routeObs": "Nur OBS",
+      "routeLocal": "Nur Lokal",
+      "routeNone": "Kein Ziel",
+      "ttsEmpty": "Keine aktiven TTS-Einträge.",
+      "cancelTts": "TTS-Eintrag abbrechen",
+      "ttsState": {
+        "queued": "Wartet",
+        "speaking": "Spricht",
+        "done": "Fertig",
+        "aborted": "Abgebrochen",
+        "failed": "Fehlgeschlagen"
+      }
+    },
+    "tokenCheck": {
+      "remainingHours": "Token: noch {hours} h {minutes} min",
+      "remainingMinutes": "Token: noch {minutes} min",
+      "expired": "Token: abgelaufen",
+      "noExpiry": "Token: läuft nicht ab",
+      "checkFailed": "Token: Prüfung fehlgeschlagen",
+      "autoRefresh": "Wird kurz vor Ablauf automatisch erneuert.",
+      "noRefresh": "Kein Refresh-Token gespeichert – vor Ablauf ein neues Token importieren.",
+      "errorTitle": "Erneuern fehlgeschlagen: {error}"
+    },
+    "collapseWidget": "{widget} einklappen",
+    "expandWidget": "{widget} ausklappen",
+    "heading": "Streamer Control Center",
+    "subheading": "Chat, Community und OBS. Dein Stream an einem Ort.",
+    "hero": {
+      "runningTitle": "Dein Stream läuft rund!",
+      "runningText": "Seit {uptime} live. Twitch und OBS sind verbunden.",
+      "liveTitle": "Du bist live",
+      "liveText": "Seit {uptime} live. Prüfe die Verbindungen unten.",
+      "offlineTitle": "Bereit für deinen Stream",
+      "offlineText": "Twitch und OBS sind verbunden. Prüfe vor dem Start deinen Ton und Stream-Titel.",
+      "prepareTitle": "Stream vorbereiten",
+      "prepareText": "Prüfe die noch offenen Verbindungen für deinen Stream.",
+      "openTwitch": "Twitch einrichten",
+      "openObs": "OBS einrichten",
+      "collapse": "Einklappen",
+      "expand": "Ausklappen"
+    },
+    "hype": {
+      "level": "Level {level}",
+      "progress": "Fortschritt bis zum nächsten Level",
+      "points": "{total} von {goal} Punkten",
+      "idle": "Gerade läuft kein Hype Train.",
+      "untilNext": "{percent} % bis Level {level}",
+      "drivers": "Abos, Bits und Kanalpunkte treiben ihn an.",
+      "remaining": "noch {time} Min"
+    },
+    "kpi": {
+      "follows": "Follows",
+      "subs": "Abos",
+      "raids": "Raids",
+      "rewards": "Belohnungen",
+      "bits": "Bits",
+      "empty": "Noch keine Session — die Zähler erscheinen, sobald ein Stream läuft.",
+      "viewers": "Zuschauer",
+      "chatPerMinute": "Chat pro Minute",
+      "last5Minutes": "Ø der letzten 5 Minuten",
+      "newFollowers": "Neue Follower",
+      "newSubs": "Neue Abos",
+      "thisSession": "in dieser Session"
+    },
+    "viewerHistory": {
+      "chart": "Zuschauerverlauf der letzten Stunde. Letzter Messwert {count} um {time}.",
+      "loading": "Zuschauerdaten werden geladen …",
+      "empty": "Keine Zuschauer-Messwerte in der letzten Stunde.",
+      "offline": "Verlauf während eines Livestreams",
+      "unavailable": "Zuschauerdaten nicht verfügbar.",
+      "storageError": "Zuschauerverlauf konnte nicht gespeichert oder geladen werden."
+    },
+    "modeHeading": "Ansicht: {mode}",
+    "modeDesc": {
+      "default": "Deine gespeicherte persönliche Widget-Ansicht.",
+      "live": "Stream-Betrieb mit Chat, Musik, Aktivität und Steuerung.",
+      "setup": "Einrichtung und Diagnose für Verbindungen, OBS und Streamdaten.",
+      "moderation": "Chat, Aktivität, Moderationssignale und Community-Werkzeuge.",
+      "end": "Endscreen-Ablauf mit Recap, Shoutout, Raid und Streamdaten."
+    },
+    "streamInfo": {
+      "title": "Titel",
+      "category": "Kategorie",
+      "update": "Aktualisieren",
+      "savedAgo": "Zuletzt gespeichert {when}",
+      "needsTwitch": "Verbinde dein Twitch-Konto, um Titel und Kategorie zu ändern.",
+      "tags": "Tags",
+      "tagPlaceholder": "Tag",
+      "addTag": "Tag hinzufügen",
+      "removeTag": "Tag {tag} entfernen",
+      "tagInvalid": "Tags: nur Buchstaben und Ziffern, höchstens 25 Zeichen, bis zu {max} Tags."
+    },
+    "heroBar": {
+      "viewers": "Zuschauer",
+      "chatPerMinute": "Chat/Min",
+      "followers": "Follower",
+      "subs": "Abos",
+      "setup": "Einrichtung"
+    },
+    "manager": {
+      "title": "Widgets verwalten",
+      "description": "Steuere die Sichtbarkeit deiner Widgets in Echtzeit auf dem Dashboard.",
+      "on": "Aktiviert",
+      "off": "Deaktiviert",
+      "widgetId": "Widget-ID: {id}",
+      "tiers": {
+        "core": "Kern",
+        "optional": "Optional",
+        "setup": "Setup"
+      },
+      "tierHints": {
+        "core": "Hauptfunktion im Stream-Alltag.",
+        "optional": "Nach Einrichtung oder bei Bedarf aktivieren.",
+        "setup": "Nützlich für Einrichtung und Diagnose."
+      },
+      "lastOne": "Mindestens ein Widget muss sichtbar bleiben.",
+      "notInView": "In dieser Ansicht nicht vorgesehen. Wechsle zur Standard-Ansicht, um es zu aktivieren.",
+      "viewNote": "In dieser Ansicht gilt die Auswahl, bis du die Ansicht wechselst. Die Standard-Ansicht speichert sie.",
+      "saveFailed": "Das Layout konnte nicht gespeichert werden.",
+      "names": {
+        "chat": "Twitch Chat",
+        "activity-feed": "Aktivitätsprotokoll",
+        "hype-train": "Hype Train Tracker",
+        "song-queue": "YouTube / Last.fm Warteschlange",
+        "connection-status": "Plattformstatus",
+        "soundboard-quick": "Soundboard Schnellzugriff",
+        "stream-info": "Streaminformationen",
+        "obs-stats": "OBS Stream-Statistik",
+        "keylight": "Key Light",
+        "creator-shortcuts": "Creator-Schnellzugriff",
+        "system-load": "Systemauslastung",
+        "session-kpi": "Session KPI",
+        "chat-moderation": "Chat-Moderation",
+        "automod-queue": "AutoMod-Warteschlange",
+        "shoutout-raid": "Shoutout / Raid",
+        "quick-actions": "Schnellaktionen",
+        "live-queues": "Mod & TTS",
+        "goals": "Ziele",
+        "session-info": "Session",
+        "alerts-preview": "Alert-Vorschau"
+      }
+    },
+    "keylight": {"sync": "Synchron", "on": "An", "off": "Aus", "turnOn": "{name} einschalten", "turnOff": "{name} ausschalten", "brightness": "Helligkeit", "temperature": "Temperatur", "cool": "kalt", "warm": "warm", "empty": "Noch keine Lampe eingerichtet.", "setup": "Lampen einrichten", "reachable": "{n} von {total} erreichbar", "noneReachable": "Keine Lampe erreichbar. Prüfe Strom und WLAN der Lampen.", "unreachableList": "Nicht erreichbar: {names}", "unreachable": "nicht erreichbar"},
+    "manageWidgets": "Widgets verwalten",
+    "modWidgets": {
+      "notConnected": "Twitch ist nicht verbunden.",
+      "slow": "Slow-Modus",
+      "followers": "Nur Follower",
+      "emotes": "Nur Emotes",
+      "subscribers": "Nur Abonnenten",
+      "shield": "Abwehrmodus",
+      "announcement": "Ankündigung",
+      "announcementPlaceholder": "Nachricht für die Chat-Ankündigung…",
+      "color": "Farbe der Ankündigung",
+      "colors": {
+        "primary": "Kanalfarbe",
+        "blue": "Blau",
+        "green": "Grün",
+        "orange": "Orange",
+        "purple": "Lila"
+      },
+      "send": "Senden",
+      "announcementSent": "Ankündigung gesendet.",
+      "clear": "Chat leeren",
+      "clearConfirm": "Wirklich den ganzen Chat leeren?",
+      "chatCleared": "Chat geleert.",
+      "automodHelp": "Nachrichten, die Twitchs AutoMod zurückhält. Freigeben schickt sie in den Chat, Ablehnen verwirft sie.",
+      "automodEmpty": "Keine zurückgehaltenen Nachrichten.",
+      "allow": "Freigeben",
+      "deny": "Ablehnen",
+      "sendShoutout": "Shoutout senden",
+      "raid": "RAID",
+      "raidTo": "RAID zu {name}",
+      "shoutoutShort": "Shoutout",
+      "sentLog": "Gesendet in dieser Sitzung"
+    }
+  },
+  "actions": {
+    "title": "Aktionen",
+    "subtitle": "Baue eigene Abläufe: Auslöser, Bedingungen und Schritte – ohne Code.",
+    "newAction": "Neue Aktion",
+    "listTitle": "Deine Aktionen",
+    "listSubtitle": "Jede Aktion startet durch einen Auslöser und führt ihre Schritte nacheinander aus.",
+    "empty": {
+      "title": "Noch keine Aktionen",
+      "body": "Beispiel: Bei 500 Bits einen Sound abspielen, „Danke“ in den Chat schreiben und einen Zähler erhöhen."
+    },
+    "triggerTimer": "alle {minutes} Min.",
+    "stepCount": "Schritte: {count}",
+    "neverRun": "noch nie gelaufen",
+    "runCount": "{count}× gelaufen",
+    "enabledFor": "Aktion {name} ein- oder ausschalten",
+    "testFor": "Aktion {name} testen",
+    "editFor": "Aktion {name} bearbeiten",
+    "deleteFor": "Aktion {name} löschen",
+    "test": "Testen",
+    "testDone": "Aktion „{name}“ ist durchgelaufen.",
+    "testProblems": "Aktion „{name}“ lief mit Fehlern. Details stehen im Protokoll.",
+    "testConfirm": {
+      "title": "Aktion „{name}“ jetzt testen?",
+      "body": "Der Test führt alle Schritte wirklich aus: Chat-Nachrichten werden gesendet, Sounds gespielt und die OBS-Szene gewechselt. Für Name und Text setzt er Beispielwerte ein (TestUser)."
+    },
+    "deleteConfirm": "Aktion „{name}“ löschen?",
+    "editor": {
+      "createTitle": "Neue Aktion",
+      "editTitle": "Aktion bearbeiten",
+      "intro": "Wähle einen Auslöser, lege Bedingungen fest und füge Schritte hinzu.",
+      "name": "Name",
+      "enabled": "Aktiv",
+      "trigger": "Auslöser",
+      "triggerKind": "Art des Auslösers",
+      "conditions": "Bedingungen",
+      "steps": "Schritte",
+      "stepLabel": "Schritt {n}: {type}",
+      "addStep": "Schritt hinzufügen",
+      "moveUp": "Nach oben",
+      "moveDown": "Nach unten",
+      "removeStep": "Schritt entfernen",
+      "maxSteps": "Mehr als {max} Schritte sind nicht möglich.",
+      "collision": "Es gibt schon einen Befehl „!{name}“. Wähle einen anderen Namen, sonst antworten beide."
+    },
+    "triggers": {
+      "command": "Chat-Befehl",
+      "event": "Twitch-Ereignis",
+      "timer": "Timer",
+      "manual": "Nur von Hand"
+    },
+    "events": {
+      "follow": "Follow",
+      "sub": "Neues Abo",
+      "resub": "Resub",
+      "gift": "Geschenkte Abos",
+      "bits": "Bits",
+      "raid": "Eingehender Raid",
+      "redemption": "Kanalpunkte-Belohnung",
+      "stream-online": "Stream geht live",
+      "stream-offline": "Stream endet"
+    },
+    "steps": {
+      "chat": "Chat-Nachricht",
+      "sound": "Sound abspielen",
+      "alert": "Alert anzeigen",
+      "obs-scene": "OBS-Szene wechseln",
+      "tts": "Sprachausgabe",
+      "counter": "Zähler ändern",
+      "wait": "Warten",
+      "discord": "Discord-Nachricht"
+    },
+    "ops": {
+      "add": "Erhöhen um",
+      "subtract": "Verringern um",
+      "set": "Setzen auf",
+      "reset": "Auf 0 zurücksetzen"
+    },
+    "fields": {
+      "commandName": "Befehl",
+      "commandHint": "Ohne „!“. Der Rest der Nachricht steht als {text} zur Verfügung.",
+      "event": "Ereignis",
+      "minBits": "Mindestens so viele Bits",
+      "minViewers": "Mindestens so viele Zuschauer",
+      "rewardTitle": "Titel der Belohnung (leer = jede)",
+      "rewardHint": "Groß-/Kleinschreibung egal.",
+      "everyMinutes": "Alle … Minuten",
+      "minChat": "Mindestens … Chat-Nachrichten seit dem letzten Lauf",
+      "onlyLive": "Nur wenn der Stream live ist",
+      "role": "Wer darf auslösen",
+      "chance": "Wahrscheinlichkeit (%)",
+      "cooldownUser": "Abklingzeit je Zuschauer (Sekunden)",
+      "cooldownGlobal": "Abklingzeit für alle (Sekunden)",
+      "onlyLiveCond": "Nur wenn der Stream live ist",
+      "text": "Text",
+      "textHint": "Variablen: {user}, {text}, {amount}, {reward}, {touser}, {random}, {counter:name} und mehr.",
+      "sound": "Sound",
+      "soundPlaceholder": "Sound wählen",
+      "alertKind": "Alert-Art",
+      "alertTitle": "Titel",
+      "alertMessage": "Text (optional)",
+      "scene": "Name der Szene",
+      "sceneHint": "Genau so, wie die Szene in OBS heißt.",
+      "counterName": "Zählername",
+      "counterOp": "Was tun",
+      "counterValue": "Wert",
+      "seconds": "Sekunden",
+      "waitHint": "Höchstens {max} Sekunden je Schritt, zusammen höchstens {total}."
+    },
+    "log": {
+      "title": "Protokoll",
+      "hint": "Läufe seit dem App-Start; wird nicht gespeichert.",
+      "empty": "Noch keine Läufe seit dem Start.",
+      "clear": "Protokoll leeren",
+      "test": "Test",
+      "status": {
+        "ok": "OK",
+        "partial": "Teilweise",
+        "failed": "Fehler",
+        "skipped": "Übersprungen"
+      },
+      "skip": {
+        "disabled": "Die Aktion ist ausgeschaltet.",
+        "not-live": "Der Stream ist nicht live.",
+        "queue-full": "Es warten schon zu viele Auslöser.",
+        "expired": "Zu lange gewartet, nicht mehr ausgeführt."
+      }
+    },
+    "counters": {
+      "title": "Zähler",
+      "hint": "Werte, die Aktionen ändern. In Texten als {counter:name}.",
+      "empty": "Noch keine Zähler. Sie entstehen, sobald ein Schritt „Zähler ändern“ läuft.",
+      "resetFor": "Zähler {name} zurücksetzen",
+      "deleteFor": "Zähler {name} löschen"
+    },
+    "help": {
+      "title": "Hilfe",
+      "body": "Variablen und Sicherheit.",
+      "variables": "In Texten kannst du {user}, {text}, {touser}, {amount}, {reward}, {random}, {uptime}, {game}, {title}, {viewers}, {followage}, {points} und {counter:name} nutzen. Was ein Auslöser liefert, steht beim jeweiligen Ereignis.",
+      "safety": "Ketten laufen je Aktion nacheinander. Alle Aktionen zusammen dürfen höchstens 6 Chat-Nachrichten in 30 Sekunden senden; Überschuss wird übersprungen und im Protokoll vermerkt. Führende „/“ und „.“ werden aus Chat-Texten entfernt."
+    }
+  },
+  "commands": {
+    "title": "Chat-Befehle",
+    "subtitle": "Erstelle und verwalte eigene Twitch-Chat-Befehle mit Variablen und Berechtigungen.",
+    "searchPlaceholder": "Befehle durchsuchen…",
+    "searchEmpty": "Keine Befehle passend zur Suche gefunden.",
+    "tabs": {
+      "list": "Befehlsliste",
+      "timers": "Command-Timer",
+      "aliases": "Aliase",
+      "builtin": "Integrierte Chat-Befehle",
+      "transfer": "Import / Export"
+    },
+    "new": "Chat-Befehl erstellen",
+    "editTitle": "Befehl bearbeiten",
+    "createTitle": "Befehl erstellen",
+    "fields": {
+      "name": "Befehlsname",
+      "nameHint": "Ohne „!“ — z. B. disc für !disc",
+      "nameRequired": "Bitte gib einen Befehlsnamen ohne „!“ ein.",
+      "nameSpaces": "Ohne Leerzeichen: Im Chat zählt nur das erste Wort.",
+      "nameTaken": "!{name} gibt es schon.",
+      "response": "Antwort",
+      "responseHint": "Platzhalter: {user}, {count}, {channel}, {game}, {title}, {viewers} … Unbekannte bleiben stehen.",
+      "placeholdersInsert": "Platzhalter einfügen:",
+      "enabled": "Befehl aktiv",
+      "userLevel": "Mindestrolle",
+      "userLevelHierarchyHint": "Schließt automatisch alle höheren Rollen ein (Subscriber/VIP gilt z. B. auch für Moderator:innen und Broadcaster).",
+      "cooldownSeconds": "Cooldown (Sekunden)",
+      "count": "Ausgeführt {count}×"
+    },
+    "userLevel": {
+      "everyone": "Alle",
+      "subscriber": "Subscriber/VIP",
+      "vip": "VIP",
+      "moderator": "Moderator:in",
+      "broadcaster": "Broadcaster"
+    },
+    "origin": {
+      "builtin": "Eingebaut",
+      "custom": "Eigener Befehl",
+      "imported": "Importiert"
+    },
+    "builtinNote": "Integrierte System-Befehle stehen automatisch bereit: !tts (auch !speak, !say) wird über die TTS-Einstellungen verwaltet, !vote <Nummer> stimmt in der laufenden lokalen Umfrage ab (Community-Seite). Ein eigener Befehl mit gleichem Namen ersetzt den eingebauten; !tts und !sr laufen dagegen weiter, dein Befehl antwortet dann zusätzlich.",
+    "builtin": {
+      "title": "Integrierte Systembefehle",
+      "subtitle": "Aktiviere oder deaktiviere Twitch-Bot-Befehle und lege Mindestrolle sowie Cooldown pro Zuschauer fest.",
+      "intro": "Diese Befehle sind fest integriert und funktionieren sofort im Twitch-Chat. Ohne Änderung gelten die bisherigen Regeln. Berechtigung und Cooldown für !tts und !sr stellst du in den jeweiligen Einstellungen ein.",
+      "cooldown": "Cooldown (s)",
+      "cooldownFor": "Cooldown in Sekunden für {command}",
+      "roleFor": "Mindestrolle für {command}",
+      "enabledFor": "{command} aktiviert",
+      "save": "Befehlsregeln speichern",
+      "saved": "Befehlsregeln gespeichert",
+      "openTts": "TTS-Einstellungen",
+      "openSongRequests": "Song-Wünsche",
+      "openCommunity": "Umfragen & Loyalty-Shop",
+      "managedIn": "Verwaltet unter",
+      "overrideHint": "Hinweis: Ein eigener Befehl mit demselben Namen ersetzt den eingebauten. Ausnahme: !tts und !sr laufen weiter, dein Befehl antwortet dann zusätzlich.",
+      "items": {
+        "watchtime": "Zeigt die eigene Watchtime in dieser Sitzung und aktuelle Loyalty-Punkte.",
+        "roulette": "Setzt Punkte beim 50/50-Roulette (!roulette <Einsatz|all>).",
+        "duell": "Fordert eine Person zum Punkte-Duell heraus (!duell @Name <Einsatz>).",
+        "accept": "Nimmt eine offene Duell-Herausforderung innerhalb von 2 Minuten an.",
+        "redeem": "Listet aktive Prämien auf oder löst eine Shop-Prämie per Code ein (!redeem [Code]).",
+        "vote": "Stimmt mit einer Zahl in der laufenden lokalen Community-Umfrage ab (!vote <Nummer>).",
+        "clip": "Erstellt einen Twitch-Clip und startet das Clip-Replay-Overlay.",
+        "shoutout": "Sendet einen Twitch-Shoutout und blendet das Shoutout-Overlay ein (!so @Kanal).",
+        "marker": "Setzt einen Stream-Marker mit optionaler Beschreibung im Twitch-VOD (!marker [Text]).",
+        "replay": "Speichert den aktiven Replay-Buffer in OBS (!replay).",
+        "raid": "Startet einen ausgehenden Twitch-Raid zu einem Zielkanal (!raid @Kanal).",
+        "unraid": "Bricht einen aktiven ausgehenden Raid wieder ab.",
+        "quote": "Zeigt ein Zitat (!quote [Nummer]). Moderation: !quote add <Text>, !quote del <Nummer>.",
+        "permit": "Gibt einem Zuschauer kurz Links frei (!permit <Name>); die Dauer stellst du in der Moderation ein.",
+        "tts": "Liest die Nachricht per Text-to-Speech vor (Berechtigung & Cooldown in TTS-Einstellungen).",
+        "sr": "Fügt einen YouTube-Song oder Suchbegriff in die Song-Warteschlange ein (!sr <Titel/URL>)."
+      }
+    },
+    "timer": {
+      "newTimer": "Neuer Timer",
+      "empty": "Noch keine Timer — lege einen Timer an oder aktiviere ihn in einem Befehl.",
+      "enable": "Timer aktiv",
+      "initialDelayMinutes": "Startverzögerung (Minuten)",
+      "intervalMinutes": "Intervall (Minuten)",
+      "chatMessagesMin": "Mindestens Chat-Nachrichten seit letztem Lauf",
+      "onlyWhenLive": "Nur wenn live",
+      "randomDelayPercent": "Zufallsverzögerung (0 bis +X %)",
+      "lastRun": "Letzter Lauf",
+      "dueIn": "in {time}",
+      "notScheduled": "Nicht geplant",
+      "reasons": {
+        "timer-disabled": "Timer inaktiv",
+        "command-disabled": "Befehl inaktiv",
+        "initial-delay": "Startverzögerung läuft",
+        "interval": "Intervall noch nicht erreicht",
+        "not-live": "Nur wenn live — gerade offline",
+        "insufficient-activity": "Zu wenig Chat-Aktivität",
+        "random-delay": "Zufallsverzögerung aktiv"
+      },
+      "everyShort": "Alle {minutes} Min."
+    },
+    "aliases": {
+      "title": "Aliase",
+      "body": "Aliase teilen sich Berechtigung und Cooldown des Hauptbefehls.",
+      "add": "Alias hinzufügen",
+      "placeholder": "z. B. d für !disc",
+      "empty": "Keine Aliase",
+      "parent": "Hauptbefehl",
+      "conflict": "Dieser Name ist bereits vergeben",
+      "deleteConfirm": "Alias „!{name}“ entfernen?"
+    },
+    "transfer": {
+      "importTitle": "Importieren",
+      "importBody": "JSON aus CactusStreamBot (V1/V2/V3) einfügen oder Datei wählen. Bestehende Befehle mit gleichem Namen werden übersprungen.",
+      "importPaste": "JSON einfügen",
+      "importFile": "Datei wählen",
+      "importRun": "Importieren",
+      "importResult": "{imported} importiert, {skipped} übersprungen",
+      "importInvalid": "Ungültiges Import-Format",
+      "exportTitle": "Exportieren",
+      "exportBody": "Alle Befehle und Aliase als JSON — für Backups oder den Umzug.",
+      "exportCopy": "In Zwischenablage kopieren",
+      "exportDownload": "Als Datei speichern"
+    },
+    "deleteConfirm": "Befehl „{name}“ löschen?",
+    "empty": {
+      "title": "Noch keine Befehle",
+      "body": "Lege einen eigenen Befehl an oder importiere deine Liste aus einer früheren Version."
+    },
+    "saved": "Befehl gespeichert",
+    "deleted": "Befehl gelöscht",
+    "simulator": {
+      "title": "Chat-Befehl Simulator",
+      "hint": "Simuliere die Ausführung eines Befehls und teste Variablen live. Es wird nichts gesendet.",
+      "command": "Gewählter Befehl",
+      "template": "Antwort-Template",
+      "user": "Benutzername",
+      "message": "Chatnachricht (nach dem Befehl)",
+      "run": "Simulation ausführen",
+      "log": "Simulierter Chatverlauf",
+      "logEmpty": "Noch keine Simulation gelaufen.",
+      "empty": "Lege zuerst einen Befehl an, um ihn zu simulieren."
+    },
+    "help": {
+      "examplesTitle": "Beispiele & Vorlagen",
+      "examplesBody": "Übernimm nützliche Beispiel-Befehle in den Editor oder kopiere den Antworttext.",
+      "use": "Übernehmen",
+      "examples": {
+        "welcome": "Ein klassischer Begrüßungsbefehl für Zuschauer.",
+        "watered": "Ein Zähler, der bei jedem Aufruf hochzählt.",
+        "title": "Nennt Kanal und aktuellen Stream-Titel."
+      },
+      "varsTitle": "Variablen",
+      "varsBody": "Diese Platzhalter kannst du in den Antworttext deiner Befehle einbauen. Unbekannte bleiben unverändert stehen.",
+      "vars": {
+        "user": "Name des Zuschauers, der den Befehl auslöst.",
+        "channel": "Name deines Kanals.",
+        "count": "Zähler des Befehls, steigt bei jedem Aufruf.",
+        "text": "Text, den der Zuschauer nach dem Befehl geschrieben hat.",
+        "reward": "Name der eingelösten Kanalpunkte-Belohnung.",
+        "amount": "Betrag, zum Beispiel bei Punkte-Befehlen.",
+        "points": "Punktestand des Zuschauers.",
+        "uptime": "Wie lange der Stream schon läuft.",
+        "viewers": "Aktuelle Zuschauerzahl.",
+        "title": "Aktueller Stream-Titel.",
+        "game": "Aktuelle Kategorie.",
+        "command": "Name des ausgeführten Befehls.",
+        "touser": "Erstes Wort nach dem Befehl (ohne @), sonst der Zuschauer selbst.",
+        "random": "Zufallszahl von 1 bis 100.",
+        "followage": "Wie lange der Zuschauer dem Kanal folgt (Twitch-Abfrage)."
+      },
+      "title": "Hilfe & Vorlagen",
+      "subtitle": "Beispiel-Befehle zum Übernehmen und Variablen-Referenz an einem Ort."
+    },
+    "disabledBadge": "Deaktiviert",
+    "importButton": "Befehle importieren",
+    "exportButton": "Befehle exportieren"
+  },
+  "moderation": {
+    "title": "Chat Guard & Automoderation",
+    "subtitle": "Schütze deinen Chat vor Spam, Großbuchstaben, unerwünschten Links und verbotenen Wörtern.",
+    "presets": {
+      "apply": "Standard-Schutz",
+      "applied": "{count} Standard-Schutzregel(n) hinzugefügt.",
+      "alreadyPresent": "Standard-Schutz (Links & Caps) ist bereits eingerichtet."
+    },
+    "tabs": {
+      "test": "Testen",
+      "log": "Verlauf"
+    },
+    "kinds": {
+      "caps": "GROSSBUCHSTABEN",
+      "links": "Links",
+      "blacklist": "Blockliste",
+      "whitelist": "Freigabeliste",
+      "repeat": "Wiederholung",
+      "emotes": "Emote-Flut",
+      "symbols": "Sonderzeichen",
+      "length": "Nachrichtenlänge"
+    },
+    "kindHints": {
+      "repeat": "Greift, wenn ein Zuschauer dieselbe Nachricht mehrfach in kurzer Zeit schreibt (Groß-/Kleinschreibung und Leerzeichen egal).",
+      "emotes": "Greift bei zu vielen Twitch-Emotes in einer Nachricht. Emotes von 7TV und BTTV zählen nicht.",
+      "symbols": "Greift bei Symbolreihen, ASCII-Kunst und Zalgo-Text. Buchstaben, Ziffern und Emoji zählen nicht als Sonderzeichen.",
+      "length": "Greift bei überlangen Nachrichten."
+    },
+    "escalation": {
+      "title": "Eskalation",
+      "body": "Wiederholungstäter bekommen mit jedem Verstoß eine schärfere Maßnahme.",
+      "enabled": "Eskalationsleiter verwenden",
+      "enabledHint": "Jeder Verstoß innerhalb der Frist zählt hoch: erst Stufe 1, dann 2 und so weiter. Eine strengere Regel (z. B. Bann) wird nie abgeschwächt.",
+      "steps": "Stufen",
+      "step": "Stufe {n}",
+      "stepAction": "Maßnahme für Stufe {n}",
+      "resetMinutes": "Zurücksetzen nach (Minuten)",
+      "resetHint": "Ohne Verstoß in dieser Zeit beginnt der Zuschauer wieder bei Stufe 1.",
+      "permitSeconds": "!permit: Links erlaubt für (Sekunden)",
+      "permitHint": "Ein Mod schreibt !permit <Name>; der Zuschauer darf dann so lange Links posten.",
+      "save": "Eskalation speichern",
+      "saved": "Eskalation gespeichert",
+      "timeout": {
+        "min1": "1 Minute Timeout",
+        "min10": "10 Minuten Timeout",
+        "hour1": "1 Stunde Timeout",
+        "day1": "1 Tag Timeout"
+      }
+    },
+    "rule": {
+      "new": "Neue Regel",
+      "edit": "Regel bearbeiten",
+      "kind": "Regelart",
+      "action": "Aktion",
+      "deleteConfirm": "Regel „{name}“ löschen?"
+    },
+    "actions": {
+      "delete": "Nachricht löschen",
+      "timeout": "Timeout",
+      "ban": "Bann"
+    },
+    "summary": {
+      "caps": "{percent} %, {consecutive} in Folge, ab {minLength} Zeichen",
+      "allBlocked": "alle Links blockiert",
+      "allowPrefix": "erlaubt: {domains}",
+      "blockPrefix": "blockiert: {domains}",
+      "repeat": "{count}× gleiche Nachricht in {seconds} s",
+      "emotes": "Mehr als {count} Emotes",
+      "symbols": "Über {percent} % Sonderzeichen (ab {minLength} Zeichen)",
+      "length": "Länger als {count} Zeichen"
+    },
+    "fields": {
+      "maxCapsPercent": "Max. Anteil Großbuchstaben (%)",
+      "maxConsecutiveCaps": "Max. Großbuchstaben in Folge",
+      "minTextLength": "Min. Nachrichtenlänge (Zeichen)",
+      "allowList": "Erlaubte Domains (eine pro Zeile)",
+      "blockList": "Blockierte Domains (eine pro Zeile)",
+      "blockAllLinks": "Alle Links pauschal blockieren",
+      "allowListHint": "Freigaben gewinnen über Blockaden. Subdomains sind eingeschlossen.",
+      "terms": "Begriffe (einer pro Zeile)",
+      "termsHint": "Treffer nur als ganzes Wort, Groß-/Kleinschreibung egal.",
+      "maxRepeats": "Ab so vielen gleichen Nachrichten",
+      "windowSeconds": "Zeitfenster (Sekunden)",
+      "maxEmotes": "Maximale Emotes pro Nachricht",
+      "maxSymbolPercent": "Sonderzeichen-Anteil (%)",
+      "maxLength": "Maximale Länge (Zeichen)"
+    },
+    "whitelistModes": {
+      "gate": "Nachrichten werden geahndet, sofern sie KEINEN der gelisteten Begriffe enthalten"
+    },
+    "empty": {
+      "title": "Noch keine Moderationsregeln",
+      "body": "Starte mit bewährten Standard-Regeln (Links & Caps) oder erstelle eine eigene Regel."
+    },
+    "test": {
+      "title": "Regeln testen",
+      "body": "Nachricht eingeben und prüfen, welche Regeln greifen würden — ohne echte Moderationsaktion.",
+      "message": "Testnachricht",
+      "sender": "Absender (Rolle)",
+      "run": "Testen",
+      "resultClean": "Keine Regel greift",
+      "resultViolations": "{count} Regel-Verstöße",
+      "resultViolationsOne": "1 Regel-Verstoß",
+      "violation": "Regel „{rule}“: {reason}",
+      "actionWouldBe": "Aktion wäre: {action}"
+    },
+    "log": {
+      "empty": "Keine Einträge",
+      "success": "Erfolgreich",
+      "failed": "Fehlgeschlagen"
+    },
+    "saved": "Regel gespeichert",
+    "deleted": "Regel gelöscht",
+    "botProtection": {
+      "title": "Bot-/Spam-Wellen-Schutz",
+      "enabled": "Bot-Schutz aktivieren",
+      "hint": "Erkennt übereinstimmende Nachrichten mehrerer Accounts innerhalb eines kurzen Zeitfensters.",
+      "minUniqueUsers": "Mindestanzahl Accounts im Cluster",
+      "windowSeconds": "Zeitfenster (Sekunden)",
+      "action": "Zusätzliche Aktion bei Erkennung",
+      "timeoutSeconds": "Timeout-Dauer (Sekunden)",
+      "maxAccountAgeDays": "Konto-Alter-Fenster (Tage)",
+      "maxAccountAgeDaysHint": "Leer oder 0 erlaubt jedes Kontoalter. Bei einem Limit zählen nur Twitch-Accounts mit bestätigtem Erstellungsdatum im Fenster.",
+      "minTextSimilarityPercent": "Text-Ähnlichkeit",
+      "minTextSimilarityPercentHint": "Bei 100 % müssen die Texte übereinstimmen. Groß- und Kleinschreibung sowie Leerzeichen am Rand werden ignoriert."
+    },
+    "automodSettings": {
+      "title": "AutoMod-Schwellenwerte",
+      "subtitle": "Stelle ein, wie streng Twitch Beiträge je Kategorie prüft.",
+      "overallMode": "Eine gemeinsame Gesamtstufe verwenden",
+      "overallLevel": "Gesamtstufe",
+      "levelHint": "0 deaktiviert die Kategorie, 4 ist am strengsten. Änderungen werden automatisch gespeichert, sobald du den Regler loslässt.",
+      "loadError": "AutoMod-Einstellungen konnten nicht geladen werden.",
+      "saveError": "Twitch hat die AutoMod-Änderung nicht bestätigt.",
+      "checkAuthorization": "Twitch-Berechtigungen in den Kontoeinstellungen prüfen",
+      "categories": {
+        "aggression": "Aggression",
+        "bullying": "Mobbing",
+        "disability": "Behinderung",
+        "misogyny": "Frauenfeindlichkeit",
+        "race_ethnicity_or_religion": "Herkunft, Ethnie oder Religion",
+        "sex_based_terms": "Sexuell konnotierte Begriffe",
+        "sexuality_sex_or_gender": "Sexualität, Geschlecht",
+        "swearing": "Schimpfwörter"
+      }
+    },
+    "live": {
+      "refresh": "Aktualisieren",
+      "disconnected": "Twitch-API ist nicht verbunden — Shield Mode, AutoMod und Unban-Anfragen benötigen eine aktive Twitch-Verbindung (Einstellungen → Konten).",
+      "shieldTitle": "Shield Mode",
+      "shieldActive": "Aktiv",
+      "shieldInactive": "Inaktiv",
+      "shieldUnknown": "Unbekannt",
+      "shieldBy": "zuletzt geändert von {name}",
+      "shieldEnable": "Shield Mode aktivieren",
+      "shieldDisable": "Shield Mode beenden",
+      "shieldEnabledToast": "Shield Mode aktiviert.",
+      "shieldDisabledToast": "Shield Mode beendet.",
+      "automodTitle": "AutoMod-Warteschlange",
+      "automodHint": "Eingehende zurückgehaltene Chat-Nachrichten erscheinen hier live über EventSub.",
+      "automodEmpty": "Keine zurückgehaltenen Nachrichten.",
+      "unbanStatus": {"pending": "Offen", "approved": "Genehmigt", "denied": "Abgelehnt", "acknowledged": "Gesehen", "canceled": "Zurückgezogen"},
+      "automodReason": {
+        "blocked_term": "Blockierter Begriff",
+        "blocked_link": "Blockierter Link",
+        "level": "Stufe {level}"
+      },
+      "automodStatus": {
+        "held": "Zurückgehalten",
+        "approved": "Freigegeben",
+        "denied": "Abgelehnt",
+        "expired": "Abgelaufen"
+      },
+      "allow": "Freigeben",
+      "deny": "Ablehnen",
+      "unbanTitle": "Twitch-Entbannungsanträge",
+      "unbanEmpty": "Keine offenen Entbannungsanträge.",
+      "unbanNotePlaceholder": "Optionale Begründung…",
+      "approve": "Genehmigen",
+      "reject": "Ablehnen",
+      "actionDone": "Entscheidung an Twitch gesendet.",
+      "unbanSubtitle": "Zeigt offene Anträge von Zuschauern, die entbannt werden möchten.",
+      "unbanOffline": "Verbinde Twitch, um offene Anträge zu laden.",
+      "unbanDone": "Alles erledigt",
+      "openTwitch": "In Twitch öffnen",
+      "openFailed": "Die Twitch-Moderationsansicht konnte nicht geöffnet werden.",
+      "actionError": "Die Twitch-Aktion ist fehlgeschlagen.",
+      "queueTitle": "Shield Mode und AutoMod-Warteschlange"
+    },
+    "modules": {
+      "title": "Filter Module",
+      "body": "Aktiviere oder konfiguriere die einzelnen Schutz-Module.",
+      "save": "Einstellungen sichern",
+      "words": {
+        "title": "Wort-Filter (Blacklist)",
+        "body": "Blockiere verbotene Ausdrücke. Neue Filter verhängen 10-Minuten-Timeouts.",
+        "label": "Blockierte Wörter (kommagetrennt)",
+        "hint": "Groß- und Kleinschreibung wird ignoriert."
+      },
+      "links": {
+        "title": "Link Guard (Spam-Schutz)",
+        "body": "Unterbindet das Posten von Hyperlinks. Verstöße löschen die Nachricht.",
+        "label": "Erlaubte Domains (kommagetrennt)",
+        "hint": "Nur Links, die diese Domains enthalten, werden geduldet."
+      },
+      "caps": {
+        "title": "Caps-Lock Guard",
+        "body": "Erkennt exzessive Großbuchstaben und löscht betroffene Nachrichten.",
+        "label": "Zulässiger Großbuchstaben-Anteil",
+        "hint": "Beispiel: Wenn der Grenzwert auf {percent}% gesetzt ist, wird eine Nachricht ab {min} Zeichen Länge gelöscht, wenn mehr als {percent}% der Buchstaben Großbuchstaben sind oder mehr als {consecutive} Großbuchstaben direkt hintereinander stehen."
+      }
+    },
+    "rulesTitle": "Eigene Regeln",
+    "rulesSubtitle": "Alle Moderationsregeln im Detail: ansehen, bearbeiten, löschen."
+  },
+  "community": {
+    "actionFor": "{action}: {title}",
+    "title": "Community",
+    "subtitle": "Interagiere mit deiner Community — Giveaways, Live-Abstimmungen und Viewer-Events.",
+    "tabs": {
+      "loyalty": "Loyalty",
+      "goals": "Ziele & Subathon",
+      "recap": "Session-Recap"
+    },
+    "giveaway": {
+      "keyword": "Trigger-Wort",
+      "keywordHint": "Verwende 1–32 Buchstaben, Zahlen, Unterstriche oder Bindestriche. Zuschauende schreiben das Trigger-Wort in den Twitch-Chat.",
+      "optionalTitle": "Giveaway Name (Optional)",
+      "responseWindow": "Antwort-Frist (Minuten)",
+      "configuredResponseWindow": "Antwortfrist nach der Auslosung: {time}",
+      "entryTimer": "Timer-Dauer (Minuten)",
+      "entryTimerHint": "Leer lassen oder 0 eingeben, um die Teilnahme manuell zu schließen.",
+      "subscribersOnly": "Nur Twitch-Abonnent:innen",
+      "entriesClosed": "Teilnahme geschlossen",
+      "entriesCloseIn": "Teilnahme endet in {time}",
+      "respondIn": "Die gezogene Person kann noch {time} lang im Twitch-Chat antworten.",
+      "respondedAt": "Antwort erhalten am {time}",
+      "responseExpired": "Antwortfrist abgelaufen",
+      "winnerChat": "Letzte Chatnachrichten der gezogenen Person",
+      "redraw": "Erneut auslosen",
+      "state": {
+        "draft": "Entwurf",
+        "running": "Läuft",
+        "drawing": "Auslosung läuft",
+        "ended": "Beendet",
+        "cancelled": "Abgebrochen"
+      },
+      "entries": "{count} Teilnahmen",
+      "entriesOne": "1 Teilnahme",
+      "draw": "Gewinner:in auslosen",
+      "winner": "Gewinner:in: {name}",
+      "noWinner": "Keine Teilnahmen — niemand konnte gezogen werden",
+      "close": "Beenden",
+      "empty": "Keine Verlosungen",
+      "start": "Gewinnspiel starten"
+    },
+    "evidence": {
+      "title": "Nachweise",
+      "pending": "Offene Nachweise: {count}",
+      "open": "Offen",
+      "final": "Final",
+      "empty": "Nach der Auslosung erscheinen die Gewinner:innen hier.",
+      "prizeReceived": "Gewinn erhalten",
+      "reason": "Grund, falls der Gewinn nicht erhalten wurde",
+      "moderatorNote": "Notiz für Moderation oder Streamleitung",
+      "save": "Nachweis speichern"
+    },
+    "poll": {
+      "localNote": "Lokale Chat-Umfrage: Zuschauer:innen stimmen per !vote <Nummer> ab. Mit dem Schalter darunter läuft sie stattdessen als offizielle Twitch-Umfrage.",
+      "question": "Frage",
+      "options": "Antwortoptionen",
+      "addOption": "Option hinzufügen",
+      "minOptions": "Mindestens zwei Optionen",
+      "votes": "{count} Stimmen",
+      "votesOne": "1 Stimme",
+      "close": "Beenden",
+      "state": {
+        "draft": "Entwurf",
+        "running": "Läuft",
+        "closed": "Beendet",
+        "cancelled": "Abgebrochen"
+      },
+      "empty": "Keine Umfragen",
+      "start": "Abstimmung starten"
+    },
+    "prediction": {
+      "title": "Titel",
+      "outcomes": "Ausgänge",
+      "addOutcome": "Ausgang hinzufügen",
+      "state": {
+        "open": "Läuft",
+        "locked": "Gesperrt",
+        "resolved": "Aufgelöst",
+        "cancelled": "Abgebrochen"
+      },
+      "lock": "Sperren",
+      "resolve": "Auflösen",
+      "winningOutcome": "Gewinner-Ausgang",
+      "participants": "{count} Teilnahmen",
+      "participantsOne": "1 Teilnahme",
+      "empty": "Keine Predictions",
+      "start": "Prediction starten",
+      "cancel": "Abbrechen",
+      "cancelConfirm": "„{title}“ abbrechen?",
+      "cancelBody": "Die Vorhersage endet ohne Gewinner.",
+      "cancelAction": "Vorhersage abbrechen",
+      "cancelBodyOfficial": "Twitch beendet die Vorhersage ohne Gewinner und gibt allen Teilnehmer:innen ihre Kanalpunkte zurück. Das lässt sich nicht rückgängig machen."
+    },
+    "loyalty": {
+      "title": "Loyalty-Punkte",
+      "enabled": "Loyalty aktiv",
+      "pointsPerMessage": "Punkte pro Chat-Nachricht",
+      "accounts": "{count} Konten",
+      "accountsOne": "1 Konto",
+      "points": "Punkte",
+      "adjust": "Punkte anpassen",
+      "adjustDelta": "Änderung (+/-)",
+      "adjustReason": "Begründung",
+      "empty": "Noch keine Punkte",
+      "note": "Punkte entstehen nur aus Twitch-Chat — YouTube löst keine Loyalty-Pfade aus.",
+      "shop": {
+        "title": "Punkte-Shop (!redeem)",
+        "hint": "Zuschauer:innen lösen aktive Artikel im Chat mit !redeem <Code> ein.",
+        "code": "Code",
+        "itemTitle": "Titel",
+        "cost": "Kosten",
+        "empty": "Noch keine Shop-Prämien eingerichtet",
+        "deleteConfirm": "Shop-Prämie „{title}“ entfernen?"
+      }
+    },
+    "goals": {
+      "title": "Ziele",
+      "manualNote": "Der Name bestimmt, was ein Ziel zählt: „Follow“ für Follower, „Abo“ oder „Sub“ für Abos, „Bits“ oder „Cheer“ für Bits. Andere Ziele änderst du von Hand. Ein laufender Subathon-Timer wächst mit (+5 Min. je Sub, +1 Min. je 100 Bits). Alles lässt sich jederzeit manuell anpassen.",
+      "label": "Bezeichnung",
+      "labelPlaceholder": "z. B. Follower-Ziel",
+      "current": "Aktuell",
+      "target": "Zielwert",
+      "deleteConfirm": "Ziel „{label}“ löschen?",
+      "subathonTitle": "Subathon-Timer",
+      "subathonIdle": "Kein aktiver Subathon",
+      "subathonEnded": "Beendet",
+      "subathonStart": "Timer starten (60 Min.)",
+      "subathonExtend": "Verlängern",
+      "subathonReset": "Zurücksetzen",
+      "subathonResetConfirm": "Subathon-Timer wirklich zurücksetzen?",
+      "subathonResetConfirmDesc": "Die verbleibende Zeit wird verworfen und der Timer angehalten."
+    },
+    "recap": {
+      "title": "Session-Zusammenfassung",
+      "startedAt": "Session gestartet {time}",
+      "endedAt": "Beendet {time}",
+      "running": "Läuft",
+      "events": "{count} Ereignisse",
+      "eventsOne": "1 Ereignis",
+      "finalize": "Session abschließen",
+      "finalizeConfirm": "Laufende Session abschließen?",
+      "finalizeConfirmDesc": "Speichert diese Session als abgeschlossen. Neue Ereignisse eröffnen danach eine neue Session.",
+      "finalized": "Session abgeschlossen",
+      "empty": "Keine laufende oder abgeschlossene Session",
+      "export": "Als JSON exportieren",
+      "tier": "Stufe {tier}",
+      "kinds": {
+        "follow": "Follow",
+        "sub": "Abo",
+        "resub": "Re-Sub",
+        "giftsub": "Geschenk-Abos ({count})",
+        "raid": "Raid ({viewers})",
+        "bits": "Bits ({amount})",
+        "reward-redemption": "Belohnung eingelöst",
+        "command-run": "Befehl !{commandName}",
+        "tts-spoken": "TTS vorgelesen",
+        "song-played": "Song gespielt",
+        "poll-created": "Umfrage erstellt",
+        "giveaway-drawn": "Verlosung ausgelost",
+        "mod-action": "Moderationsaktion"
+      }
+    },
+    "sections": {
+      "giveaways": {
+        "title": "Gewinnspiel",
+        "subtitle": "Starte ein Giveaway – Zuschauer nehmen mit einem Trigger-Wort im Chat teil."
+      },
+      "polls": {
+        "title": "Live-Abstimmung",
+        "subtitle": "Zuschauer stimmen per Chat (!vote) ab oder in einer offiziellen Twitch-Umfrage."
+      },
+      "predictions": {
+        "title": "Live-Prediction",
+        "subtitle": "Offizielle Twitch-Vorhersage: Zuschauer:innen setzen Kanalpunkte."
+      }
+    },
+    "official": {
+      "badge": "Twitch",
+      "pollToggle": "Auf Twitch als offizielle Umfrage starten",
+      "pollHint": "Nutzt Twitchs eigene Umfrage: Zuschauer:innen stimmen direkt im Twitch-Chat ab, Twitch zählt die Stimmen. Frage höchstens {title}, Antworten höchstens {option} Zeichen, 2 bis {max} Antworten.",
+      "predictionHint": "Zuschauer:innen setzen echte Kanalpunkte; Twitch bietet das nur Affiliate- und Partner-Kanälen an. Titel höchstens {title}, Ausgänge höchstens {outcome} Zeichen, 2 bis {max} Ausgänge.",
+      "scopeMissing": "Dem gespeicherten Token fehlt der Scope {scope}. Schalte ihn unter Einstellungen → Konten frei (oder erzeuge bei twitchtokengenerator ein neues Token mit diesem Scope und importiere es dort).",
+      "duration": "Laufzeit",
+      "window": "Einsatzzeit",
+      "minutes": "{count} Min.",
+      "seconds": "{count} Sek.",
+      "syncFailed": "Der Stand konnte nicht von Twitch gelesen werden: {message}"
+    }
+  },
+  "soundboard": {
+    "unreadableFile": "„{name}“ lässt sich nicht abspielen. Die Datei ist vielleicht beschädigt.",
+    "title": "Soundboard & Kanalpunkte",
+    "subtitle": "Verwalte MP3/WAV Audio-Clips, reguliere Lautstärken und verknüpfe Sounds direkt mit Twitch-Kanalpunkt-Einlösungen.",
+    "openTtsSettings": "TTS-Einstellungen",
+    "openAudioSettings": "Audio-Ausgabe",
+    "tabs": {
+      "sounds": "Sounds",
+      "rewards": "Twitch-Kanalpunkte Verknüpfungen",
+      "queue": "TTS-Queue"
+    },
+    "sound": {
+      "new": "Sound hinzufügen",
+      "edit": "Sound bearbeiten",
+      "name": "Name des Sounds",
+      "path": "Lokaler Dateipfad",
+      "chooseFile": "Durchsuchen …",
+      "volume": "Lautstärke",
+      "play": "Abspielen",
+      "stop": "Sounds stoppen",
+      "missingFile": "Datei nicht gefunden — Wiedergabe nicht möglich",
+      "empty": "Keine Sounds",
+      "deleteConfirm": "Sound „{name}“ löschen?",
+      "formHint": "Wähle eine lokale Audiodatei, zum Beispiel MP3, WAV oder FLAC.",
+      "all": "Alle",
+      "categoryFilter": "Sounds nach Kategorie filtern",
+      "category": "Kategorie",
+      "categoryPlaceholder": "z. B. Meme, Alert, Game",
+      "defaultVolume": "Standard-Lautstärke",
+      "namePlaceholder": "z. B. Lachen, Epic Sax, Airhorn",
+      "dropHint": "Du kannst auch eine Audiodatei hier ablegen.",
+      "invalidDrop": "Lege hier genau eine unterstützte Audiodatei ab.",
+      "register": "Sound registrieren",
+      "emptyCategory": "Keine Sounds in dieser Kategorie",
+      "playNamed": "„{name}“ abspielen",
+      "editNamed": "„{name}“ bearbeiten",
+      "removeNamed": "„{name}“ löschen"
+    },
+    "stream": {
+      "failed": "Sound kam nicht im Stream an — Wiedergabe nur lokal auf diesem Rechner"
+    },
+    "reward": {
+      "title": "Kanalpunkte-Belohnungen",
+      "body": "Reward-Zugang ist unabhängig von Chatrollen: Eine Moderatorgrenze für !tts sperrt nicht die zugehörige Belohnung.",
+      "connect": "Verknüpfung hinzufügen",
+      "disconnect": "Zuordnung lösen",
+      "rewardTitle": "Twitch-Belohnung",
+      "kind": "Aktion",
+      "kindSound": "Soundboard-Sound abspielen",
+      "kindTts": "Text vorlesen (TTS)",
+      "sound": "Sound",
+      "voiceOverride": "Stimme (optional überschreiben)",
+      "empty": "Keine Zuordnungen",
+      "requiresUserInput": "Die Belohnung muss Zuschauertexte erlauben — der eingegebene Satz braucht kein !speak-Präfix.",
+      "deleteConfirm": "Zuordnung für „{title}“ entfernen?",
+      "manualId": "Belohnungs-ID (manuell)",
+      "manualTitle": "Titel (optional)",
+      "manualHint": "Ohne Twitch-Verbindung kannst du hier direkt eine Channel-Point-Reward-ID eintragen.",
+      "linkSubtitle": "Verknüpfe Twitch-Belohnungen mit Sounds, WebM-Overlays, TTS oder Songwünschen.",
+      "kindWebm": "WebM-Overlay abspielen",
+      "kindSongRequest": "YouTube-Songwunsch hinzufügen",
+      "playsSound": "Spielt „{name}“ ab",
+      "points": "{count} Punkte",
+      "editNamed": "Zuordnung für „{title}“ bearbeiten",
+      "removeNamed": "Zuordnung für „{title}“ entfernen",
+      "create": "Kanalpunkt-Verknüpfung erstellen",
+      "edit": "Kanalpunkt-Verknüpfung bearbeiten",
+      "reload": "Neu laden",
+      "loadFailed": "Twitch-Belohnungen konnten nicht geladen werden.",
+      "choose": "Belohnung auswählen",
+      "chooseSound": "Sound auswählen",
+      "noSelection": "Keine Belohnung",
+      "chooseFromList": "Aus Liste auswählen",
+      "enterManually": "Belohnungs-ID manuell eingeben",
+      "selectionHint": "Wähle eine Twitch-Belohnung aus. Name und ID werden übernommen.",
+      "optional": "Optionale Twitch-Belohnung",
+      "optionalHint": "Verknüpfe die Belohnung direkt beim Registrieren des Sounds.",
+      "showAlert": "Alert-Karte in OBS anzeigen",
+      "alertText": "Optionaler eigener Alert-Text",
+      "alertPlaceholder": "{user} hat {reward} eingelöst",
+      "alertOn": "Alert-Karte an",
+      "actionOnly": "Nur Aktion",
+      "alreadyMapped": "Diese Belohnung ist bereits verknüpft.",
+      "unavailable": "Diese Belohnung ist nicht mehr in der Twitch-Liste verfügbar.",
+      "disabledOnTwitch": "Diese Belohnung ist auf Twitch deaktiviert.",
+      "videoFile": "WebM-Datei",
+      "videoHint": "Bis zu 32 MiB. Die Wiedergabe benötigt die Alerts-Browserquelle in OBS.",
+      "songHint": "Aktiviere Zuschauereingaben für diese Belohnung. Zuschauer geben einen YouTube-Link oder eine Video-ID ein.",
+      "mappingEnabled": "Verknüpfung aktivieren"
+    },
+    "queue": {
+      "title": "TTS-Queue",
+      "empty": "Queue ist leer",
+      "states": {
+        "queued": "Wartet",
+        "speaking": "Spricht",
+        "done": "Beendet",
+        "aborted": "Abgebrochen",
+        "failed": "Fehlgeschlagen"
+      },
+      "cancel": "Abbrechen",
+      "source": {
+        "command": "Befehl",
+        "bits": "Bits",
+        "resub": "Re-Sub",
+        "reward": "Belohnung",
+        "preview": "Vorschau",
+        "soundboard": "Soundboard"
+      },
+      "route": {
+        "local-preview": "Lokale Vorschau",
+        "obs-source": "OBS-Quelle",
+        "monitoring": "Monitoring"
+      },
+      "noSimulatedDurations": "Zeiten stammen aus echten Wiedergabe-Ereignissen — nichts wird simuliert."
+    }
+  },
+  "obs": {
+    "stats": {
+      "title": "OBS-Statistik",
+      "notConnected": "OBS ist nicht verbunden — gelesene Statistikwerte gibt es nicht.",
+      "empty": "OBS hat noch keine Werte geliefert.",
+      "failed": "OBS-Statistik konnte nicht gelesen werden.",
+      "notDelivered": "Bitrate, Verzögerung und Durchschnitts-FPS nennt OBS in diesen Statistikwerten nicht.",
+      "fps": "FPS (aktuell)",
+      "renderTime": "Renderzeit pro Bild",
+      "skippedOutput": "Übersprungene Bilder (Ausgabe)",
+      "skippedRender": "Übersprungene Bilder (Rendering)",
+      "load": {
+        "title": "Überlastung",
+        "ok": "Normal",
+        "high": "Hoch",
+        "critical": "Kritisch",
+        "fromHigh": "ab 1 %",
+        "fromCritical": "ab 5 %"
+      }
+    },
+    "systemLoad": {
+      "title": "Systemauslastung",
+      "cpu": "CPU",
+      "memory": "RAM",
+      "gpu": "GPU",
+      "disk": "Datenträger (OBS)",
+      "memoryOf": "{used} / {total}",
+      "vram": "VRAM {used} / {total}",
+      "diskFree": "{kind}{free} frei von {total}",
+      "noData": "Keine Daten",
+      "gpuNone": "Keine Daten — weder AMD (Linux) noch nvidia-smi gefunden.",
+      "diskNone": "OBS ist nicht verbunden — der Aufnahme-Datenträger ist unbekannt.",
+      "error": "Systemwerte nicht lesbar: {error}"
+    }
+  },
+  "overlays": {
+    "title": "Overlays & Browser-Quellen",
+    "subtitle": "Quelle wählen, URL kopieren, in OBS einfügen. Fertig.",
+    "gateway": {
+      "title": "Gateway",
+      "status": "Status",
+      "port": "Port",
+      "start": "Gateway starten",
+      "stop": "Gateway stoppen",
+      "notRunning": "Gateway läuft nicht",
+      "running": "Gateway läuft auf Port {port}",
+      "portRangeHint": "Ports {from}–{to}; der erste freie Port wird verwendet und hier angezeigt.",
+      "stoppedHint": "Ohne laufenden Gateway gibt es keine Browser-Quellen.",
+      "statusRunning": "Lokaler Gateway aktiv",
+      "statusStopped": "Lokaler Gateway gestoppt",
+      "recheck": "Neu prüfen"
+    },
+    "routes": {
+      "title": "Deine Quellen",
+      "searchPlaceholder": "Overlay suchen …",
+      "searchEmpty": "Keine Overlays passend zur Suche.",
+      "pair": "URL erzeugen",
+      "renew": "Neue URL erzeugen",
+      "paired": "Gekoppelt",
+      "unpair": "Pairing entfernen",
+      "unpairSource": "Quelle trennen",
+      "unpaired": "Pairing entfernt — der Token gilt nicht mehr.",
+      "unpairStale": "Der Gateway kennt diesen Token nicht mehr (bereits entfernt oder noch aus einer älteren Version). Der lokale Eintrag wurde entfernt.",
+      "unpairFailed": "Entpaaren fehlgeschlagen",
+      "copyUrl": "URL kopieren",
+      "copyObsBundle": "OBS-Daten kopieren",
+      "obsBundleCopied": "OBS-Quelle (Name, Größe und URL) kopiert.",
+      "open": "Im Browser öffnen",
+      "tokenNote": "Das Token gehört in die Browser-Quelle — nicht öffentlich teilen.",
+      "restartNote": "Gekoppelte URLs bleiben auch nach einem App-Neustart gültig. Neu koppeln musst du nur, wenn sich der Port ändert oder du die URL bewusst ersetzen willst.",
+      "expired": "Die gespeicherte URL ist abgelaufen. Kopple das Overlay erneut.",
+      "repairStale": "Alle abgelaufenen neu koppeln ({count})",
+      "obsSize": "OBS: {size}",
+      "names": {
+        "song-queue": "Song-Queue",
+        "alerts": "Alerts",
+        "community": "Community-Events",
+        "channel-points": "Kanalpunkte",
+        "session-recap": "Session-Recap",
+        "shoutout": "Shoutouts",
+        "raid-outgoing": "Raids (ausgehend)",
+        "commercial-break": "Werbepause",
+        "hype-train": "Hype Train",
+        "stream-info": "Stream-Infos",
+        "clip-replay": "Instant Clip-Replay",
+        "subathon": "Subathon",
+        "goals": "Goals",
+        "poll-prediction": "Umfragen & Predictions",
+        "fusion-chat": "Fusion-Chat",
+        "audio": "Audio-Player",
+        "audio-visualizer": "Audio-Visualizer",
+        "emote-gigantify": "Emote-Gigantify",
+        "kofi": "Ko-fi",
+        "music": "Musik (Song-Wünsche)"
+      },
+      "descriptions": {
+        "song-queue": "Zeigt den aktuellen Song-Wunsch inklusive Titel und kommender Warteschlange.",
+        "alerts": "Follows, Abos, Bits und Raids als Einblendung",
+        "community": "Live-Events für Verlosungen, Community-Aktionen und Gewinner.",
+        "channel-points": "Visualisiert eingelöste Kanalpunkt-Belohnungen im Stream.",
+        "session-recap": "Zusammenfassung zum Stream-Ende",
+        "shoutout": "Andere Kanäle im Stream hervorheben",
+        "raid-outgoing": "Abschied und Zielkanal bei ausgehenden Raids",
+        "commercial-break": "Countdown-Banner für geplante Werbepausen.",
+        "hype-train": "Animierter Twitch-Hype-Train mit Level, Fortschritt und Restzeit.",
+        "stream-info": "Titel, Kategorie und Live-Status",
+        "clip-replay": "Clips direkt im Stream abspielen",
+        "subathon": "Countdown und Zeitverlängerung",
+        "goals": "Fortschritt zu deinen Zielen",
+        "poll-prediction": "Umfragen und Vorhersagen live im Bild",
+        "fusion-chat": "Twitch- und YouTube-Chat in einer Quelle",
+        "audio": "Versteckte/kompakte Audio-Ausgabe für TTS und Soundboard in OBS.",
+        "audio-visualizer": "Sprache und Musik als Wellenform",
+        "emote-gigantify": "Lässt ausgelöste Chat-Emotes kurzzeitig groß im Bild erscheinen.",
+        "kofi": "Benachrichtigungen für eingehende Ko-fi-Unterstützungen.",
+        "music": "Unsichtbare Audioquelle, die die Song-Wünsche in OBS abspielt. Eigene Audiospur, z. B. um Musik aus dem VOD herauszuhalten."
+      },
+      "pairedCount": "{paired} von {total} gekoppelt",
+      "status": {
+        "paired": "Gekoppelt",
+        "stale": "Veraltet",
+        "unpaired": "Nicht gekoppelt"
+      },
+      "statusHints": {
+        "paired": "Für diese Quelle gibt es eine gültige URL für OBS.",
+        "stale": "Die URL stammt aus einem früheren Start und muss neu erzeugt werden.",
+        "unpaired": "Noch keine URL erzeugt."
+      }
+    },
+    "obs": {
+      "title": "In OBS einrichten",
+      "step3": "Für TTS-Ausgabe: Audioquelle „Cactus“ anlegen/aktualisieren (ändert bestehende Szenen nicht).",
+      "createCactusSource": "Audioquelle „Cactus“ erstellen/aktualisieren",
+      "setupSource": "In OBS exportieren",
+      "setupNeedsObs": "Verbinde zuerst OBS (Einstellungen → OBS).",
+      "sourceCreatedNamed": "OBS-Quelle „{name}“ in der Szene „{scene}“ angelegt. Für weitere Szenen in OBS kopieren und mit „Referenz einfügen“ hinzufügen.",
+      "sceneHint": "Neue Quellen liegen nur in der Szene „{scene}“; für weitere Szenen in OBS mit „Referenz einfügen“ hinzufügen.",
+      "sourceUpdatedNamed": "OBS-Quelle „{name}“ aktualisiert: URL erneuert, Ihre Einstellungen in OBS bleiben.",
+      "setupFailed": "OBS-Einrichtung fehlgeschlagen: {message}",
+      "ambiguousSource": "Mehrere OBS-Quellen zeigen dieses Overlay: {names}. Benenne die Quelle, die aktualisiert werden soll, in OBS in „{name}“ um.",
+      "unconfirmed": "OBS hat die Einstellungen der Quelle „{name}“ nicht bestätigt. Bitte die Quelle in OBS prüfen und den Export wiederholen.",
+      "setupBoth": "Alerts und Musik in OBS einrichten",
+      "setupBothDone": "In OBS eingerichtet: {list}.",
+      "createdShort": "neu",
+      "updatedShort": "aktualisiert",
+      "sourceCreated": "Audioquelle „Cactus“ erstellt/aktualisiert",
+      "sourceFailed": "Audioquelle konnte nicht angelegt werden",
+      "obsNotConnected": "OBS ist nicht verbunden"
+    },
+    "remote": {
+      "title": "Fernbedienung",
+      "body": "Die Fernbedienungs-Seite löst Overlay-Tests aus (Follow, Sub, Bits). Sie läuft nur in einem Browser auf diesem Rechner, nicht vom Handy aus. Pairing erforderlich."
+    },
+    "rehearsal": {
+      "title": "Stream-Probelauf",
+      "intro": "Teste Follows, Geschenk-Abos, Hype Train, Raid und Clip-Replay einzeln oder als Ablauf.",
+      "target": "Ausgabe für den Probelauf",
+      "preview": "App-Vorschau",
+      "start": "Probelauf starten",
+      "stop": "Probelauf stoppen",
+      "complete": "Probelauf beendet.",
+      "stopped": "Probelauf gestoppt. Bereits in OBS gestartete Einblendungen laufen zu Ende.",
+      "sample": "CactusViewer · Test",
+      "repeat": "{step} einzeln testen",
+      "gateway": "Starte den lokalen Gateway, um den Probelauf zu nutzen.",
+      "obsHint": "Testereignisse erscheinen in deinen gekoppelten OBS-Quellen.",
+      "previewHint": "Testereignisse bleiben in der App-Vorschau.",
+      "steps": {
+        "follow": "Follow",
+        "gift": "Geschenk-Abo",
+        "hype": "Hype Train",
+        "raid": "Raid",
+        "clip": "Clip-Replay"
+      },
+      "status": {
+        "running": "Läuft",
+        "done": "Fertig",
+        "skipped": "Übersprungen",
+        "failed": "Fehlgeschlagen"
+      },
+      "problems": {
+        "unpaired": "Quelle erst koppeln",
+        "live": "Echter Hype Train läuft",
+        "already-running": "Test läuft bereits",
+        "unavailable": "Quelle noch nicht bereit"
+      }
+    },
+    "obsStatus": {
+      "title": "Status direkt aus OBS",
+      "refresh": "Status aktualisieren",
+      "connect": "OBS verbinden",
+      "disconnected": "OBS ist nicht verbunden.",
+      "loading": "OBS-Quellen werden gelesen …",
+      "error": "OBS-Quellenstatus konnte nicht gelesen werden.",
+      "missing": "Diese Browserquelle wurde in OBS nicht gefunden.",
+      "muteUnknown": "Stummschaltung unbekannt",
+      "muted": "Stumm",
+      "unmuted": "Ton nicht stummgeschaltet",
+      "urlMismatch": "Die Browserquelle in OBS verwendet eine andere Kopplungs-URL.",
+      "visible": "Sichtbar",
+      "hidden": "Ausgeblendet",
+      "program": "Programm",
+      "inObs": "In OBS",
+      "noScene": "In keiner Szene platziert."
+    },
+    "priority": {
+      "title": "Prioritätsregeln für Overlays",
+      "subtitle": "Lege fest, welche Einblendungen zuerst abgespielt werden.",
+      "enabled": "Regeln anwenden",
+      "hint": "5 hat Vorrang vor 1. Neue Alerts, Raids und Clips warten auf aktive Quellen mit höherer Priorität. Hype Train und Werbepausen starten sofort; bereits laufende Einblendungen laufen zu Ende.",
+      "kinds": {
+        "raid": "Eingehender Raid",
+        "ad": "Werbepause",
+        "hype": "Hype Train",
+        "alerts": "Andere Alerts",
+        "clip": "Clip-Replay"
+      }
+    },
+    "hypeTrain": {
+      "title": "Hype Train testen",
+      "test": "In OBS testen",
+      "hint": "Zeigt einen 12 Sekunden langen Testzug in der gekoppelten OBS-Quelle.",
+      "widgetSound": "Zuggeräusch im Dashboard-Widget",
+      "obsSound": "Zuggeräusch in OBS",
+      "started": "Hype-Train-Test an OBS gesendet.",
+      "live": "Gerade läuft ein echter Hype Train. Der Test ist danach verfügbar.",
+      "alreadyRunning": "Der Hype-Train-Test läuft bereits.",
+      "unavailable": "Der Test ist erst verfügbar, wenn Gateway und Hype-Train-Quelle bereit sind."
+    },
+    "triggers": {
+      "shoutout": "Shoutout (Kanal)",
+      "commercialBreak": "Werbepause (Sekunden)",
+      "clipReplay": "Clip-Replay (Clip-URL)",
+      "emoteGigantify": "Emote Gigantify (Bild-URL)",
+      "emoteText": "Anzeigetext",
+      "send": "Auslösen",
+      "sent": "Overlay-Signal gesendet"
+    },
+    "params": {
+      "theme": "Theme",
+      "duration": "Anzeigedauer (ms)",
+      "scale": "Skalierung",
+      "position": "Position",
+      "accent": "Akzentfarbe",
+      "accentOwnPalette": "Dieses Theme hat feste Farben. Die Akzentfarbe gilt nur bei den Cactus-Themes.",
+      "accentTheme": "Standard",
+      "themeChange": "Ändern",
+      "themeGallery": {
+        "title": "Theme wählen: {route}",
+        "description": "Jede Kachel zeigt das Overlay mit Beispieldaten im jeweiligen Theme.",
+        "noPreview": "Für dieses Overlay gibt es keine Vorschau. Gewählt wird nach Namen.",
+        "streamerHidden": "Vorschau ist im Streamer-Modus ausgeblendet. Gewählt wird nach Namen.",
+        "universal": "Für alle Overlays",
+        "only": "Nur für dieses Overlay"
+      },
+      "themeHints": {
+        "cactus-neon": "Cyber Pulse: dunkles Obsidian-Glas mit leuchtender Akzentkante.",
+        "cactus-soft": "Cozy Pastel: samtige Studio-Karte mit weichen Rundungen & Verläufen.",
+        "cactus-retro": "Arcade Terminal: Pixel-Rahmen, Monospace & LED-Segmente.",
+        "cactus-glass": "Frosted Glass: mehrschichtiges Milchglas mit feinem Lichtrand.",
+        "cactus-minimal": "Floating HUD: rahmenlos & transparent mit Broadcast-Textschatten.",
+        "cactus-broadcast": "Broadcast HUD: kontraststarkes TV-/Esports-Lower-Third mit Farbstreifen.",
+        "cactus-seasonal": "Seasonal Edition: Farben und Silhouetten passend zur Jahreszeit."
+      },
+      "season": "Saison",
+      "seasonHint": "Nur beim Theme „Cactus Seasonal“ wählbar.",
+      "mode": "Modus",
+      "appearance": "Aussehen",
+      "behaviour": "Verhalten",
+      "reset": "Zurücksetzen",
+      "togglePreview": "Live-Vorschau",
+      "hidePreview": "Vorschau ausblenden",
+      "previewTitle": "Live-Vorschau: {route}",
+      "previewCaption": "Vorschau auf transparentem Hintergrund",
+      "rejected": "{count} Angabe(n) verworfen — die URL nutzt dafür den Default.",
+      "rejectedDetail": "{key}=\"{value}\": {reason}",
+      "hint": "Ungültige Werte fallen sichtbar auf den Default zurück; das Overlay meldet sie unten links.",
+      "themes": {
+        "cactus-neon": "Cactus Cyber Pulse",
+        "cactus-soft": "Cactus Cozy Pastel",
+        "cactus-retro": "Cactus Arcade Terminal",
+        "cactus-glass": "Cactus Frosted Glass",
+        "cactus-minimal": "Cactus Floating HUD",
+        "cactus-broadcast": "Cactus Broadcast HUD",
+        "cactus-seasonal": "Cactus Seasonal Edition"
+      },
+      "seasons": {
+        "spring": "Frühling",
+        "summer": "Sommer",
+        "autumn": "Herbst",
+        "winter": "Winter"
+      },
+      "positions": {
+        "top-left": "Oben links",
+        "top-center": "Oben Mitte",
+        "top-right": "Oben rechts",
+        "center-left": "Mitte links",
+        "center": "Mitte (Default)",
+        "center-right": "Mitte rechts",
+        "bottom-left": "Unten links",
+        "bottom-center": "Unten Mitte",
+        "bottom-right": "Unten rechts"
+      },
+      "accents": {
+        "mint": "Mint (Default)",
+        "rosa": "Rosa",
+        "blau": "Blau",
+        "gelb": "Gelb",
+        "lila": "Lila"
+      },
+      "modes": {
+        "full": "Mit Queue",
+        "current-only": "Nur aktueller Song",
+        "feed": "Feed mit Zeit",
+        "compact": "Kompakt ohne Zeit",
+        "grid": "Raster",
+        "list": "Liste"
+      },
+      "reasons": {
+        "unknown-param": "auf diesem Overlay nicht unterstützt",
+        "not-a-number": "ist keine Zahl",
+        "out-of-range": "liegt außerhalb des Bereichs",
+        "not-in-list": "ist kein erlaubter Wert",
+        "bad-color": "ist keine Farbe (#rgb oder #rrggbb)",
+        "too-dark": "ist zu dunkel für lesbaren Text"
+      },
+      "ranges": {
+        "duration": "{min}–{max} ms",
+        "scale": "{min}–{max}"
+      },
+      "designPreview": "Designvorschau",
+      "livePreview": "Live-Daten",
+      "replayPreview": "Vorschau wiederholen",
+      "alertCustomizer": "Alert Customizer",
+      "alertCustomizerHint": "Eigene Bilder, Videos und Sounds je Alert-Art.",
+      "previewStreamerHidden": "Vorschau ist im Streamer-Modus ausgeblendet",
+      "sound": "Ton der Quelle",
+      "sounds": {
+        "on": "An",
+        "off": "Aus"
+      },
+      "transparentNote": "Vorschau auf transparentem Hintergrund"
+    },
+    "detail": {
+      "testTitle": "Testen",
+      "testAlert": "Testalarm senden",
+      "unpairedHint": "Diese Route ist noch nicht gekoppelt. „URL erzeugen“ erstellt eine Browser-Quellen-URL mit eigenem Token.",
+      "musicTitle": "OBS-Musikquelle",
+      "musicConnected": "Quelle verbunden",
+      "musicDisconnected": "Quelle nicht verbunden",
+      "musicHint": "Unsichtbare Audioquelle: Sie spielt die Song-Wünsche in OBS ab und bekommt dort eine eigene Audiospur. Es gibt nichts zu sehen — die Steuerung liegt im Dashboard.",
+      "audioHint": "Unsichtbare Audioquelle für TTS und Soundboard (Quelle „Cactus“). Einrichtung und Signalwege im TTS-Bereich.",
+      "obsHowTo": "In OBS: Quelle hinzufügen → Browser, URL einfügen, Größe {size}.",
+      "urlLabel": "Browserquellen-URL",
+      "urlTitle": "In OBS einfügen",
+      "urlChanged": "Du hast die Einstellungen geändert. Klick auf „In OBS exportieren“ oder kopiere die URL und füge sie in OBS ein, damit die Quelle sie übernimmt.",
+      "renewHint": "„Neue URL erzeugen“ macht die bisherige URL in OBS ungültig. Füge danach die neue URL in die Browserquelle ein.",
+      "unpairTitle": "Quelle „{name}“ trennen?",
+      "unpairBody": "Die URL in OBS funktioniert danach nicht mehr. Du kannst jederzeit eine neue URL erzeugen.",
+      "unpairConfirm": "Trennen"
+    },
+    "moreTitle": "Gateway und OBS",
+    "moreSubtitle": "Lokaler Gateway, OBS-Quellen einrichten und Fernbedienung."
+  },
+  "songRequests": {
+    "title": "Song-Wünsche",
+    "playback": {
+      "title": "Wiedergabe",
+      "idle": "Kein Song läuft gerade.",
+      "play": "Wiedergeben",
+      "pause": "Pause",
+      "skip": "Aktuellen Song überspringen",
+      "skipShort": "Überspringen",
+      "remove": "Laufenden Song entfernen",
+      "manual": "manuell hinzugefügt",
+      "durationUnknown": "Länge unbekannt",
+      "volume": "Lautstärke: {volume} %",
+      "volumeValue": "{volume} Prozent",
+      "volumeActual": "Der Player meldet {volume} %.",
+      "volumeHintObs": "0–100, steuert die Lautstärke der OBS-Musikquelle.",
+      "volumeHintApp": "0–100, steuert den Player im App-Fenster.",
+      "progressAria": "Abspielfortschritt",
+      "autoplayBlocked": "YouTube hat den automatischen Start blockiert. Drücke Play im Video oder versuche es erneut.",
+      "startFailed": "YouTube hat die Wiedergabe noch nicht gestartet. Der Titel bleibt ausgewählt. Drücke erneut Play.",
+      "error153Obs": "YouTube lehnt den Player ab (Fehler 153). Der Song bleibt ausgewählt.\nSo behebst du es:\n1. Öffne in OBS die Eigenschaften der Musik-Browserquelle. Die URL muss mit http://localhost beginnen. Falls nicht: Klick auf der Overlays-Seite bei „Musik (Song-Wünsche)“ auf „In OBS exportieren“.\n2. Klick in OBS bei der Musikquelle auf „Aktualisieren“.\n3. Klick hier auf „Erneut versuchen“.",
+      "error153App": "YouTube lehnt den Player ab (Fehler 153). Der Song bleibt ausgewählt.\nSo behebst du es:\n1. Prüfe, ob auf der Overlays-Seite oben „Lokaler Gateway aktiv“ steht.\n2. Starte die App neu und klick auf „Erneut versuchen“.\n3. Klappt es weiterhin nicht, stell unter Einstellungen → Song-Wünsche die Wiedergabe auf „OBS-Musikquelle“ um.",
+      "gatewayStopped": "Der Player im App-Fenster braucht das lokale Gateway, und das läuft gerade nicht. Der Song bleibt ausgewählt.\nSo behebst du es:\n1. Öffne die Overlays-Seite, klapp unten „Gateway und OBS“ auf und klick auf „Gateway starten“.\n2. Klick hier auf „Erneut versuchen“."
+    },
+    "approval": {
+      "approve": "Freigeben",
+      "reject": "Ablehnen",
+      "reasonLabel": "Grund für Ablehnungen",
+      "reasonPlaceholder": "z. B. passt nicht zur Stream-Musik",
+      "reasonHint": "Der Grund wird am Wunsch gespeichert und bleibt sichtbar.",
+      "reasonDefault": "abgelehnt",
+      "providers": {
+        "youtube": "YouTube"
+      },
+      "toggleTitle": "Songwünsche manuell freigeben",
+      "toggleHint": "Wenn aktiviert, wartet jeder Zuschauerwunsch auf deine Freigabe, bevor er abgespielt wird.",
+      "pendingTitle": "Wartet auf Freigabe ({count})"
+    },
+    "queue": {
+      "empty": "Warteschlange ist leer.",
+      "count": "{count} Wünsche",
+      "clear": "Leeren",
+      "clearConfirm": "Wirklich leeren?",
+      "removed": "{count} Wünsche als entfernt markiert.",
+      "remove": "„{title}“ entfernen",
+      "nextTitle": "Nächste Songs"
+    },
+    "add": {
+      "title": "Manuell hinzufügen",
+      "placeholder": "YouTube-URL oder Video-ID…",
+      "hint": "watch?v=…, youtu.be/…, shorts/… oder die 11-stellige Video-ID.",
+      "submit": "Hinzufügen",
+      "queued": "„{title}“ ist in der Warteschlange.",
+      "awaiting": "„{title}“ wartet auf Freigabe.",
+      "empty": "Bitte eine YouTube-URL oder Video-ID eingeben.",
+      "invalid": "Das ist keine gültige YouTube-URL und keine Video-ID.",
+      "lookupFailed": "Das Video konnte nicht geprüft werden (YouTube nicht erreichbar?).",
+      "duplicate": "Der Song ist schon in der Warteschlange.",
+      "queueFull": "Die Warteschlange ist voll ({max}).",
+      "saveFailed": "Der Wunsch konnte nicht gespeichert werden."
+    },
+    "rejected": {
+      "title": "Zuletzt abgelehnt",
+      "empty": "Noch keine Ablehnung in dieser Ansicht.",
+      "reason": "Grund: {reason}"
+    },
+    "chat": {
+      "stillChecking": "Dein letzter Songwunsch wird noch geprüft.",
+      "busy": "Gerade werden viele Wünsche geprüft, bitte gleich noch einmal versuchen.",
+      "awaitingApproval": "„{title}“ wartet auf Freigabe."
+    },
+    "lastfm": {
+      "title": "Last.fm Now Playing",
+      "unconfigured": "Last.fm-Benutzer oder API-Key unter Einstellungen → Song-Wünsche hinterlegen.",
+      "nowPlaying": "Läuft gerade",
+      "empty": "Kein aktueller Track gemeldet."
+    },
+    "musicSource": {
+      "notPaired": "Musikquelle nicht eingerichtet",
+      "setup": "Musikquelle einrichten",
+      "setupDone": "OBS-Daten kopiert — in OBS eine Browser-Quelle anlegen und einfügen.",
+      "notConnected": "OBS-Quelle nicht verbunden — ist OBS offen?",
+      "copyBundle": "OBS-Daten kopieren",
+      "guide": "Zur Anleitung",
+      "playingInObs": "Spielt in OBS",
+      "ready": "OBS-Musikquelle gekoppelt",
+      "errNotPaired": "Die Musikquelle ist noch nicht eingerichtet — oben auf „Musikquelle einrichten“ klicken und die kopierten OBS-Daten als Browser-Quelle einfügen.",
+      "errNotConnected": "Die OBS-Musikquelle ist nicht verbunden — OBS öffnen (die Quelle „Musik“ muss geladen sein). Der Song wartet und startet dann von selbst.",
+      "errGateway": "Der Overlay-Gateway läuft nicht — auf der Overlays-Seite starten."
+    },
+    "history": {
+      "title": "Verlauf",
+      "played": "Abgespielt",
+      "skipped": "Übersprungen",
+      "failed": "Fehlgeschlagen",
+      "removed": "Entfernt"
+    },
+    "nowLabel": "Wiedergabe",
+    "waitlist": "Warteliste: {open} / {max}",
+    "requestedByLabel": "Gewünscht von:",
+    "fromBy": "von: {name}",
+    "historyToggle": "Verlauf & Abgelehnt",
+    "mode": {
+      "label": "Modus",
+      "youtube": "Songrequest",
+      "lastfm": "Last.fm",
+      "off": "Aus"
+    }
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "sectionPicker": "Abschnitt wählen · {section}",
+    "searchPlaceholder": "Einstellungsabschnitt suchen",
+    "searchNoResult": "Kein Bereich passt zu „{query}“",
+    "searchOtherPages": "Passende Bereiche außerhalb der Einstellungen",
+    "sections": {
+      "accounts": "Konten & Plattformen",
+      "loyalty": "Loyalty & Engagement",
+      "obs": "OBS",
+      "appearance": "Darstellung",
+      "audio": "Audio & Ausgabe",
+      "tts": "TTS",
+      "songRequests": "Song-Wünsche",
+      "alerts": "Alerts",
+      "security": "App-Sicherheit",
+      "backup": "Backup",
+      "localControl": "Lokale Steuerung & Geräte",
+      "cloudSync": "Cloud-Sync (Server-Edition)",
+      "support": "Support & Über"
+    },
+    "songRequests": {
+      "title": "Song-Wünsche (!sr)",
+      "loadError": "Aktuelle Einstellungen konnten nicht geladen werden — die angezeigten Werte sind Standardwerte; gespeichert wurde nichts.",
+      "triggerTitle": "Chat-Trigger",
+      "enabled": "!sr im Chat aktivieren",
+      "approval": "Freigabe vor Einreihen erforderlich",
+      "maxQueue": "Maximale Queue-Länge",
+      "maxQueueHint": "1–50. Zählt wartende und freizugebende Wünsche zusammen; der laufende Song zählt nicht mit. Bei voller Queue antwortet der Bot ehrlich und reiht nichts ein.",
+      "musicMode": {
+        "title": "Musik-Modus",
+        "label": "Quelle für Now Playing",
+        "youtube": "YouTube Song-Wünsche",
+        "lastfm": "Last.fm (Spotify / Scrobble)",
+        "hint": "Im Last.fm-Modus wird der aktuelle Track im Song-Widget angezeigt.",
+        "lastfmUser": "Last.fm-Benutzername",
+        "lastfmApiKey": "Last.fm API-Key",
+        "configureLastfm": "Last.fm-Zugangsdaten optional hinterlegen"
+      },
+      "queueLink": "Song-Queue im Dashboard öffnen",
+      "playback": {
+        "title": "Wiedergabe",
+        "label": "Song-Wünsche abspielen über",
+        "obs": "OBS-Musikquelle (empfohlen)",
+        "app": "App-Fenster",
+        "obsHint": "Füge in OBS die Browserquelle „Musik (Song-Wünsche)“ von der Overlays-Seite hinzu. Sie bekommt eine eigene Audiospur, die du z. B. aus der VOD-Spur herausnehmen kannst. Ohne verbundene Quelle wartet der Song, statt übersprungen zu werden.",
+        "appHint": "Der Player läuft im App-Fenster. OBS hört die Musik dann nur über Desktop- oder Anwendungsaudio.",
+        "overlayLink": "Musikquelle auf der Overlays-Seite einrichten"
+      },
+      "enabledHint": "Zuschauer können Songs per !sr wünschen.",
+      "approvalHint": "Wünsche landen erst im Freigabepuffer und laufen nach deinem OK in die Warteschlange."
+    },
+    "accounts": {
+      "rights": {
+        "title": "Weitere Twitch-Rechte",
+        "intro": "Die App fragt beim Verbinden nur Chat und Ereignisse an. Verwaltungsrechte schaltest du hier einzeln frei: Du meldest dich dafür einmal neu bei Twitch an (ein importiertes Token wird dabei ersetzt), schon freigegebene Rechte bleiben erhalten.",
+        "granted": "Freigegeben",
+        "missing": "Nicht freigegeben",
+        "generatorIntro": "Dein Token stammt von twitchtokengenerator.com. Seine Rechte legst du dort beim Erzeugen fest, die App kann sie nicht nachfordern. Für weitere Funktionen erzeugst du dort ein neues Token mit den gewünschten Rechten und importierst es unter „Manueller Token-Import“.",
+        "generatorOpen": "Token-Generator öffnen",
+        "request": "Ausgewählte Rechte anfordern",
+        "reset": "Auf Basisrechte zurücksetzen",
+        "resetNote": "Meldet dich nur mit Chat und Ereignissen neu an. Alle Verwaltungsrechte entfallen und lassen sich später wieder freischalten."
+      },
+      "generatorClientIdHint": "Das ist die Kennung der gemeinsamen App von twitchtokengenerator.com, zu der dein Token gehört. Hier musst du nichts ändern.",
+      "generatorDeviceNote": "Mit der Client-ID von twitchtokengenerator.com geht die Anmeldung per Gerätecode nicht, ein so ausgestelltes Token ließe sich nicht erneuern. Du brauchst sie nur mit der Client-ID einer eigenen Twitch-App. Dein Token aus dem Generator funktioniert unverändert.",
+      "streamerLocked": "Streamer-Modus aktiv: Zugangsdaten-Felder sind gesperrt. Schalte ihn links unten aus, um sie zu bearbeiten.",
+      "configure": "{name} einrichten",
+      "manage": "{name} verwalten",
+      "configuredChannel": "Kanal: {name}",
+      "title": "Konten & Plattformen",
+      "twitchTitle": "Twitch",
+      "youtubeTitle": "YouTube",
+      "connectedAs": "Verbunden als {name}",
+      "connect": "Verbinden",
+      "disconnect": "Trennen",
+      "reconnect": "Erneut verbinden",
+      "deviceCodeStart": "Device-Code-Flow starten",
+      "channel": "Kanal",
+      "scopes": "Berechtigungen",
+      "youtubeNote": "YouTube-Chat wird angezeigt, löst aber keine Befehle, Loyalty oder Bits aus.",
+      "notConfigured": "Nicht konfiguriert",
+      "defaultClientIdHint": "Leer lassen, falls eine Standard-App hinterlegt ist, oder eigene Client-ID eintragen.",
+      "manual": {
+        "toggle": "Manueller Token-Import (z. B. twitchtokengenerator.com)",
+        "hint": "Erzeuge einen Token unter twitchtokengenerator.com und füge ihn hier ein. Client-ID und Kanal werden automatisch erkannt, falls leer. Hinweis: Tokens fremder Web-Generatoren können nach ca. 4 Stunden einen neuen Import erfordern. Für offizielle Umfragen und Vorhersagen braucht das Token zusätzlich die Scopes channel:manage:polls und channel:manage:predictions.",
+        "source": "Woher stammt der Token?",
+        "sourceGenerator": "twitchtokengenerator.com",
+        "sourceOwnApp": "Eigene Twitch-App",
+        "sourceHint": "Bestimmt, wohin der Refresh-Token beim Erneuern geht: an den Dienst von twitchtokengenerator.com oder direkt an Twitch.",
+        "originMismatch": "Dieser Token wurde nicht von twitchtokengenerator.com ausgestellt. Wähle „Eigene Twitch-App“ oder erzeuge dort einen neuen Token.",
+        "openGenerator": "twitchtokengenerator.com öffnen",
+        "accessToken": "Access Token",
+        "accessTokenPlaceholder": "Access Token einfügen …",
+        "refreshToken": "Refresh Token (optional)",
+        "clientId": "Client-ID des Token-Generators (optional)",
+        "clientIdPlaceholder": "leer = automatisch aus dem Token erkennen",
+        "clientIdHint": "Nur eintragen, wenn das Token zu einer bestimmten Client-ID gehört. Sie muss zum Token passen.",
+        "refreshTokenPlaceholder": "Optionaler Refresh Token …",
+        "submit": "Token prüfen & verbinden",
+        "success": "Twitch-Token importiert und als {name} verbunden."
+      },
+      "active": "Aktiv",
+      "inactive": "Inaktiv",
+      "linkedChannel": "Verknüpfter Kanal: {channel}",
+      "editData": "Daten bearbeiten",
+      "deleteData": "Daten löschen",
+      "twitchNote": "Chat lesen und senden, Events, Kanalpunkte und Moderation.",
+      "twitchSetup": "Twitch-Konto einrichten",
+      "youtubeSetup": "YouTube-Kanal einrichten",
+      "intro": "Füge zusätzliche Plattformen hinzu oder entferne sie, um Fusion-Chat und spezielle Widgets freizuschalten."
+    },
+    "loyalty": {
+      "earning": "Twitch-Chatpunkte sammeln",
+      "earningHint": "Zuschauer:innen erhalten Punkte für Nachrichten im Twitch-Chat.",
+      "points": "{count} Punkte",
+      "duplicateCode": "Dieser Code ist bereits vergeben.",
+      "shopEnabled": "Punkte-Shop aktivieren",
+      "sound": "Sound (optional)",
+      "noSound": "Kein Sound",
+      "soundMissing": "Sound nicht mehr verfügbar",
+      "codeHint": "Gib ein einzelnes Wort ein, das im Chat nach !redeem steht."
+    },
+    "obs": {
+      "title": "OBS-Verbindung",
+      "host": "Host",
+      "port": "Port",
+      "password": "Passwort",
+      "passwordHint": "Aus OBS → Werkzeuge → WebSocket-Server-Einstellungen. Wird als Secret gespeichert.",
+      "connect": "Jetzt mit OBS verbinden",
+      "disconnect": "Trennen",
+      "browserSourceTitle": "Browser-Audioquelle",
+      "autoConnect": "OBS beim App-Start verbinden",
+      "autoConnectHint": "Nur bei Aktivierung verbindet sich CactusStreamBot beim Start automatisch mit OBS.",
+      "saveReplayOnClip": "Lokale OBS-Clips bei !clip speichern (Replay-Puffer)",
+      "saveReplayOnClipHint": "Speichert bei !clip zusätzlich zum Twitch-Clip den aktuellen OBS-Replay-Puffer. Höchstens ein Save pro Minute für den ganzen Chat und nur bei mindestens 5 GB freiem Platz. Den Zielordner legt OBS fest (Einstellungen → Ausgabe → Aufnahmepfad).",
+      "replayRole": "Wer darf per !clip lokal speichern?",
+      "replayRoleHint": "Gilt nur für das Speichern auf deinem Rechner. Wer den Twitch-Clip auslösen darf, regelst du bei den Befehlen.",
+      "autoStartReplayBuffer": "OBS-Replay-Puffer automatisch starten",
+      "autoStartReplayBufferHint": "Startet den Replay-Puffer beim Verbinden und bei !clip, falls er nicht läuft. Ein frisch gestarteter Puffer ist leer: der Clip, der ihn ausgelöst hat, wird dann nicht gespeichert.",
+      "browserSourceBody": "Die Quelle „Cactus“ ist der Stream-/Recording-Ausgabeweg für TTS (Signalweg 2 von 3).",
+      "createSource": "Quelle „Cactus“ erstellen/aktualisieren",
+      "controls": {
+        "title": "Szenen & Replay-Buffer",
+        "body": "Wechselt die aktive OBS-Szene oder speichert den laufenden Replay-Buffer.",
+        "scene": "Aktive Szene",
+        "noScenes": "Keine Szenen geladen",
+        "refreshScenes": "Szenen laden",
+        "switchScene": "Szene wechseln",
+        "sceneSwitched": "Szene auf „{scene}“ gewechselt",
+        "saveReplay": "Replay-Buffer speichern",
+        "replaySaved": "OBS Replay-Buffer gespeichert"
+      },
+      "autoConnectHint": "Nur bei Aktivierung verbindet sich CactusBot beim Start automatisch mit OBS."
+    },
+    "appearance": {
+      "title": "Darstellung",
+      "theme": "Farbschema",
+      "language": "Sprache",
+      "fontSize": "Schriftgröße",
+      "reducedMotion": "Reduzierte Bewegung",
+      "reducedMotionHint": "Deaktiviert Animationen — folgt sonst der Systemeinstellung.",
+      "glassLevel": {
+        "title": "Glas-Effekt",
+        "hint": "Stellt die Seitenleiste und den Dashboard-Kopf als Glasflächen dar.",
+        "off": "Aus",
+        "soft": "Sanft",
+        "frosted": "Mattglas"
+      },
+      "cactusMotion": "Interaktiver Kaktus",
+      "cactusMotionHint": "Der Kaktus schaut zur Maus, blinzelt und zwinkert. Bei reduzierter Bewegung bleibt er ruhig.",
+      "cactusCursor": "Kaktus-Mauszeiger",
+      "cactusCursorHint": "Bewege die Maus schnell hin und her, um den Zeiger kurz zu vergrößern.",
+      "shortenLinks": "Chat-Links automatisch kürzen (is.gd)",
+      "shortenLinksHint": "Sendet Links aus deinen eigenen Chat-Nachrichten zum Kürzen an den Drittanbieter is.gd. Standardmäßig aus.",
+      "autostart": "Mit System starten",
+      "autostartHint": "Startet CactusStreamBot automatisch beim Anmelden am Betriebssystem.",
+      "autostartPortableHint": "Startet CactusStreamBot beim Anmelden aus diesem Ordner. Verschiebst du den Ordner, wird der Eintrag beim nächsten Start nachgezogen. Schalte den Autostart aus, bevor du den Ordner löschst."
+    },
+    "audio": {
+      "title": "Audio & Ausgabe",
+      "outputDevice": "Ausgabegerät",
+      "outputDeviceDefault": "Systemstandard",
+      "outputDeviceHelp": "Für lokale TTS- und Soundboard-Wiedergabe. OBS und Systemstimmen verwenden ihre eigenen Ausgänge.",
+      "outputDeviceFallback": "Das gewählte Audiogerät ist nicht verfügbar. Die Wiedergabe verwendet den Systemstandard.",
+      "monitoring": "Monitoring (eigenes Mithören)",
+      "monitoringHint": "Unabhängig von Stream/Aufnahme — Signalweg 3.",
+      "obsMonitoring": {
+        "active": "OBS-Monitoring: aktiv — von OBS gelesen",
+        "inactive": "OBS-Monitoring: aus — von OBS gelesen",
+        "notRead": "OBS-Monitoring: nicht gelesen",
+        "reading": "OBS-Monitoring wird gelesen …",
+        "failed": "OBS-Monitoring konnte nicht gelesen werden"
+      },
+      "obsRouting": "Ausgabe über OBS-Quelle „Cactus“",
+      "obsRoutingHint": "Signalweg 2: TTS landet in Stream/Aufnahme. Signalweg 1 (Vorschau) bleibt immer lokal.",
+      "previewVolume": "Vorschau-Lautstärke",
+      "test": {
+        "title": "Ton prüfen",
+        "description": "Teste die drei Signalwege getrennt. Die gespeicherte Ausgaberoute bleibt dabei unverändert.",
+        "localTitle": "1 · Lokal anhören",
+        "localHint": "Testton und Sprachprobe sind nur an deinem Rechner zu hören. Die Sprachprobe respektiert den TTS-Schalter.",
+        "playTest": "Testton abspielen",
+        "speakTest": "Lokal vorlesen",
+        "obsTitle": "2 · OBS-Ausgabe prüfen",
+        "obsTest": "OBS-Ausgabe prüfen",
+        "obsHint": "Spielt eine kurze Sprachprobe über die Browserquelle „Cactus“. In der Live-Szene kann sie im Stream oder in der Aufnahme zu hören sein.",
+        "overlayLink": "Audioquelle unter Overlays",
+        "monitoringTitle": "3 · Monitoring und Spuren prüfen",
+        "readMonitoring": "OBS-Monitoring abfragen",
+        "monitoringGuide": "Prüfe beim OBS-Test den Pegel am Mixer. In den erweiterten Audioeigenschaften stellst du ein, ob du den Ton mithörst und auf welchen Stream-, Aufnahme- und VOD-Spuren er landet. Kontrolliere die Spurzuordnung mit einer kurzen Aufnahme.",
+        "checking": "Voraussetzungen werden geprüft …",
+        "waiting": "Sprachprobe wartet auf die Wiedergabe …",
+        "cancelled": "Sprachprobe abgebrochen.",
+        "localDone": "Lokale Wiedergabe beendet. Prüfe, ob du den Ton an deinem Rechner gehört hast.",
+        "obsDone": "Die Browserquelle hat die Wiedergabe bestätigt. Prüfe den Mixerpegel und die gewünschten Spuren in OBS.",
+        "localFailed": "Die lokale Wiedergabe ist fehlgeschlagen. Prüfe die Stimme und dein Ausgabegerät in den Einstellungen.",
+        "obsFailed": "Der OBS-Test wurde nicht bestätigt. Prüfe die aktive Audio-Browserquelle, ihre Kopplung und die gewählte Stimme. Falls bereits ein Ton läuft, versuche es danach erneut.",
+        "obsDisconnected": "OBS ist nicht verbunden. Verbinde OBS über den WebSocket in den Einstellungen und versuche es erneut.",
+        "sourceMissing": "Die Browserquelle „Cactus“ fehlt in OBS. Erstelle oder aktualisiere sie in den OBS-Einstellungen.",
+        "ttsDisabled": "Sprachausgabe ist ausgeschaltet. Aktiviere sie in den TTS-Einstellungen und speichere die Änderung.",
+        "engineMissing": "Keine Sprach-Engine gefunden. Installiere eSpeak NG oder wähle eine andere Stimme in den TTS-Einstellungen.",
+        "unsupportedVoice": "WebSpeech funktioniert nur lokal. Wähle für OBS eine Stimme mit übertragbarer Audioausgabe."
+      }
+    },
+    "tts": {
+      "title": "Text zu Sprache (TTS)",
+      "enabled": "TTS aktiv",
+      "enabledHint": "Liest Texte aus Bits, Belohnungen, Resubs und Chat-Befehlen vor.",
+      "provider": "Provider",
+      "providers": {
+        "system": "Systemstimme",
+        "webspeech": "WebSpeech (Browser)",
+        "elevenlabs": "ElevenLabs",
+        "polly": "Amazon Polly",
+        "piper": "Piper (eigener Endpunkt)"
+      },
+      "maxChars": "Max. Zeichen",
+      "minBits": "Mindest-Bits",
+      "announceName": "Namen ansagen",
+      "minRole": "Mindestrolle für !tts",
+      "minRoleHint": "Hinweis: VIP-Accounts zählen bei dieser Berechtigung wie Subscriber.",
+      "cooldownSeconds": "Cooldown pro Person (Sekunden)",
+      "commandNames": "Befehlsnamen",
+      "commandNamesHint": "Alle teilen dieselbe Politik. Standard: !tts, !speak, !say.",
+      "readRedemptions": "Kanalpunkte-Belohnungen vorlesen",
+      "readResubs": "Re-Sub-Nachrichten vorlesen",
+      "tooLong": "Text zu lang ({max} Zeichen erlaubt) — Nachricht wird nicht vorgelesen, nicht gekürzt.",
+      "providerSettings": {
+        "elevenlabs": {
+          "voiceId": "Voice-ID",
+          "model": "Modell",
+          "apiKey": "API-Key (verschlüsseltes Secret)"
+        },
+        "polly": {
+          "region": "Region",
+          "voiceId": "Voice-ID",
+          "engine": "Engine",
+          "accessKeyId": "Access-Key-ID (Secret)",
+          "secretAccessKey": "Secret-Access-Key (Secret)",
+          "boundary": "Polly läuft ohne SigV4-Unterstützung im Browser nicht zuverlässig. Grenze dokumentiert — Server-Edition (Etappe F) oder Systemstimme/eSpeak nutzen."
+        },
+        "piper": {
+          "endpointUrl": "Endpunkt-URL",
+          "endpointHint": "Nur ein Endpunkt auf diesem Rechner, z. B. http://127.0.0.1:5000",
+          "model": "Modell",
+          "token": "Token (Secret)"
+        },
+        "system": {
+          "voice": "Stimme",
+          "voiceList": "Erkannte System-Stimmen",
+          "voiceDefault": "System-Standard",
+          "rate": "Tempo",
+          "pitch": "Tonhöhe",
+          "volume": "Lautstärke"
+        }
+      },
+      "localEngines": {
+        "title": "Lokale Engines (Linux)",
+        "espeakAvailable": "eSpeak NG verfügbar: {path}",
+        "espeakMissing": "eSpeak NG nicht gefunden — lokale TTS-Synthese (Rust) steht nicht zur Verfügung. Installationshinweis: Paket espeak-ng.",
+        "version": "Version {version}"
+      },
+      "test": {
+        "title": "Vorlesen testen",
+        "placeholder": "Testtext eingeben …",
+        "speak": "Testen",
+        "cancel": "Abbrechen",
+        "hint": "Signalweg 1 (lokale Vorschau) — umgeht Rolle/Cooldown, respektiert aber den TTS-Schalter."
+      }
+    },
+    "security": {
+      "title": "App-Sicherheit",
+      "intro": "Ein App-Passwort schützt die Oberfläche und verschlüsselt gespeicherte Secrets (Argon2id-Schlüsselableitung, AES-256-GCM).",
+      "statusEnabled": "Aktiv",
+      "statusDisabled": "Nicht aktiv — Secrets werden unverschlüsselt gespeichert",
+      "lockNotice": "Die App ist gesperrt: Zugangsdaten (Token, Passwörter) lassen sich erst nach dem Entsperren speichern.",
+      "lockNoticeLink": "Jetzt entsperren",
+      "plaintextNotice": "Die App-Sicherheit ist aus: Zugangsdaten wie Tokens und Passwörter werden unverschlüsselt auf diesem Rechner gespeichert.",
+      "plaintextNoticeLink": "App-Sicherheit aktivieren",
+      "plaintextNoticeAck": "Verstanden",
+      "statusLocked": "Gesperrt",
+      "startupTitle": "App entsperren",
+      "startupHint": "Twitch, Discord und andere Verbindungen starten erst, wenn die App mit deinem App-Passwort entsperrt ist.",
+      "later": "Später",
+      "lockedTitle": "App ist gesperrt",
+      "lockedHint": "Gib dein App-Passwort ein, um gespeicherte Zugangsdaten zu entsperren.",
+      "lockHint": "Sperren blendet die Secrets bis zur nächsten Eingabe des Passworts aus.",
+      "retention": {
+        "title": "Datenschutz & Aufbewahrung",
+        "hint": "Wie lange abgeschlossene Verlaufsdaten (Sprachausgabe, Song-Wünsche, Moderations-Log, Session-Ereignisse) gespeichert bleiben.",
+        "default": "Standard",
+        "days": "{count} Tage",
+        "note": "Standard behält die bisherigen Fristen (30 bis 90 Tage je Datenart). Aufgeräumt wird einmal pro App-Start."
+      },
+      "enable": "Aktivieren",
+      "disable": "Deaktivieren",
+      "lock": "Jetzt sperren",
+      "unlock": "Entsperren",
+      "changePassword": "Passwort ändern",
+      "password": "Passwort",
+      "currentPassword": "Aktuelles Passwort",
+      "newPassword": "Neues Passwort",
+      "repeatPassword": "Passwort wiederholen",
+      "wrongPassword": "Falsches Passwort",
+      "tooManyAttempts": "Zu viele Versuche — bitte kurz warten",
+      "secrets": {
+        "title": "Registrierte Secrets",
+        "body": "Nur registrierte Keys können gespeichert werden. Anzeige ohne Werte.",
+        "stored": "Gespeichert (verschlüsselt, wenn App-Sicherheit aktiv)",
+        "notSet": "Nicht gesetzt"
+      },
+      "legacyMigration": {
+        "title": "Übernahme aus früheren Versionen",
+        "body": "TTS-Zugangsdaten aus der alten Einstellungsdatei können einmalig übernommen und neu verschlüsselt werden.",
+        "run": "Übernahme prüfen",
+        "found": "{count} Alt-Secret(s) gefunden — übernehmen?",
+        "none": "Keine Alt-Secrets gefunden",
+        "done": "{count} Secret(s) übernommen"
+      }
+    },
+    "backup": {
+      "create": {
+        "includeSecrets": "Secrets einschließen",
+        "includeSecretsHint": "Zugangsdaten kommen verschlüsselt in die Datei. Das Passwort dafür wählst du hier: Es muss nicht dein App-Passwort sein, du brauchst es aber zum Wiederherstellen.",
+        "password": "Passwort für diese Sicherung",
+        "passwordMin": "Mindestens {min} Zeichen. Je länger, desto besser: Die Sicherung lässt sich sonst offline erraten.",
+        "created": "Backup erstellt: {path}"
+      },
+      "dir": "Backup-Verzeichnis",
+      "openDir": "Verzeichnis öffnen",
+      "auto": {
+        "title": "Automatische wöchentliche Backups",
+        "hint": "Legt beim App-Start eine Sicherung ohne Zugangsdaten an, wenn die letzte älter als eine Woche ist. Die fünf neuesten automatischen Sicherungen bleiben erhalten, manuelle werden nie gelöscht."
+      },
+      "manual": {
+        "title": "Manuelle JSON-Sicherung",
+        "hint": "Speichert einen kompletten Snapshot deiner lokalen Einstellungen als JSON-Datei im Backup-Ordner.",
+        "run": "Backup jetzt sichern"
+      },
+      "encrypted": {
+        "title": "Verschlüsseltes Vollbackup",
+        "run": "Vollbackup exportieren"
+      },
+      "list": {
+        "title": "Vorhandene Backups",
+        "empty": "Keine Backups gefunden",
+        "createdAt": "Erstellt",
+        "size": "Größe",
+        "sha256": "SHA-256",
+        "verify": "Prüfen",
+        "verified": "Integrität bestätigt",
+        "verifyFailed": "Prüfung fehlgeschlagen",
+        "originVerified": "Herkunft bestätigt",
+        "originAbsent": "Herkunft ungeprüft",
+        "originLegacy": "Ältere Signatur",
+        "originInvalid": "Herkunft ungültig (fremder Schlüssel)",
+        "restore": "Wiederherstellen"
+      },
+      "restore": {
+        "title": "Wiederherstellen",
+        "warning": "Überschreibt bzw. ergänzt vorhandene Daten. Nach dem Ergebnis kannst du die App neu laden.",
+        "policy": "Strategie",
+        "policyPreserve": "Vorhandenes behalten (nur Lücken füllen)",
+        "policyReplace": "Vorhandenes ersetzen",
+        "run": "Wiederherstellen",
+        "report": "{restored} wiederhergestellt, {skipped} übersprungen, {failed} fehlgeschlagen",
+        "restored": "Wiederhergestellt",
+        "skipped": "Übersprungen",
+        "failed": "Fehlgeschlagen",
+        "entry": {"rows": "{name}: {count}", "present": "{name}: {count} schon vorhanden", "empty": "{name}: nichts gesichert", "media": "Mediendateien: {count} geprüft"},
+        "table": {"settings": "Einstellungen", "dashboard_layout": "Dashboard", "commands": "Befehle", "command_aliases": "Befehls-Aliase", "sounds": "Sounds", "reward_mappings": "Belohnungen", "songrequests": "Songwünsche", "session_recap": "Streams", "events": "Ereignisse", "loyalty_accounts": "Punktekonten", "loyalty_ledger": "Punktebuchungen", "giveaways": "Verlosungen", "giveaway_entries": "Teilnahmen", "polls": "Umfragen", "poll_options": "Umfrage-Antworten", "poll_votes": "Stimmen", "predictions": "Vorhersagen", "prediction_outcomes": "Vorhersage-Ausgänge", "tts_history": "TTS-Verlauf", "mod_log": "Moderationsprotokoll", "secret_meta": "Zugangsdaten", "quotes": "Zitate", "actions": "Aktionen", "counters": "Zähler", "viewer_samples": "Zuschauerwerte", "eventsub_seen": "Ereignis-Merker"},
+        "originVerified": "Herkunft kryptografisch bestätigt (diese Installation).",
+        "withoutSecrets": "Ohne Zugangsdaten wiederherstellen",
+        "wrongPassword": "Falsches Backup-Passwort. Es wurde nichts geändert.",
+        "vaultLocked": "Die App-Sicherheit ist gesperrt. Entsperre sie zuerst oder stelle ohne Zugangsdaten wieder her. Es wurde nichts geändert.",
+        "originAbsent": "Herkunft ungeprüft — Sicherung ohne Signatur. Übernommen wurden nur Inhalte und Darstellung. Zugänge, Empfänger, Kanal, Berechtigungen und Schutzregeln bleiben wie bisher; importierte Aktionen sind ausgeschaltet.",
+        "originLegacy": "Ältere Signatur — der Schlüssel dieser Sicherung ist abgelöst. Übernommen wurden nur Inhalte und Darstellung. Zugänge, Empfänger, Kanal, Berechtigungen und Schutzregeln bleiben wie bisher; importierte Aktionen sind ausgeschaltet.",
+        "reload": "Wiederhergestellte Daten laden"
+      }
+    },
+    "localControl": {
+      "title": "Lokale Steuerung & Geräte",
+      "groups": {
+        "hardware": "Hardware & Beleuchtung",
+        "integrations": "Webhooks & Unterstützer",
+        "behavior": "App-Verhalten"
+      },
+      "remote": {
+        "title": "Handy-Fernsteuerung",
+        "intro": "Öffne im Heimnetz eine kleine Seite auf dem Handy und löse dort einen Sound, einen Clip oder einen Marker aus. Nach jedem App-Start ist sie aus.",
+        "warning": "Die Verbindung ist nicht verschlüsselt (HTTP). Nutze sie nur in deinem eigenen, vertrauenswürdigen Heimnetz, nie in öffentlichen oder geteilten Netzen (Hotel, Event, Büro, Gäste-WLAN), und schalte sie danach wieder aus.",
+        "allowTitle": "Was das Handy darf",
+        "allowSound": "Sounds abspielen",
+        "allowClipMarker": "Clip erstellen und Marker setzen",
+        "allowHint": "Alles ist standardmäßig aus. Szenen wechseln und Aktionen ausführen gehen vom Handy aus nicht.",
+        "address": "Adresse dieses PCs im Heimnetz",
+        "addressHint": "Nur private Adressen (zum Beispiel 192.168.x.x oder 10.x.x.x). Die App schlägt die gefundene Adresse vor.",
+        "addressInvalid": "Das ist keine private Heimnetz-Adresse. Erlaubt sind 192.168.x.x, 10.x.x.x, 172.16 bis 31.x.x und 100.64 bis 127.x.x.",
+        "start": "Einschalten",
+        "stop": "Ausschalten",
+        "runningAt": "Läuft unter",
+        "pairNew": "Handy koppeln",
+        "qrLabel": "QR-Code zum Koppeln des Handys",
+        "codeIs": "Oder gib am Handy diesen Code ein:",
+        "codeExpires": "Gültig noch {seconds} Sekunden, einmal nutzbar.",
+        "codeHow": "Scanne den QR-Code mit der Handy-Kamera. Das Handy muss im selben WLAN sein.",
+        "devices": "Gekoppelte Geräte ({count})",
+        "devicesLabel": "Gekoppelte Geräte",
+        "noDevices": "Noch kein Gerät gekoppelt.",
+        "idle": "zuletzt vor {minutes} Min. aktiv",
+        "end": "Beenden",
+        "endFor": "Gerät {ip} beenden",
+        "endAll": "Alle beenden",
+        "logTitle": "Protokoll",
+        "logEmpty": "Noch nichts passiert.",
+        "kinds": {
+          "start": "Eingeschaltet",
+          "stop": "Ausgeschaltet",
+          "pair": "Gekoppelt",
+          "pair-failed": "Kopplung fehlgeschlagen",
+          "pair-locked": "Quelle gesperrt",
+          "action": "Befehl",
+          "action-failed": "Befehl abgelehnt",
+          "logout": "Abgemeldet",
+          "revoked": "Beendet"
+        }
+      },
+      "deck": {
+        "title": "Stream-Deck-Integration",
+        "integration": "Integration",
+        "integrations": {
+          "none": "Keine",
+          "stream-deck": "Elgato Stream Deck (lokal)",
+          "opendeck": "OpenDeck",
+          "streamdock": "StreamDock",
+          "ulanzi": "Ulanzi/TC53"
+        }
+      },
+      "keylight": {
+        "title": "Elgato Key Light",
+        "host": "Host/IP",
+        "port": "Port",
+        "brightness": "Helligkeit",
+        "temperature": "Farbtemperatur",
+        "on": "Licht an",
+        "off": "Licht aus",
+        "name": "Name (optional)",
+        "lampN": "Lampe {n}",
+        "removeLight": "Lampe {n} entfernen",
+        "addLight": "Lampe hinzufügen",
+        "hostsHint": "Jede Lampe hat eine eigene Adresse. Mehrere Adressen in einem Feld (mit Semikolon getrennt) werden beim Speichern zu eigenen Lampen.",
+        "allLights": "Alle Lampen",
+        "lampUnreachable": "{name} ({host}) ist nicht erreichbar."
+      },
+      "ulanzi": {
+        "title": "Ulanzi TC53",
+        "host": "Host/IP",
+        "port": "Port",
+        "check": "Verbindung testen",
+        "reachable": "Ulanzi erreichbar",
+        "sendTest": "Test-Nachricht",
+        "testSent": "Test-Nachricht an Ulanzi gesendet",
+        "notReachable": "Gerät nicht erreichbar"
+      },
+      "discord": {
+        "title": "Discord",
+        "webhookEnabled": "Webhook-Benachrichtigungen",
+        "webhookUrl": "Webhook-URL",
+        "webhookUrlHint": "Wird als Secret gespeichert und nie im Klartext angezeigt.",
+        "events": "Ereignisse auswählen",
+        "eventNames": {
+          "stream-live": "Stream geht live",
+          "stream-offline": "Stream endet",
+          "giveaway-winner": "Verlosungs-Gewinner:in",
+          "song-request": "Song-Wunsch",
+          "action": "Aktion (Discord-Schritt)"
+        },
+        "test": "Testnachricht senden",
+        "testSent": "Testnachricht gesendet",
+        "testFailed": "Senden fehlgeschlagen",
+        "urlInvalid": "Ungültige Webhook-URL"
+      },
+      "kofi": {
+        "title": "Ko-fi",
+        "enabled": "Ko-fi-Overlay aktiv",
+        "overlayUrl": "Overlay-URL",
+        "urlHint": "Von der Ko-fi-Seite „Overlays“ — wird im Alertbox-Overlay eingeblendet."
+      },
+      "close": {
+        "title": "Fenster schließen",
+        "label": "Beim Schließen des Fensters",
+        "hint": "Ohne funktionierenden Tray (Linux ohne AppIndicator) wird „In den Systemtray ausblenden“ nicht angeboten — die App beendet sich dann vollständig.",
+        "dirtyNote": "Bei ungespeicherten Einstellungen wird jedes Mal nachgefragt, unabhängig von dieser Wahl.",
+        "behaviors": {
+          "ask": "Jedes Mal fragen",
+          "tray": "In den Systemtray ausblenden",
+          "quit": "Vollständig beenden"
+        }
+      }
+    },
+    "cloudSync": {
+      "title": "Cloud-Sync (Server-Edition)",
+      "boundary": "Die optional anbindbare Server-Edition erscheint in einem späteren Update. Diese Seite bereitet die Brücke vor — ohne verbundenen Server bleiben alle Daten lokal.",
+      "baseUrl": "Server-Base-URL",
+      "baseUrlHint": "Nur ein Server auf diesem Rechner (127.0.0.1 oder localhost). Unverschlüsselt (http) nur mit der Ausnahme darunter.",
+      "baseUrlNotLocal": "Erreichbar ist nur ein Server auf diesem Rechner (127.0.0.1 oder localhost)",
+      "baseUrlInvalid": "Ungültige URL",
+      "baseUrlInsecureRejected": "Nur Loopback darf unverschlüsselt sein — Ausnahme aktivieren oder HTTPS nutzen",
+      "allowInsecureLoopback": "Unverschlüsseltes Loopback erlauben (Ausnahme)",
+      "tenant": "Tenant-ID",
+      "scopes": "Scopes",
+      "syncEnabled": "Sync-Bridge aktiv",
+      "relayEnabled": "Relay aktiv",
+      "token": "Bridge-Token",
+      "tokenHint": "Wird als Secret gespeichert. Eine fremde Tenant-ID wird nie allein wegen Browser-Mitschrift akzeptiert.",
+      "status": "Status",
+      "push": "Jetzt hochladen (Push)",
+      "pull": "Jetzt abrufen (Pull)",
+      "lastSync": "Letzter Sync",
+      "relay": {
+        "title": "Relay-Status",
+        "ok": "Antwort erhalten",
+        "empty": "Leerer Poll — kein Fehler, keine Antwort",
+        "authError": "Auth-Fehler — Token/Scopes prüfen",
+        "networkError": "Netzwerkfehler",
+        "staleNote": "Nach URL- oder Auth-Wechsel werden alte Poll-Ergebnisse verworfen."
+      }
+    },
+    "supportPage": {
+      "updates": {
+        "title": "Updates",
+        "intro": "Die App sucht nur, wenn du auf den Knopf drückst. Beim Start ruft sie nichts ab. Jedes Update wird gegen den in der App eingebauten Schlüssel geprüft.",
+        "notConfigured": "In dieser Version ist die Update-Prüfung noch nicht eingerichtet. Neue Versionen installierst du von Hand aus den Veröffentlichungen.",
+        "check": "Nach Updates suchen",
+        "current": "Installiert: {version}",
+        "checking": "Suche läuft …",
+        "upToDate": "Du hast die neueste Version.",
+        "available": "Neue Version {version} ist verfügbar.",
+        "install": "Herunterladen und installieren",
+        "manualOnly": "Diese Installation (zum Beispiel ein .deb-Paket) kann sich nicht selbst ersetzen. Lade die neue Version von Hand herunter.",
+        "manualPortable": "Portable Version: Lade das neue ZIP herunter, beende die App und entpacke es über deinen bisherigen Ordner. Dein Ordner „data“ bleibt dabei erhalten.",
+        "openReleases": "Veröffentlichungen öffnen",
+        "installing": "Lädt und installiert …",
+        "installingPercent": "Lädt und installiert … {percent} %",
+        "installed": "Version {version} ist installiert. Starte die App neu, um sie zu nutzen.",
+        "restart": "Jetzt neu starten",
+        "confirmTitle": "Version {version} installieren?",
+        "confirmBody": "Die App lädt das Update, prüft die Signatur und ersetzt sich selbst. Mach vorher ein Backup (Einstellungen, Datensicherung & Backups). Danach startest du die App neu.",
+        "confirmInstall": "Installieren",
+        "errors": {
+          "not-configured": "Die Update-Prüfung ist in dieser Version nicht eingerichtet.",
+          "no-release": "Es gibt noch keine veröffentlichte Version, die geprüft werden kann.",
+          "network": "Der Update-Server ist nicht erreichbar. Prüfe deine Internetverbindung und versuche es später noch einmal.",
+          "signature": "Die Signatur des Updates ist ungültig. Es wurde nicht installiert.",
+          "not-installable": "Diese Installation kann sich nicht selbst aktualisieren. Lade die neue Version von Hand herunter.",
+          "none-pending": "Es wurde noch kein Update gefunden. Suche zuerst nach Updates.",
+          "other": "Das Update konnte nicht geprüft oder installiert werden."
+        }
+      },
+      "title": "Support & Über",
+      "versionTitle": "Versionen",
+      "appVersion": "App-Version",
+      "tauriVersion": "Tauri",
+      "pathsTitle": "Pfade",
+      "pathConfig": "Konfiguration",
+      "pathMedia": "Medien",
+      "pathBackup": "Backups",
+      "pathLog": "Logs",
+      "pathStreamdeck": "Stream-Deck-Plugin",
+      "openPath": "Öffnen",
+      "docsTitle": "Dokumentation",
+      "docsHint": "Weiterführende Architektur-, Sicherheits- und Projektinfos findest du in der mitgelieferten App-Dokumentation.",
+      "storageHealthTitle": "Nicht gespeicherte Einträge",
+      "storageHealthHint": "Manchmal lässt sich eine Nebeninformation nicht speichern, zum Beispiel ein Eintrag im Sprachausgabe-Verlauf, ein Ereignis für den Stream-Rückblick, die Kanal-ID oder eine Angabe zu einem Backup. Der Bot arbeitet dann normal weiter, aber dieser Eintrag fehlt. Hier siehst du, wann das passiert ist.",
+      "storageHealthNone": "Seit dem Start der App wurde alles gespeichert.",
+      "storageHealthTotal": "Nicht gespeicherte Einträge seit dem Start der App: {count}",
+      "storageHealthTruncated": "Aufgeführt sind die letzten {shown}.",
+      "storageHealthRecent": "Letzte Einträge"
+    },
+    "saved": "Einstellungen gespeichert",
+    "saveFailed": "Speichern fehlgeschlagen — Entwurf bleibt erhalten",
+    "alerts": {
+      "title": "Alerts",
+      "overlayLink": "Alert-Quelle auf der Overlays-Seite",
+      "intro": "Alerts erscheinen der Reihe nach in der OBS-Browserquelle „Alerts“ – keiner geht verloren, auch wenn mehrere gleichzeitig kommen. Sound und Bild spielt die OBS-Quelle selbst ab.",
+      "loadError": "Gespeicherte Alert-Einstellungen konnten nicht geladen werden – angezeigt werden Standardwerte.",
+      "typesTitle": "Alert-Arten",
+      "enabledFor": "{kind} anzeigen",
+      "hasSound": "Mit Sound",
+      "hasImage": "Mit Bild",
+      "test": "Testen",
+      "edit": "Bearbeiten",
+      "collapse": "Schließen",
+      "template": "Text unter dem Titel",
+      "templatePlaceholder": "Leer = Standardtext",
+      "templateHint": "Platzhalter: {placeholders}",
+      "sound": "Sound",
+      "none": "keiner",
+      "chooseFile": "Datei wählen",
+      "remove": "Entfernen",
+      "volume": "Lautstärke",
+      "image": "Bild oder GIF",
+      "video": "Video (WebM)",
+      "videoHint": "Ein kurzes WebM-Video (bis 32 MiB) wird mit dem Alert abgespielt. Wählst du zusätzlich einen Sound, ersetzt er den Videoton. Die Alert-Quelle in OBS muss „Audio über OBS steuern“ an haben.",
+      "layout": "Darstellung",
+      "layouts": {
+        "card": "Cactus-Karte",
+        "media-text": "Datei + Text",
+        "media-only": "Nur Datei"
+      },
+      "layoutHints": {
+        "card": "Deine Datei erscheint in unserer Alert-Karte. Ihre Größe richtet sich nach der Höhe der OBS-Quelle.",
+        "media-text": "Ohne Karte: deine Datei, darunter Name und Text. Für große Grafiken änderst du in OBS in den Eigenschaften der Alert-Quelle die Höhe, z. B. auf 600.",
+        "media-only": "Ohne Karte und Text: nur deine Datei. Für große Grafiken änderst du in OBS in den Eigenschaften der Alert-Quelle die Höhe, z. B. auf 600."
+      },
+      "layoutPreview": {
+        "needsFile": "Braucht Bild, GIF oder Video",
+        "sizeObs": "Vorschau in der Größe deiner OBS-Quelle: {width} × {height} px.",
+        "sizeDefault": "Vorschau in der Standardgröße {width} × {height} px. Mit verbundenem OBS gilt die Größe deiner Quelle.",
+        "unavailable": "Für die Vorschau muss die Alerts-Quelle gekoppelt sein.",
+        "pair": "Zur Alerts-Quelle",
+        "title": "Vorschau: {layout}"
+      },
+      "layoutNeedsMedia": "Für ein eigenes Design wählst du zuerst ein Bild, GIF oder Video.",
+      "imageHint": "Ist auch ein Video gewählt, zeigen „Datei + Text“ und „Nur Datei“ das Video.",
+      "hasVideo": "Video hinterlegt",
+      "fileTooLarge": "Die Datei ist größer als 32 MB. So große Dateien kann die OBS-Quelle nicht laden.",
+      "tiers": {
+        "label": "Abo-Stufe",
+        "default": "Standard",
+        "tier": "Stufe {tier}",
+        "prime": "Prime zählt als Stufe 1.",
+        "usesDefault": "Stufe {tier} nutzt die Standard-Einstellung.",
+        "create": "Eigene Einstellung für Stufe {tier}",
+        "remove": "Wieder Standard verwenden"
+      },
+      "queue": {
+        "title": "Warteschlange",
+        "hint": "Hier steuerst du die Alerts, die gerade in der OBS-Quelle laufen oder warten. Die Wirkung siehst du sofort im Stream.",
+        "pause": "Anhalten",
+        "resume": "Fortsetzen",
+        "skip": "Aktuellen überspringen",
+        "clear": "Warteschlange leeren",
+        "pausedNote": "Pausiert: Neue Alerts warten, bis du sie fortsetzt. Der laufende Alert wird noch zu Ende gespielt.",
+        "done": {
+          "pause": "Alerts angehalten",
+          "resume": "Alerts fortgesetzt",
+          "skip": "Aktueller Alert übersprungen",
+          "clear": "Warteschlange geleert"
+        }
+      },
+      "duration": "Standzeit (Sekunden)",
+      "accent": "Akzentfarbe",
+      "accentTheme": "Wie Theme",
+      "accentNames": { "mint": "Mint", "rosa": "Rosa", "blau": "Blau", "gelb": "Gelb", "lila": "Lila" },
+      "accentCustom": "Eigene Farbe",
+      "accentApply": "Übernehmen",
+      "accentTooDark": "Diese Farbe ist zu dunkel und wäre im Stream schlecht lesbar. Wähle eine hellere.",
+      "accentHint": "Färbt Rahmen und Akzent-Text der Alert-Karte dieser Art. Ohne Auswahl gilt die Farbe des Themes. Bei den alten Themes (Pulse, Pastel, Cat, Retro) wirkt sie nur dort, wo das Theme die Akzentfarbe nutzt.",
+      "durationHint": "2–30 Sekunden.",
+      "testMessage": "Test-Alert",
+      "testSent": "Test-Alert an die OBS-Quelle geschickt",
+      "kinds": {
+        "follow": "Follow",
+        "sub": "Abo",
+        "resub": "Resub",
+        "gift": "Geschenk-Abos",
+        "bits": "Bits",
+        "raid": "Raid",
+        "redemption": "Kanalpunkte",
+        "hype_train": "Hype Train",
+        "ad_break": "Werbepause",
+        "shield_mode": "Shield Mode"
+      }
+    },
+    "heading": "System-Einstellungen",
+    "subheading": "Konfiguriere API-Verbindungen, OBS-Studio-Steuerung und Datensicherungen.",
+    "sectionTitles": {
+      "support": "Hilfe & Diagnose",
+      "accounts": "Streaming-Plattformen & Verbindungen",
+      "backup": "Datensicherung & Backups",
+      "appearance": "Erscheinungsbild",
+      "songRequests": "Musik-Anzeige",
+      "loyalty": "Loyalty & Engagement",
+      "localControl": "Cactus Local Control / Deck-Geräte",
+      "tts": "Sprachausgabe (TTS) & Stimmen",
+      "obs": "OBS Studio Integration (WebSocket v5)",
+      "cloudSync": "Cloud / Self-Hosting Sync",
+      "security": "Lokale Verschlüsselung & Datenschutz",
+      "audio": "Audio & Ausgabe",
+      "alerts": "Alerts"
+    },
+    "sectionHints": {
+      "loyalty": "Konfiguriere Twitch-Chatpunkte und verwalte Prämien im Punkte-Shop.",
+      "support": "Version, Startoptionen, Hilfe, Logs und Deck-Diagnose.",
+      "accounts": "Verwalte deine Twitch- und YouTube-Kanalkonfigurationen.",
+      "backup": "Sichere deine Befehle, Sounds, Aliase und Einstellungen.",
+      "appearance": "Passe das Farbschema und die Sprache der Oberfläche an.",
+      "songRequests": "Songrequest, Last.fm/Spotify oder aus.",
+      "localControl": "Lokale Fernsteuerung für Stream Deck und vertrauenswürdige Tools.",
+      "tts": "Automatische Sprachausgabe für Bits, Resubs und Kanalpunkte.",
+      "obs": "Szenen, Audio und Clips mit OBS steuern.",
+      "cloudSync": "Abgleich mit deiner CactusStreamBot Server-Edition.",
+      "security": "CactusStreamBot schützt deine Streaming-Credentials.",
+      "audio": "Ausgabegerät, Lautstärken und Monitoring.",
+      "alerts": "Alert-Texte, Sounds und Bilder je Ereignis."
+    }
+  },
+  "deck": {
+    "unavailable": "Status nicht verfügbar",
+    "checking": "Status wird abgefragt",
+    "unpaired": "Das Plugin ist noch nicht gekoppelt",
+    "connected": "Verbunden",
+    "offline": "Gekoppelt – Plugin offline",
+    "pair": "Jetzt koppeln",
+    "unpair": "Entkoppeln",
+    "settings": "Einstellungen",
+    "codeHint": "Code im Plugin eingeben. Gültig bis",
+    "codeHidden": "Code im Streamer-Modus verborgen",
+    "revealCode": "Code anzeigen",
+    "instructions": "Öffne den Plugin-Ordner und installiere „com.cactusstreambot.deck.sdPlugin“: bei OpenDeck den Ordner nach ~/.config/opendeck/plugins/ kopieren und OpenDeck neu starten, beim Stream Deck über dessen Plugin-Verwaltung. Dann die Integration aktivieren und den Code im Plugin eingeben.",
+    "openPluginFolder": "Plugin-Ordner öffnen",
+    "pluginFolderMissing": "Plugin-Ordner nicht gefunden. In dieser Installation fehlt das mitgelieferte Plugin.",
+    "hero": "Dein Stream Deck ist noch nicht gekoppelt.",
+    "later": "Später einrichten"
+  }
+}

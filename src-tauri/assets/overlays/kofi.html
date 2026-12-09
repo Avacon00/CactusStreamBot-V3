@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ko-fi — CactusStreamBot</title>
+  <link rel="stylesheet" href="/shared/cactus-overlay.css" />
+  <script src="/shared/cactus-overlay.js" defer></script>
+</head>
+<body>
+  <span id="cactus-status" class="cactus-status"></span>
+  <span id="cactus-params" class="cactus-params"></span>
+  <main class="cactus-card" style="text-align: center" hidden>
+    <p id="type" class="cactus-muted" style="margin: 0 0 4px"></p>
+    <div id="from" class="cactus-title"></div>
+    <div id="amount" class="cactus-big"></div>
+    <p id="text" class="cactus-muted cactus-break"></p>
+  </main>
+  <script>
+    // Inline-Listener läuft VOR dem Boot-Listener des Shared-Skripts (§4.8).
+    document.addEventListener("DOMContentLoaded", function () {
+      window.CactusOverlay.onState = function (data, envelope) {
+        render(data || {}, envelope);
+      };
+    });
+
+    function render(data, envelope) {
+      var overlay = window.CactusOverlay;
+      var hasContent =
+        (typeof data.type === "string" && data.type) ||
+        (typeof data.from === "string" && data.from) ||
+        (typeof data.text === "string" && data.text) ||
+        data.amount != null;
+      overlay.setText(
+        document.getElementById("type"),
+        typeof data.type === "string" && data.type
+          ? data.type.toUpperCase()
+          : hasContent
+            ? "SUPPORT"
+            : ""
+      );
+      overlay.setText(
+        document.getElementById("from"),
+        typeof data.from === "string" && data.from ? data.from : hasContent ? "Anonymous" : ""
+      );
+      // Betrag unverändert anzeigen — keine erfundene Währung/Formatierung.
+      overlay.setText(
+        document.getElementById("amount"),
+        data.amount == null ? "" : String(data.amount)
+      );
+      overlay.setText(
+        document.getElementById("text"),
+        typeof data.text === "string" ? data.text : ""
+      );
+      overlay.flash(Boolean(hasContent), envelope, Number(overlay.params.duration));
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Commercial Break — CactusStreamBot</title>
+  <link rel="stylesheet" href="/shared/cactus-overlay.css" />
+  <script src="/shared/cactus-overlay.js" defer></script>
+</head>
+<body>
+  <span id="cactus-status" class="cactus-status"></span>
+  <span id="cactus-params" class="cactus-params"></span>
+  <main class="cactus-card" style="text-align: center" hidden>
+    <p class="cactus-muted" style="margin: 0 0 4px">Commercial Break</p>
+    <div id="seconds" class="cactus-big"></div>
+    <p id="message" class="cactus-muted"></p>
+  </main>
+  <script>
+    // Inline-Listener läuft VOR dem Boot-Listener des Shared-Skripts (§4.8).
+    document.addEventListener("DOMContentLoaded", function () {
+      window.CactusOverlay.onState = function (data) {
+        render(data || {});
+      };
+    });
+
+    // BEWUSST kein lokales Ticking: Der Countdown kommt mit jedem Envelope
+    // vom Server — das Overlay erfindet keine Zwischenstände (§06).
+    function render(data) {
+      var overlay = window.CactusOverlay;
+      var secondsLeft = data.secondsLeft;
+      // Nur während der Pause sichtbar; ohne Pause (oder bei 0) steht keine Karte im Bild.
+      var active = typeof secondsLeft === "number" && isFinite(secondsLeft) && secondsLeft > 0;
+      overlay.setText(document.getElementById("seconds"), active ? Math.floor(secondsLeft) + "s" : "");
+      overlay.setActive(active);
+      overlay.setText(
+        document.getElementById("message"),
+        typeof data.message === "string" ? data.message : ""
+      );
+    }
+  </script>
+</body>
+</html>

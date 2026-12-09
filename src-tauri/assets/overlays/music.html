@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Music — CactusStreamBot</title>
+  <script data-localhost-redirect>
+    // YouTube lehnt manche Videos ab (Fehler 150), wenn diese Seite über die IP-Adresse lädt.
+    // Ältere OBS-Quellen mit 127.0.0.1 wechseln deshalb selbst auf localhost (gleiches Token).
+    if (window.location.hostname === "127.0.0.1") {
+      window.location.replace(window.location.href.replace("//127.0.0.1:", "//localhost:"));
+    }
+  </script>
+  <link rel="stylesheet" href="/shared/cactus-overlay.css" />
+  <script src="/shared/cactus-overlay.js" defer></script>
+  <style>
+    /* Reine Audioquelle: im Stream unsichtbar. Der Player braucht trotzdem
+       echte Maße, sonst verweigert die IFrame-API die Wiedergabe. */
+    html, body { margin: 0; background: transparent; overflow: hidden; }
+    #player-host { position: fixed; inset: 0; opacity: 0; pointer-events: none; }
+    #player-host iframe { width: 100%; height: 100%; }
+  </style>
+</head>
+<body data-stream-output>
+  <span id="cactus-status" class="cactus-status"></span>
+  <div id="player-host"><div id="youtube-player"></div></div>
+  <script>
+    /*
+     * Song-Request-Musik als eigene OBS-Browserquelle (Route "music", 16.11.2026).
+     * - SOLL kommt aus /api/state/music (App: welcher Titel, Play/Pause, Lautstärke).
+     * - IST geht per {report, sourceId, requestId, …} an /api/control/music zurück.
+     * - Nur der Besitzer spielt: Die erste meldende Quelle gewinnt, weitere
+     *   Quellen mit derselben URL bleiben stumm (Gateway antwortet 409).
+     * - Der Zustand wird zusätzlich im Herzschlag frisch gelesen und
+     *   idempotent angewandt — ein Gateway-Neustart (Generation zurück auf 0)
+     *   hängt die Quelle so nicht ab.
+     */
+    document.addEventListener("DOMContentLoaded", function () {
+      var overlay = window.CactusOverlay;
+      var HEARTBEAT_MS = 2000;
+      var ENDED = 0, PLAYING = 1, PAUSED = 2, BUFFERING = 3, CUED = 5;
+
+      var sourceId = (function () {
+        var bytes = new Uint8Array(12);
+        window.crypto.getRandomValues(bytes);
+        return "obs-" + Array.prototype.map.call(bytes, function (b) {
+          return ("0" + b.toString(16)).slice(-2);
+        }).join("");
+      })();
+
+      var player = null;
+      var ready = false;
+      var desired = null;
+      var owner = null;
+      var loadedRequestId = null;
+      var playerState = "ready";
+      var finished = false;
+      var lastReason = null;
+
+      function setStatus(text) {
+        overlay.setText(document.getElementById("cactus-status"), text);
+      }
+
+      function durationSec() {
+        try {
+          var d = player ? player.getDuration() : 0;
+          return typeof d === "number" && isFinite(d) && d > 0 ? d : undefined;
+        } catch (e) { return undefined; }
+      }
+
+      function currentPosition() {
+        try {
+          var p = player ? player.getCurrentTime() : undefined;
+          return typeof p === "number" && isFinite(p) && p >= 0 ? p : undefined;
+        } catch (e) { return undefined; }
+      }
+
+      function currentVolume() {
+        try {
+          var v = player ? player.getVolume() : undefined;
+          return typeof v === "number" && isFinite(v) ? v : undefined;
+        } catch (e) { return undefined; }
+      }
+
+      function report(state, reason) {
+        var body = { report: state, sourceId: sourceId, requestId: loadedRequestId || undefined };
+        var d = durationSec();
+        if (d !== undefined) body.durationSec = d;
+        var p = currentPosition();
+        if (p !== undefined) body.positionSec = p;
+        var v = currentVolume();
+        if (v !== undefined) body.volume = v;
+        if (reason) body.reason = reason;
+        return overlay.postControl(body).then(function () {
+          if (owner !== sourceId) {
+            owner = sourceId;
+            refresh();
+          }
+          setStatus("");
+        }).catch(function (err) {
+          var message = err && err.message ? err.message : String(err);
+          if (message.indexOf("HTTP 409") === 0) {
+            // Eine andere Quelle spielt bereits: still bleiben.
+            owner = null;
+            silence();
+            setStatus("Standby: another OBS source plays the music");
+          } else {
+            setStatus("Gateway: " + message);
+          }
+        });
+      }
+
+      function setPlayerState(state, reason) {
+        playerState = state;
+        lastReason = reason || null;
+        if (state === "ended" || state === "error") finished = true;
+        report(state, reason);
+      }
+
+      function silence() {
+        if (!player || !ready) return;
+        try { player.stopVideo(); } catch (e) { /* Player bereits weg */ }
+        loadedRequestId = null;
+        finished = false;
+        playerState = "ready";
+      }
+
+      function apply(data) {
+        desired = data || null;
+        owner = desired && typeof desired.ownerSourceId === "string" ? desired.ownerSourceId : null;
+        if (!desired || desired.action === "stop" || typeof desired.requestId !== "string") {
+          silence();
+          return;
+        }
+        if (owner !== null && owner !== sourceId) {
+          silence();
+          setStatus("Standby: another OBS source plays the music");
+          return;
+        }
+        if (owner === null || !ready) return; // Herzschlag beansprucht zuerst
+        if (typeof desired.volume === "number") player.setVolume(desired.volume);
+        if (loadedRequestId !== desired.requestId) {
+          loadedRequestId = desired.requestId;
+          finished = false;
+          lastReason = null;
+          playerState = "buffering";
+          if (desired.playing) player.loadVideoById(desired.videoId);
+          else player.cueVideoById(desired.videoId);
+          report("buffering");
+          return;
+        }
+        if (finished) return; // Ende/Fehler nie still neu starten
+        if (desired.playing && playerState !== "playing" && playerState !== "buffering") {
+          player.playVideo();
+        } else if (!desired.playing && (playerState === "playing" || playerState === "buffering")) {
+          player.pauseVideo();
+        }
+      }
+
+      function refresh() {
+        return overlay.fetchState().then(function (envelope) {
+          if (envelope && typeof envelope === "object") apply(envelope.data);
+        }).catch(function () { /* Herzschlag versucht es erneut */ });
+      }
+
+      function heartbeat() {
+        report(playerState, playerState === "error" || playerState === "blocked" ? lastReason : null)
+          .then(refresh);
+      }
+
+      overlay.onState = function (data) { apply(data); };
+
+      function loadApi() {
+        if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
+        return new Promise(function (resolve, reject) {
+          var timer = window.setTimeout(function () { reject(new Error("YouTube IFrame API unavailable")); }, 15000);
+          window.onYouTubeIframeAPIReady = function () { window.clearTimeout(timer); resolve(window.YT); };
+          var script = document.createElement("script");
+          script.src = "https://www.youtube.com/iframe_api";
+          script.async = true;
+          script.onerror = function () { window.clearTimeout(timer); reject(new Error("YouTube IFrame API unavailable")); };
+          document.head.appendChild(script);
+        });
+      }
+
+      loadApi().then(function (YT) {
+        player = new YT.Player("youtube-player", {
+          host: "https://www.youtube-nocookie.com",
+          width: "100%",
+          height: "100%",
+          playerVars: { autoplay: 0, controls: 0, disablekb: 1, playsinline: 1, rel: 0 },
+          events: {
+            onReady: function () {
+              ready = true;
+              apply(desired);
+            },
+            onStateChange: function (event) {
+              if (loadedRequestId === null || finished) return;
+              if (event.data === PLAYING) setPlayerState("playing");
+              else if (event.data === PAUSED) setPlayerState("paused");
+              else if (event.data === BUFFERING) setPlayerState("buffering");
+              else if (event.data === ENDED) setPlayerState("ended");
+              else if (event.data === CUED && !(desired && desired.playing)) setPlayerState("paused");
+            },
+            onError: function (event) {
+              if (loadedRequestId === null || finished) return;
+              setPlayerState("error", "youtube-playback-error (" + event.data + ")");
+            },
+            onAutoplayBlocked: function () {
+              if (loadedRequestId === null || finished) return;
+              setPlayerState("blocked", "autoplay-blocked");
+            }
+          }
+        });
+      }).catch(function (err) {
+        setStatus(err && err.message ? err.message : String(err));
+        playerState = "error";
+        lastReason = "youtube-api-unavailable";
+      });
+
+      heartbeat();
+      window.setInterval(heartbeat, HEARTBEAT_MS);
+    });
+  </script>
+</body>
+</html>

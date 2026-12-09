@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fusion Chat — CactusStreamBot</title>
+  <link rel="stylesheet" href="/shared/cactus-overlay.css" />
+  <script src="/shared/cactus-overlay.js" defer></script>
+  <style>
+    /* Chat-Feed mit fester Höhe, neueste Nachricht unten (Auto-Scroll). */
+    #messages { max-height: 60vh; overflow-y: auto; }
+  </style>
+</head>
+<body>
+  <span id="cactus-status" class="cactus-status"></span>
+  <span id="cactus-params" class="cactus-params"></span>
+  <main class="cactus-card" hidden>
+    <h1 class="cactus-title">Fusion Chat</h1>
+    <ul id="messages" class="cactus-list" style="max-height: calc(100vh - 7em); overflow: hidden; justify-content: flex-end"></ul>
+    <p id="empty" class="cactus-muted">No messages yet</p>
+  </main>
+  <script>
+    // Inline-Listener läuft VOR dem Boot-Listener des Shared-Skripts (§4.8).
+    document.addEventListener("DOMContentLoaded", function () {
+      window.CactusOverlay.onState = function (data) {
+        render(data || {});
+      };
+    });
+
+    var MAX_ENTRIES = 50;
+    // Plattform-Farben nur aus sicherem Hex-Format übernehmen (kein CSS-Injection).
+    var COLOR_HEX = /^#[0-9a-fA-F]{3,8}$/;
+
+    function render(data) {
+      var overlay = window.CactusOverlay;
+      var list = document.getElementById("messages");
+      var empty = document.getElementById("empty");
+      overlay.clear(list);
+      var messages = Array.isArray(data.messages) ? data.messages.slice(-MAX_ENTRIES) : [];
+      empty.style.display = "none";
+      overlay.setActive(messages.length > 0);
+      messages.forEach(function (item) {
+        if (!item || typeof item !== "object") {
+          return;
+        }
+        var row = overlay.make("li", "cactus-row");
+        if (typeof item.platform === "string" && item.platform) {
+          row.appendChild(overlay.make("span", "cactus-badge", item.platform));
+        }
+        var user = overlay.make("span", "", typeof item.user === "string" && item.user ? item.user : "?");
+        user.style.fontWeight = "600";
+        if (typeof item.colorHex === "string" && COLOR_HEX.test(item.colorHex)) {
+          user.style.color = item.colorHex;
+        }
+        row.appendChild(user);
+        row.appendChild(
+          overlay.make("span", "cactus-break", typeof item.text === "string" ? item.text : "")
+        );
+        list.appendChild(row);
+      });
+      // Neueste Nachricht sichtbar halten.
+      list.scrollTop = list.scrollHeight;
+    }
+  </script>
+</body>
+</html>

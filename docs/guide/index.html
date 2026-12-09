@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CactusStreamBot Guide</title>
+<meta name="description" content="Interactive setup guide for CactusStreamBot V3: checklist, copy buttons and one-step fixes.">
+<style>
+  :root {
+    --bg: #f4efe6; --surface: #fffaf1; --surface-2: #efe7d8; --text: #2b2433; --muted: #5f566b;
+    --accent: #6f568a; --accent-text: #ffffff; --ok: #2f7d4f; --warn: #a65f00; --border: #d9cfbd;
+    --code-bg: #2b2433; --code-text: #f4efe6; --focus: #1b6ef3; --shadow: 0 2px 10px rgb(60 40 80 / 10%);
+  }
+  :root:not([data-theme="light"]) { color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1424; --surface: #161d33; --surface-2: #1d2742; --text: #e8ecf8; --muted: #a7b0cc;
+      --accent: #9a8cff; --accent-text: #0f1424; --ok: #6fd69a; --warn: #f0b45a; --border: #2a3558;
+      --code-bg: #0a0e1a; --code-text: #e8ecf8; --focus: #7fb0ff; --shadow: 0 2px 12px rgb(0 0 0 / 35%);
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0f1424; --surface: #161d33; --surface-2: #1d2742; --text: #e8ecf8; --muted: #a7b0cc;
+    --accent: #9a8cff; --accent-text: #0f1424; --ok: #6fd69a; --warn: #f0b45a; --border: #2a3558;
+    --code-bg: #0a0e1a; --code-text: #e8ecf8; --focus: #7fb0ff; --shadow: 0 2px 12px rgb(0 0 0 / 35%);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  a { color: var(--accent); }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+  .bar { position: sticky; top: 0; z-index: 10; background: var(--surface); border-bottom: 1px solid var(--border); box-shadow: var(--shadow); }
+  .bar-inner { max-width: 1120px; margin: 0 auto; padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+  .brand { font-weight: 800; font-size: 1.1rem; display: flex; align-items: center; gap: 8px; margin-right: auto; }
+  .progress { flex: 1 1 220px; min-width: 180px; }
+  .progress-label { font-size: .85rem; color: var(--muted); display: flex; justify-content: space-between; }
+  .progress-track { height: 8px; background: var(--surface-2); border-radius: 99px; overflow: hidden; border: 1px solid var(--border); }
+  .progress-fill { height: 100%; width: 0; background: var(--ok); transition: width .3s; }
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .seg button { border: 0; background: var(--surface); color: var(--text); padding: 6px 12px; font: inherit; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); font-weight: 700; }
+  .layout { max-width: 1120px; margin: 0 auto; padding: 20px 16px 80px; display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 28px; }
+  nav.steps { position: sticky; top: 92px; align-self: start; }
+  nav.steps ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  nav.steps a { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 10px; text-decoration: none; color: var(--text); }
+  nav.steps a:hover { background: var(--surface-2); }
+  nav.steps .dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border); display: grid; place-items: center; font-size: .75rem; flex: none; }
+  nav.steps a[data-done="true"] .dot { background: var(--ok); border-color: var(--ok); color: var(--bg); }
+  h1 { font-size: clamp(1.7rem, 4vw, 2.4rem); margin: 0 0 6px; line-height: 1.15; }
+  .lead { color: var(--muted); margin: 0 0 20px; max-width: 62ch; }
+  .oneclick { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 0 0 28px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; box-shadow: var(--shadow); }
+  .card h3 { margin: 0 0 4px; font-size: 1rem; }
+  .card p { margin: 0 0 10px; color: var(--muted); font-size: .92rem; }
+  .codebox { display: flex; flex-direction: column; background: var(--code-bg); color: var(--code-text); border-radius: 12px; margin: 10px 0; }
+  .codebox pre { order: 2; margin: 0; padding: 4px 14px 12px; overflow-x: auto; font: .88rem/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  .copy { order: 1; align-self: flex-end; margin: 8px 8px 0; border: 1px solid #ffffff44; background: #ffffff1a; color: var(--code-text); border-radius: 8px; padding: 4px 10px; font: inherit; font-size: .8rem; cursor: pointer; }
+  .copy:hover { background: #ffffff33; }
+  .copy[data-ok="true"] { background: var(--ok); color: #fff; border-color: var(--ok); }
+  section.step { margin: 0 0 22px; padding: 20px; }
+  .step-head { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  .step-head h2 { margin: 0; font-size: 1.3rem; }
+  .step-num { color: var(--accent); font-weight: 800; margin-right: 6px; }
+  .done-toggle { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: .92rem; user-select: none; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); }
+  .done-toggle input { width: 18px; height: 18px; accent-color: var(--ok); }
+  ol.how { padding-left: 1.3rem; margin: 12px 0; display: grid; gap: 6px; }
+  ul.plain { padding-left: 1.2rem; margin: 10px 0; }
+  code.i { background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 1px 6px; font: .88em ui-monospace, Menlo, Consolas, monospace; }
+  details.fix { border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); margin: 8px 0; }
+  details.fix summary { cursor: pointer; padding: 10px 14px; font-weight: 600; list-style: none; display: flex; gap: 8px; align-items: baseline; }
+  details.fix summary::before { content: "▸"; color: var(--accent); }
+  details.fix[open] summary::before { content: "▾"; }
+  details.fix .body { padding: 0 14px 12px; }
+  .tag { margin-left: auto; font-size: .72rem; color: var(--muted); border: 1px solid var(--border); border-radius: 99px; padding: 0 8px; font-weight: 500; }
+  .finder { margin: 0 0 24px; }
+  .finder input { width: 100%; padding: 12px 14px; font: inherit; border-radius: 12px; border: 2px solid var(--border); background: var(--surface); color: var(--text); }
+  .finder input:focus { border-color: var(--accent); outline: none; }
+  .finder .hint { color: var(--muted); font-size: .88rem; margin: 6px 2px 10px; }
+  .empty { color: var(--muted); padding: 8px 2px; }
+  mark { background: #ffd54a66; color: inherit; border-radius: 3px; }
+  .jump { font-size: .85rem; margin-top: 6px; display: inline-block; }
+  .skip { position: absolute; left: 8px; top: -60px; z-index: 20; background: var(--accent); color: var(--accent-text); padding: 8px 14px; border-radius: 8px; font-weight: 700; }
+  .skip:focus { top: 8px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  footer { margin-top: 36px; color: var(--muted); font-size: .88rem; }
+  main, nav.steps { min-width: 0; }
+  li, p, summary, h2, h3 { overflow-wrap: anywhere; }
+  .codebox { min-width: 0; max-width: 100%; }
+  @media (max-width: 820px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    nav.steps { position: static; }
+    nav.steps ol { grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); }
+    nav.steps a { padding: 6px 8px; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main" id="skip">Skip to content</a>
+<header class="bar">
+  <div class="bar-inner">
+    <div class="brand"><span aria-hidden="true">🌵</span> <span id="brand">CactusStreamBot Guide</span></div>
+    <div class="progress" aria-live="polite">
+      <div class="progress-label"><span id="progress-text"></span><span id="progress-pct"></span></div>
+      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+    <div class="seg" role="group" aria-label="Language" id="lang-seg">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="de" aria-pressed="false">DE</button>
+    </div>
+    <div class="seg" role="group" aria-label="Theme" id="theme-seg">
+      <button type="button" data-theme-set="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-set="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-set="dark" aria-pressed="false">Dark</button>
+    </div>
+  </div>
+</header>
+<div class="layout">
+  <nav class="steps" id="nav" aria-label="Steps"><ol id="nav-list"></ol></nav>
+  <main id="main" tabindex="-1">
+    <h1 id="title"></h1>
+    <p class="lead" id="lead"></p>
+    <div class="finder card">
+      <label for="finder-input" style="font-weight:700" id="finder-label"></label>
+      <input id="finder-input" type="search" autocomplete="off" spellcheck="false">
+      <p class="hint" id="finder-hint"></p>
+      <div id="finder-results" aria-live="polite"></div>
+    </div>
+    <h2 id="oneclick-title" style="margin:0 0 10px"></h2>
+    <div class="oneclick" id="oneclick"></div>
+    <div id="steps"></div>
+    <footer id="footer"></footer>
+  </main>
+</div>
+<script>
+"use strict";
+/* Inhalt: zwei Sprachen. Blöcke: {p}, {code}, {ol}, {ul}; Fixes: {q, a, tags}. Alles statischer Text, kein HTML. */
+var CONTENT = {
+  en: {
+    brand: "CactusStreamBot Guide", skip: "Skip to content",
+    title: "Set up CactusStreamBot in minutes",
+    lead: "Tick off each step as you go, copy the commands with one click, and use the finder if something does not work. Your progress is saved in this browser only.",
+    progress: function (d, n) { return d + " of " + n + " steps done"; },
+    finderLabel: "What is stuck?", finderPlaceholder: "Type a word, for example: obs, token, sound, overlay",
+    finderHint: "Searches all one-step fixes in this guide.", finderNone: "No fix found. Try another word, or open the log folder (Settings, Support & about).",
+    oneTitle: "One-step things", copy: "Copy", copied: "Copied", done: "Done", fixesTitle: "If it does not work", jump: "Go to step",
+    footer: "Back to the README: ../../README.md · Written for CactusStreamBot V3 (alpha). This page works offline and sends nothing anywhere.",
+    one: [
+      { t: "Start the app", d: "Easiest: download it from the Releases page. To build it yourself, get the code, install and run.", code: "git clone https://github.com/Avacon00/CactusStreamBot-V3.git\ncd CactusStreamBot-V3\nnpm ci\nnpm run tauri dev" },
+      { t: "Linux libraries", d: "Fixes most build errors on Debian and Ubuntu.", code: "sudo apt install libwebkit2gtk-4.1-dev libayatana-appindicator3-dev libxdo-dev libssl-dev librsvg2-dev" },
+      { t: "Voice on Linux", d: "Installs the local text-to-speech voice.", code: "sudo apt install espeak-ng" },
+      { t: "See what is going on", d: "Start with detailed logs.", code: "RUST_LOG=info npm run tauri dev" },
+      { t: "Stream Deck plugin", d: "Build the plugin, then install the folder.", code: "npm run build --workspace=@cactus/streamdeck" },
+      { t: "OpenDeck on Linux", d: "Link the plugin folder, then restart OpenDeck.", code: "ln -s \"$PWD/integrations/streamdeck/com.cactusstreambot.deck.sdPlugin\" ~/.config/opendeck/plugins/" }
+    ],
+    steps: [
+      { id: "start", t: "Start the app", intro: "The setup wizard opens on the first start. “Continue setup later” remembers where you stopped.",
+        blocks: [{ ol: ["Install Node.js 22.22 or newer and Rust 1.90 or newer.", "Run the commands from “Start the app” above.", "Walk through the wizard. You can skip any part."] }],
+        fixes: [
+          { q: "A library is missing when building on Linux", a: "Install the Tauri libraries from the card “Linux libraries”.", tags: "build cargo linux webkit libwebkit missing" },
+          { q: "npm ci complains about the Node version", a: "Install Node.js 22.22 or newer.", tags: "node npm version engine" },
+          { q: "The window opens but stays white", a: "Start with RUST_LOG=info and read the terminal. The log folder is under Settings, Support & about, Logs, Open.", tags: "white blank empty window log" }
+        ] },
+      { id: "twitch", t: "Connect Twitch", intro: "Two ways: a device code (simplest) or a token from twitchtokengenerator.com.",
+        blocks: [
+          { p: "Device code: in the wizard choose Twitch, press “Request device code”, open the page, enter the code and approve." },
+          { p: "Token import: Settings, Accounts & platforms, Manual token import. Paste access token, refresh token and optionally the client ID, choose where the token comes from, then press “Verify token & connect”." },
+          { p: "Tokens from the generator last about four hours. The app renews them; the token pill on the dashboard shows the time left." }
+        ],
+        fixes: [
+          { q: "“Twitch chat login failed”", a: "The token is wrong or expired. Create a new one and import it again.", tags: "twitch login token expired failed chat" },
+          { q: "Chat works but alerts never arrive", a: "A scope is missing. Create a new token with all scopes. For !followage add moderator:read:followers, for polls channel:manage:polls, for predictions channel:manage:predictions.", tags: "alerts scope eventsub followage polls predictions" },
+          { q: "Two bots answer in chat", a: "Close the old CactusStreamBot (V2) before using V3.", tags: "twice double v2 duplicate bot" },
+          { q: "“No refresh token stored”", a: "Import the token again and paste the refresh token as well.", tags: "refresh token pill expire" }
+        ] },
+      { id: "obs", t: "Connect OBS", intro: "OBS 28 or newer has the WebSocket server built in.",
+        blocks: [{ ol: ["In OBS: Tools, WebSocket Server Settings, enable the server (port 4455, password optional).", "In the app: Settings, OBS. Host 127.0.0.1, port 4455, password if set.", "Press “Connect to OBS now”. Switch on “Connect to OBS at startup” if you like."] }],
+        fixes: [
+          { q: "Connection refused", a: "Is OBS running and the WebSocket server enabled? Version 28 or newer is required.", tags: "obs connect refused websocket" },
+          { q: "Works with 127.0.0.1 but not with localhost or an IP", a: "Use exactly 127.0.0.1. OBS on another PC is not supported yet.", tags: "obs localhost ip lan host" },
+          { q: "Wrong password", a: "Copy the password from OBS and save it again under Settings, OBS.", tags: "obs password auth" },
+          { q: "“create a scene in OBS first”", a: "Create at least one scene in OBS.", tags: "obs scene" }
+        ] },
+      { id: "overlays", t: "Add overlays to OBS", intro: "20 browser sources. One click sets them up, or copy and paste.",
+        blocks: [
+          { p: "One click: connect OBS, open Overlay, choose a source and press “Set up in OBS”." },
+          { p: "By hand: choose a source, press “Copy OBS setup”, add a Browser Source in OBS and paste name, size and URL." },
+          { p: "Pick a look with “Change” next to Theme. Accent, scale, position and duration change the URL by themselves." },
+          { ul: ["Alerts and Music: tick “Control audio via OBS” in the browser source properties.", "Music: turn “Shutdown source when not visible” off and keep it off your VOD audio track."] }
+        ],
+        fixes: [
+          { q: "Nothing appears in OBS", a: "Is the gateway running? The Overlay page shows “Local gateway active” in the top right.", tags: "overlay obs empty gateway nothing" },
+          { q: "It worked, after a restart it does not", a: "Press “Set up in OBS” again. The app replaces outdated URLs.", tags: "overlay restart url stale pairing" },
+          { q: "I generated a new URL", a: "Paste the new URL into the browser source. The old one stops working on purpose.", tags: "overlay url token new leaked" },
+          { q: "No sound from alerts", a: "Tick “Control audio via OBS” and check the OBS mixer.", tags: "alerts sound audio mixer" },
+          { q: "The preview is empty but OBS works", a: "The preview is off while Streamer mode is on. Turn it off in the sidebar.", tags: "preview streamer mode empty" }
+        ] },
+      { id: "commands", t: "Commands and timers", intro: "Open Chat commands and press “Create chat command”.",
+        blocks: [
+          { ul: ["{user} the viewer, {touser} first word after the command, {random} 1 to 100, {followage} how long they follow.", "{uptime}, {game}, {title}, {viewers} live info. {points}, {count}, {text} points, counter, text after the command.", "Ready: !uptime, !followage, !lurk, !points, !top, !coinflip, !quote (mods: !quote add text)."] },
+          { p: "Try a command first in the Chat command simulator. Nothing is sent." },
+          { p: "Own flows: open Actions, press New action, pick a trigger (chat command, Twitch event, timer, manual), add steps (chat, sound, alert, OBS scene, voice, counter, wait, Discord). Test runs the chain for real; the Log shows every step." }
+        ],
+        fixes: [
+          { q: "{followage} stays empty", a: "The token needs the scope moderator:read:followers. Import a new token.", tags: "followage scope variable follow" },
+          { q: "A timer never posts", a: "Timers need the stream to be live (unless you turn that off) and the minimum chat messages to be reached.", tags: "timer live messages interval" }
+        ] },
+      { id: "moderation", t: "Protect your chat", intro: "Filters, an escalation ladder and !permit.",
+        blocks: [
+          { ul: ["Moderation: switch on the filters you want (words, links, caps, repeats, emote spam, symbols, length).", "Escalation card: each violation moves a viewer up: delete, 1 minute, 10 minutes, 1 hour.", "!permit name: a moderator lets one viewer post links for 60 seconds."] },
+          { p: "Test safely: open Test on the Moderation page and type a message such as https://twitch.tv/test. Nothing is sent to Twitch." }
+        ],
+        fixes: [
+          { q: "A rule never reacts", a: "Mods and the broadcaster are exempt. Test with a normal viewer account or in the Test tab.", tags: "moderation rule exempt test" },
+          { q: "The log shows failed actions", a: "The token lacks moderation scopes. Create a new token with them.", tags: "moderation failed scope log" },
+          { q: "Too many deletions", a: "Raise the limits, or switch the escalation ladder on so single slips stay mild.", tags: "moderation strict limits escalation" }
+        ] },
+      { id: "sound", t: "Sound: soundboard, voice, songs", intro: "Soundboard, text-to-speech and YouTube song requests.",
+        blocks: [
+          { p: "Soundboard: add MP3, WAV or FLAC files and link a sound to a channel point reward." },
+          { p: "Voice: Settings, TTS. Choose a provider. For OBS, set up the “Cactus” audio source on the Overlay page and switch on OBS routing under Settings, Audio. Viewers use !tts text." },
+          { p: "Songs: Settings, Song requests, playback OBS. Set up the “Music” source on the Overlay page. Viewers use !sr YouTube-link." }
+        ],
+        fixes: [
+          { q: "The voice is silent on Linux", a: "Install espeak-ng (card “Voice on Linux”).", tags: "tts voice linux espeak silent" },
+          { q: "“audio overlay pairing failed”", a: "Start the gateway on the Overlay page and set up the audio source again.", tags: "tts audio pairing gateway" },
+          { q: "Web voices fail on the OBS route", a: "Web voices cannot be sent to OBS. Choose another provider.", tags: "tts webspeech obs provider" },
+          { q: "Music is on the VOD track", a: "Move the Music source to its own track in Advanced Audio Properties.", tags: "music vod track audio" }
+        ] },
+      { id: "deck", t: "Stream Deck and OpenDeck", intro: "Clip, marker, shoutout, sound and scene on a button.",
+        blocks: [{ ol: ["Build the plugin (card “Stream Deck plugin”) and install the whole folder integrations/streamdeck/com.cactusstreambot.deck.sdPlugin.", "On Linux with OpenDeck use the “OpenDeck on Linux” card; OpenDeck needs Node 20 or newer.", "In the app: Settings, Local control & devices, choose your deck, press “Pair now”.", "Enter the shown code including the port (for example ABCD-EFGH:18455) in the key’s property inspector within five minutes."] }],
+        fixes: [
+          { q: "The deck says “Paired, but the plugin does not respond”", a: "The plugin sent no heartbeat for 60 seconds. Check that OpenDeck or the Stream Deck software runs and the plugin is loaded. If that does not help, press “Repair Stream Deck” and pair again.", tags: "deck offline heartbeat opendeck stream deck plugin respond repair" },
+          { q: "Pairing code rejected", a: "Enter the whole code with the port suffix within five minutes. After five wrong tries create a new code.", tags: "deck pairing code port" }
+        ] },
+      { id: "backup", t: "Backup and security", intro: "Two minutes that save you later.",
+        blocks: [{ ul: ["Settings, Backup creates a backup. A backup with logins needs a password of at least 12 characters.", "Settings, App security sets an app password that encrypts your logins on disk.", "Only backups signed by this installation are restored in full. Backups without a signature or with an older one bring back content and appearance only: logins, channel, addresses, permissions and moderation rules stay as they are."] }],
+        fixes: [
+          { q: "I forgot the app password", a: "It cannot be recovered. Restore a backup that includes logins, or sign in to your accounts again.", tags: "password forgot security lock" },
+          { q: "Where are the logs?", a: "Settings, Support & about, then Open next to Logs.", tags: "logs folder support" }
+        ] },
+      { id: "updates", t: "Updates", intro: "Check for a new version, only when you press the button.",
+        blocks: [{ ul: ["Settings, Help & diagnostics, Updates: press Check for updates. The app fetches nothing at startup.", "If a new version is found, confirm the install (make a backup first), then restart.", "A .deb installation cannot replace itself: download the new package from the releases page."] }],
+        fixes: [
+          { q: "It says there is no published version yet", a: "Nothing has been released yet, or the repository is not public. Install new versions by hand from the releases page.", tags: "update no release version public" },
+          { q: "The update signature is invalid", a: "The package was not signed with the key built into this app, so it was not installed. Download the package by hand from the official releases page.", tags: "update signature invalid" }
+        ] },
+      { id: "phone", t: "Phone remote", intro: "Trigger a sound, clip or marker from your phone.",
+        blocks: [{ ul: ["Settings, Local control, Phone remote: switch on what the phone may do (all off by default), check the address, press Turn on.", "Press Pair a phone and scan the QR code with the phone camera, or open the address and type the code.", "The connection is not encrypted: only use it on your own Wi-Fi. It is off after every app start.", "End or End all signs devices out. Scenes and Actions cannot be started from the phone."] }],
+        fixes: [
+          { q: "The phone cannot open the page", a: "Phone and PC must be on the same Wi-Fi, and the PC firewall must allow the app on ports 18485 to 18494. Check the address shown in the app.", tags: "phone remote handy wifi firewall qr" },
+          { q: "Pairing says the code is invalid", a: "Codes work once and for five minutes, and only five wrong tries are allowed. Press Pair a phone again for a new code.", tags: "phone pairing code invalid expired" }
+        ] },
+      { id: "shortcuts", t: "Keyboard shortcuts", intro: "Get anywhere without the mouse.",
+        blocks: [{ ul: ["Press Ctrl+K (Cmd+K on Mac) to open the command palette, type, and press Enter.", "Ctrl/Cmd+1 to 9 opens the pages, Ctrl/Cmd+, opens settings, press ? for the full list.", "Ctrl/Cmd+Shift+T switches light and dark, Ctrl/Cmd+Shift+L turns streamer mode on or off.", "\"Run action: ...\" in the palette really runs that Action."] }],
+        fixes: [
+          { q: "Ctrl+K does nothing", a: "The shortcuts are off in the setup wizard and while another dialog is open. Close it and try again.", tags: "shortcut palette ctrl k tastenkürzel" }
+        ] },
+      { id: "stats", t: "Statistics", intro: "Look back at your streams.",
+        blocks: [{ ul: ["Open Statistics in the sidebar. Pick 7 days, 30 days or everything stored.", "Each stream shows duration, peak and average viewers, followers, subs, bits, raids and a viewer curve.", "Viewer counts are measured once per minute while a stream runs. Older streams have no curve."] }],
+        fixes: [
+          { q: "A stream shows no viewer data", a: "Viewer counts are only measured while a stream is running with Twitch connected, and only since this feature exists. Older streams stay without a curve.", tags: "statistics stats viewers curve data" }
+        ] }
+    ]
+  },
+  de: {
+    brand: "CactusStreamBot Anleitung", skip: "Zum Inhalt springen",
+    title: "CactusStreamBot in Minuten einrichten",
+    lead: "Hake jeden Schritt ab, kopiere Befehle mit einem Klick und nutze die Suche, wenn etwas nicht klappt. Dein Fortschritt wird nur in diesem Browser gespeichert.",
+    progress: function (d, n) { return d + " von " + n + " Schritten erledigt"; },
+    finderLabel: "Was hakt?", finderPlaceholder: "Ein Wort eintippen, zum Beispiel: obs, token, ton, overlay",
+    finderHint: "Durchsucht alle Ein-Schritt-Fixes dieser Anleitung.", finderNone: "Kein Fix gefunden. Versuch ein anderes Wort oder öffne den Log-Ordner (Einstellungen, Support & Über).",
+    oneTitle: "Ein-Schritt-Sachen", copy: "Kopieren", copied: "Kopiert", done: "Erledigt", fixesTitle: "Wenn es nicht klappt", jump: "Zum Schritt",
+    footer: "Zurück zur README: ../../README.de.md · Geschrieben für CactusStreamBot V3 (Alpha). Diese Seite funktioniert offline und sendet nichts irgendwohin.",
+    one: [
+      { t: "App starten", d: "Am einfachsten: von der Releases-Seite herunterladen. Zum Selbstbauen Code holen, installieren und starten.", code: "git clone https://github.com/Avacon00/CactusStreamBot-V3.git\ncd CactusStreamBot-V3\nnpm ci\nnpm run tauri dev" },
+      { t: "Linux-Bibliotheken", d: "Behebt die meisten Build-Fehler unter Debian und Ubuntu.", code: "sudo apt install libwebkit2gtk-4.1-dev libayatana-appindicator3-dev libxdo-dev libssl-dev librsvg2-dev" },
+      { t: "Stimme unter Linux", d: "Installiert die lokale Sprachausgabe.", code: "sudo apt install espeak-ng" },
+      { t: "Sehen, was los ist", d: "Mit ausführlichen Logs starten.", code: "RUST_LOG=info npm run tauri dev" },
+      { t: "Stream-Deck-Plugin", d: "Plugin bauen, dann den Ordner installieren.", code: "npm run build --workspace=@cactus/streamdeck" },
+      { t: "OpenDeck unter Linux", d: "Plugin-Ordner verlinken, dann OpenDeck neu starten.", code: "ln -s \"$PWD/integrations/streamdeck/com.cactusstreambot.deck.sdPlugin\" ~/.config/opendeck/plugins/" }
+    ],
+    steps: [
+      { id: "start", t: "App starten", intro: "Beim ersten Start öffnet sich der Einrichtungsassistent. „Einrichtung später fortsetzen“ merkt sich, wo du aufgehört hast.",
+        blocks: [{ ol: ["Node.js ab 22.22 und Rust ab 1.90 installieren.", "Die Befehle aus „App starten“ oben ausführen.", "Den Assistenten durchgehen. Jeden Teil darfst du überspringen."] }],
+        fixes: [
+          { q: "Beim Bauen unter Linux fehlt eine Bibliothek", a: "Die Tauri-Bibliotheken aus der Karte „Linux-Bibliotheken“ installieren.", tags: "build cargo linux webkit libwebkit fehlt" },
+          { q: "npm ci meckert über die Node-Version", a: "Node.js ab 22.22 installieren.", tags: "node npm version engine" },
+          { q: "Das Fenster öffnet sich, bleibt aber weiß", a: "Mit RUST_LOG=info starten und das Terminal lesen. Den Log-Ordner findest du unter Einstellungen, Support & Über, Logs, Öffnen.", tags: "weiß leer fenster log" }
+        ] },
+      { id: "twitch", t: "Twitch verbinden", intro: "Zwei Wege: ein Device-Code (am einfachsten) oder ein Token von twitchtokengenerator.com.",
+        blocks: [
+          { p: "Device-Code: Im Assistenten Twitch wählen, „Device-Code anfordern“ drücken, die Seite öffnen, Code eingeben und bestätigen." },
+          { p: "Token-Import: Einstellungen, Konten & Plattformen, Manueller Token-Import. Access-Token, Refresh-Token und optional die Client-ID einfügen, die Herkunft des Tokens wählen, dann „Token prüfen & verbinden“ drücken." },
+          { p: "Token vom Generator halten etwa vier Stunden. Die App erneuert sie; die Token-Anzeige im Dashboard zeigt die Restzeit." }
+        ],
+        fixes: [
+          { q: "„Twitch chat login failed“", a: "Der Token ist falsch oder abgelaufen. Neuen erzeugen und erneut importieren.", tags: "twitch login token abgelaufen fehler chat" },
+          { q: "Chat geht, aber Alerts kommen nie an", a: "Ein Scope fehlt. Neuen Token mit allen Scopes erzeugen. Für !followage moderator:read:followers, für Umfragen channel:manage:polls, für Vorhersagen channel:manage:predictions.", tags: "alerts scope eventsub followage umfragen vorhersagen" },
+          { q: "Zwei Bots antworten im Chat", a: "Den alten CactusStreamBot (V2) schließen, bevor du V3 nutzt.", tags: "doppelt zweimal v2 bot" },
+          { q: "„Kein Refresh-Token gespeichert“", a: "Token erneut importieren und auch den Refresh-Token einfügen.", tags: "refresh token anzeige ablauf" }
+        ] },
+      { id: "obs", t: "OBS verbinden", intro: "OBS 28 oder neuer hat den WebSocket-Server eingebaut.",
+        blocks: [{ ol: ["In OBS: Werkzeuge, WebSocket-Server-Einstellungen, Server aktivieren (Port 4455, Passwort optional).", "In der App: Einstellungen, OBS. Host 127.0.0.1, Port 4455, Passwort falls gesetzt.", "„Jetzt mit OBS verbinden“ drücken. „OBS beim App-Start verbinden“ einschalten, wenn du magst."] }],
+        fixes: [
+          { q: "Verbindung abgelehnt", a: "Läuft OBS und ist der WebSocket-Server an? Version 28 oder neuer ist nötig.", tags: "obs verbinden abgelehnt websocket" },
+          { q: "Mit 127.0.0.1 geht es, mit localhost oder einer IP nicht", a: "Genau 127.0.0.1 verwenden. OBS auf einem anderen PC wird noch nicht unterstützt.", tags: "obs localhost ip lan host" },
+          { q: "Falsches Passwort", a: "Passwort aus OBS kopieren und unter Einstellungen, OBS neu speichern.", tags: "obs passwort auth" },
+          { q: "„create a scene in OBS first“", a: "In OBS mindestens eine Szene anlegen.", tags: "obs szene" }
+        ] },
+      { id: "overlays", t: "Overlays in OBS einfügen", intro: "20 Browserquellen. Ein Klick richtet sie ein, oder per Kopieren und Einfügen.",
+        blocks: [
+          { p: "Ein Klick: OBS verbinden, Overlay öffnen, eine Quelle wählen und „In OBS einrichten“ drücken." },
+          { p: "Von Hand: Quelle wählen, „OBS-Daten kopieren“ drücken, in OBS eine Browserquelle hinzufügen und Name, Größe und URL einfügen." },
+          { p: "Den Look wählst du mit „Ändern“ neben Theme. Akzent, Skalierung, Position und Dauer ändern die URL von selbst." },
+          { ul: ["Alerts und Musik: In den Eigenschaften der Browserquelle „Audio über OBS steuern“ anhaken.", "Musik: „Quelle herunterfahren, wenn nicht sichtbar“ ausschalten und nicht auf die VOD-Tonspur legen."] }
+        ],
+        fixes: [
+          { q: "In OBS erscheint nichts", a: "Läuft der Gateway? Die Overlay-Seite zeigt oben rechts „Lokaler Gateway aktiv“.", tags: "overlay obs leer gateway nichts" },
+          { q: "Es ging, nach einem Neustart nicht mehr", a: "Noch einmal „In OBS einrichten“ drücken. Die App ersetzt veraltete URLs.", tags: "overlay neustart url veraltet kopplung" },
+          { q: "Ich habe eine neue URL erzeugt", a: "Die neue URL in die Browserquelle einfügen. Die alte wird absichtlich ungültig.", tags: "overlay url token neu durchgesickert" },
+          { q: "Kein Ton bei Alerts", a: "„Audio über OBS steuern“ anhaken und den OBS-Mixer prüfen.", tags: "alerts ton audio mixer" },
+          { q: "Die Vorschau ist leer, OBS aber geht", a: "Bei eingeschaltetem Streamer-Modus ist die Vorschau aus. In der Seitenleiste ausschalten.", tags: "vorschau streamer modus leer" }
+        ] },
+      { id: "commands", t: "Befehle und Timer", intro: "Öffne Chat-Befehle und drücke „Chat-Befehl erstellen“.",
+        blocks: [
+          { ul: ["{user} der Zuschauer, {touser} erstes Wort nach dem Befehl, {random} 1 bis 100, {followage} wie lange er folgt.", "{uptime}, {game}, {title}, {viewers} Live-Infos. {points}, {count}, {text} Punkte, Zähler, Text nach dem Befehl.", "Fertig dabei: !uptime, !followage, !lurk, !points, !top, !coinflip, !quote (Mods: !quote add Text)."] },
+          { p: "Probiere einen Befehl zuerst im Chat-Befehl Simulator. Es wird nichts gesendet." },
+          { p: "Eigene Abläufe: Öffne Aktionen, drücke Neue Aktion, wähle einen Auslöser (Chat-Befehl, Twitch-Ereignis, Timer, von Hand) und füge Schritte hinzu (Chat, Sound, Alert, OBS-Szene, Stimme, Zähler, Warten, Discord). Testen führt die Kette wirklich aus; das Protokoll zeigt jeden Schritt." }
+        ],
+        fixes: [
+          { q: "{followage} bleibt leer", a: "Der Token braucht den Scope moderator:read:followers. Neuen Token importieren.", tags: "followage scope variable follow" },
+          { q: "Ein Timer postet nie", a: "Timer brauchen einen Live-Stream (außer du schaltest das aus) und die Mindestzahl an Chat-Nachrichten.", tags: "timer live nachrichten intervall" }
+        ] },
+      { id: "moderation", t: "Chat schützen", intro: "Filter, eine Eskalationsleiter und !permit.",
+        blocks: [
+          { ul: ["Moderation: die gewünschten Filter einschalten (Wörter, Links, Caps, Wiederholungen, Emote-Flut, Symbole, Länge).", "Karte Eskalation: Jeder Verstoß schiebt einen Zuschauer höher: löschen, 1 Minute, 10 Minuten, 1 Stunde.", "!permit Name: Ein Moderator erlaubt einem Zuschauer 60 Sekunden lang Links."] },
+          { p: "Gefahrlos testen: Auf der Moderationsseite Testen öffnen und eine Nachricht wie https://twitch.tv/test tippen. Zu Twitch wird nichts gesendet." }
+        ],
+        fixes: [
+          { q: "Eine Regel reagiert nie", a: "Mods und Streamer sind ausgenommen. Mit einem normalen Zuschauer-Konto oder im Test-Tab prüfen.", tags: "moderation regel ausgenommen test" },
+          { q: "Der Verlauf zeigt fehlgeschlagene Aktionen", a: "Dem Token fehlen Moderations-Scopes. Neuen Token mit ihnen erzeugen.", tags: "moderation fehlgeschlagen scope verlauf" },
+          { q: "Zu viele Löschungen", a: "Grenzwerte erhöhen oder die Eskalationsleiter einschalten, damit einzelne Ausrutscher mild bleiben.", tags: "moderation streng grenzen eskalation" }
+        ] },
+      { id: "sound", t: "Ton: Soundboard, Stimme, Songs", intro: "Soundboard, Sprachausgabe und YouTube-Song-Wünsche.",
+        blocks: [
+          { p: "Soundboard: MP3-, WAV- oder FLAC-Dateien hinzufügen und einen Sound mit einer Kanalpunkte-Belohnung verknüpfen." },
+          { p: "Stimme: Einstellungen, TTS. Einen Anbieter wählen. Für OBS die Audioquelle „Cactus“ auf der Overlay-Seite einrichten und unter Einstellungen, Audio das OBS-Routing einschalten. Zuschauer nutzen !tts Text." },
+          { p: "Songs: Einstellungen, Song-Wünsche, Wiedergabe OBS. Die Quelle „Musik“ auf der Overlay-Seite einrichten. Zuschauer nutzen !sr YouTube-Link." }
+        ],
+        fixes: [
+          { q: "Die Stimme ist unter Linux stumm", a: "espeak-ng installieren (Karte „Stimme unter Linux“).", tags: "tts stimme linux espeak stumm" },
+          { q: "„audio overlay pairing failed“", a: "Den Gateway auf der Overlay-Seite starten und die Audioquelle neu einrichten.", tags: "tts audio kopplung gateway" },
+          { q: "Web-Stimmen scheitern auf dem OBS-Weg", a: "Web-Stimmen lassen sich nicht an OBS senden. Anderen Anbieter wählen.", tags: "tts webspeech obs anbieter" },
+          { q: "Musik liegt auf der VOD-Spur", a: "Die Musikquelle in den Erweiterten Audioeigenschaften auf eine eigene Spur legen.", tags: "musik vod spur audio" }
+        ] },
+      { id: "deck", t: "Stream Deck und OpenDeck", intro: "Clip, Marker, Shoutout, Sound und Szene auf einer Taste.",
+        blocks: [{ ol: ["Das Plugin bauen (Karte „Stream-Deck-Plugin“) und den ganzen Ordner integrations/streamdeck/com.cactusstreambot.deck.sdPlugin installieren.", "Unter Linux mit OpenDeck die Karte „OpenDeck unter Linux“ nutzen; OpenDeck braucht Node 20 oder neuer.", "In der App: Einstellungen, Lokale Steuerung & Geräte, dein Deck wählen, „Jetzt koppeln“ drücken.", "Den angezeigten Code samt Port (zum Beispiel ABCD-EFGH:18455) innerhalb von fünf Minuten im Property Inspector der Taste eingeben."] }],
+        fixes: [
+          { q: "Das Deck sagt „Gekoppelt, aber das Plugin meldet sich nicht“", a: "Das Plugin hat 60 Sekunden lang keinen Herzschlag gesendet. Prüfe, ob OpenDeck oder die Stream-Deck-Software läuft und das Plugin geladen ist. Hilft das nicht, „Stream Deck reparieren“ drücken und neu koppeln.", tags: "deck offline herzschlag opendeck stream deck plugin reparieren" },
+          { q: "Kopplungscode abgelehnt", a: "Den ganzen Code mit Port-Suffix innerhalb von fünf Minuten eingeben. Nach fünf Fehlversuchen einen neuen Code erzeugen.", tags: "deck kopplung code port" }
+        ] },
+      { id: "backup", t: "Backup und Sicherheit", intro: "Zwei Minuten, die dir später helfen.",
+        blocks: [{ ul: ["Einstellungen, Backup erstellt eine Sicherung. Eine Sicherung mit Zugängen braucht ein Passwort mit mindestens 12 Zeichen.", "Einstellungen, App-Sicherheit setzt ein App-Passwort, das deine Zugänge auf der Platte verschlüsselt.", "Vollständig wiederhergestellt werden nur Sicherungen, die diese Installation selbst signiert hat. Sicherungen ohne oder mit älterer Signatur bringen nur Inhalte und Darstellung zurück: Zugänge, Kanal, Adressen, Berechtigungen und Moderationsregeln bleiben, wie sie sind."] }],
+        fixes: [
+          { q: "Ich habe das App-Passwort vergessen", a: "Es lässt sich nicht wiederherstellen. Eine Sicherung mit Zugängen zurückspielen oder die Konten neu verbinden.", tags: "passwort vergessen sicherheit sperre" },
+          { q: "Wo sind die Logs?", a: "Einstellungen, Support & Über, dann Öffnen neben Logs.", tags: "logs ordner support" }
+        ] },
+      { id: "updates", t: "Updates", intro: "Nach einer neuen Version suchen, nur auf Knopfdruck.",
+        blocks: [{ ul: ["Einstellungen, Hilfe & Diagnose, Updates: Nach Updates suchen drücken. Beim Start ruft die App nichts ab.", "Wird eine neue Version gefunden, bestätigst du die Installation (vorher ein Backup machen) und startest neu.", "Eine .deb-Installation kann sich nicht selbst ersetzen: lade das neue Paket von der Releases-Seite herunter."] }],
+        fixes: [
+          { q: "Es heißt, es gibt noch keine veröffentlichte Version", a: "Es wurde noch nichts veröffentlicht, oder das Repository ist nicht öffentlich. Installiere neue Versionen von Hand von der Releases-Seite.", tags: "update keine version veröffentlicht öffentlich" },
+          { q: "Die Update-Signatur ist ungültig", a: "Das Paket wurde nicht mit dem in der App eingebauten Schlüssel signiert und deshalb nicht installiert. Lade das Paket von Hand von der offiziellen Releases-Seite herunter.", tags: "update signatur ungültig" }
+        ] },
+      { id: "phone", t: "Handy-Fernsteuerung", intro: "Sound, Clip oder Marker vom Handy auslösen.",
+        blocks: [{ ul: ["Einstellungen, Lokale Steuerung, Handy-Fernsteuerung: einschalten, was das Handy darf (alles standardmäßig aus), Adresse prüfen, Einschalten drücken.", "Handy koppeln drücken und den QR-Code mit der Handy-Kamera scannen, oder die Adresse öffnen und den Code tippen.", "Die Verbindung ist nicht verschlüsselt: nur im eigenen WLAN nutzen. Nach jedem App-Start ist sie aus.", "Beenden oder Alle beenden meldet Geräte ab. Szenen und Aktionen lassen sich vom Handy aus nicht starten."] }],
+        fixes: [
+          { q: "Das Handy kann die Seite nicht öffnen", a: "Handy und PC müssen im selben WLAN sein, und die PC-Firewall muss die App auf den Ports 18485 bis 18494 zulassen. Prüfe die in der App angezeigte Adresse.", tags: "handy fernsteuerung wlan firewall qr" },
+          { q: "Beim Koppeln heißt es, der Code sei ungültig", a: "Codes gelten einmal und fünf Minuten, und es sind nur fünf Fehlversuche erlaubt. Drücke noch einmal Handy koppeln für einen neuen Code.", tags: "handy kopplung code ungültig abgelaufen" }
+        ] },
+      { id: "shortcuts", t: "Tastenkürzel", intro: "Überall hin, ohne die Maus.",
+        blocks: [{ ul: ["Drücke Strg+K (auf dem Mac Cmd+K), um die Befehlspalette zu öffnen, tippe und drücke Enter.", "Strg/Cmd+1 bis 9 öffnet die Seiten, Strg/Cmd+, die Einstellungen, ? zeigt die ganze Liste.", "Strg/Cmd+Umschalt+T wechselt Hell und Dunkel, Strg/Cmd+Umschalt+L schaltet den Streamer-Modus.", "„Aktion ausführen: ...“ in der Palette führt die Aktion wirklich aus."] }],
+        fixes: [
+          { q: "Strg+K macht nichts", a: "Die Kürzel sind im Einrichtungsassistenten und bei offenem Dialog aus. Dialog schließen und noch einmal versuchen.", tags: "kürzel palette strg k shortcut" }
+        ] },
+      { id: "stats", t: "Statistik", intro: "Auf deine Streams zurückschauen.",
+        blocks: [{ ul: ["Öffne Statistik in der Seitenleiste. Wähle 7 Tage, 30 Tage oder alles Gespeicherte.", "Jeder Stream zeigt Dauer, Spitze und Durchschnitt der Zuschauer, Follower, Abos, Bits, Raids und eine Zuschauer-Kurve.", "Zuschauerzahlen werden einmal pro Minute gemessen, solange ein Stream läuft. Ältere Streams haben keine Kurve."] }],
+        fixes: [
+          { q: "Ein Stream zeigt keine Zuschauerdaten", a: "Zuschauerzahlen werden nur gemessen, solange ein Stream mit verbundenem Twitch läuft, und erst seit es diese Funktion gibt. Ältere Streams bleiben ohne Kurve.", tags: "statistik zuschauer kurve daten" }
+        ] }
+    ]
+  }
+};
+
+var STORE_KEY = "cactus-guide-v1";
+var state = { lang: "en", theme: "auto", done: {} };
+var $ = function (id) { return document.getElementById(id); };
+
+function load() {
+  try {
+    var raw = window.localStorage.getItem(STORE_KEY);
+    if (raw) {
+      var parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") {
+        if (parsed.lang === "de" || parsed.lang === "en") state.lang = parsed.lang;
+        if (["auto", "light", "dark"].indexOf(parsed.theme) !== -1) state.theme = parsed.theme;
+        if (parsed.done && typeof parsed.done === "object") state.done = parsed.done;
+        return;
+      }
+    }
+  } catch (e) { /* Speicher gesperrt: ohne Fortschritt weiterarbeiten */ }
+  if ((navigator.language || "").toLowerCase().indexOf("de") === 0) state.lang = "de";
+}
+function save() { try { window.localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* ignorieren */ } }
+
+function el(tag, attrs, kids) {
+  var node = document.createElement(tag);
+  Object.keys(attrs || {}).forEach(function (k) {
+    if (k === "text") node.textContent = attrs[k];
+    else if (k === "class") node.className = attrs[k];
+    else node.setAttribute(k, attrs[k]);
+  });
+  (kids || []).forEach(function (kid) { if (kid) node.appendChild(kid); });
+  return node;
+}
+
+/* Text mit `Code` zwischen Gravis-Zeichen ist nicht nötig: Befehle stehen in Codeboxen. {…}-Variablen bleiben Text. */
+function codeBox(code, c) {
+  var btn = el("button", { type: "button", class: "copy", text: c.copy });
+  btn.addEventListener("click", function () {
+    function ok() {
+      btn.textContent = c.copied; btn.setAttribute("data-ok", "true");
+      setTimeout(function () { btn.textContent = c.copy; btn.removeAttribute("data-ok"); }, 1600);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(ok, function () { fallbackCopy(code); ok(); });
+    } else { fallbackCopy(code); ok(); }
+  });
+  return el("div", { class: "codebox" }, [el("pre", {}, [el("code", { text: code })]), btn]);
+}
+function fallbackCopy(text) {
+  var ta = el("textarea", { class: "sr", "aria-hidden": "true" });
+  ta.value = text; document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); } catch (e) { /* ignorieren */ }
+  document.body.removeChild(ta);
+}
+
+function render() {
+  var c = CONTENT[state.lang];
+  document.documentElement.lang = state.lang;
+  document.title = c.brand;
+  $("brand").textContent = c.brand; $("skip").textContent = c.skip;
+  $("title").textContent = c.title; $("lead").textContent = c.lead;
+  $("finder-label").textContent = c.finderLabel; $("finder-hint").textContent = c.finderHint;
+  $("finder-input").setAttribute("placeholder", c.finderPlaceholder);
+  $("oneclick-title").textContent = c.oneTitle; $("footer").textContent = c.footer;
+
+  // Umschalter
+  Array.prototype.forEach.call(document.querySelectorAll("[data-lang]"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-lang") === state.lang)); });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-theme-set]"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-theme-set") === state.theme)); });
+  if (state.theme === "auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", state.theme);
+
+  // Ein-Schritt-Karten
+  var one = $("oneclick"); one.textContent = "";
+  c.one.forEach(function (card) {
+    one.appendChild(el("div", { class: "card" }, [el("h3", { text: card.t }), el("p", { text: card.d }), codeBox(card.code, c)]));
+  });
+
+  // Schritte
+  var steps = $("steps"); steps.textContent = "";
+  var navList = $("nav-list"); navList.textContent = "";
+  c.steps.forEach(function (s, i) {
+    var isDone = state.done[s.id] === true;
+    var link = el("a", { href: "#step-" + s.id, "data-done": String(isDone) }, [el("span", { class: "dot", "aria-hidden": "true", text: isDone ? "✓" : String(i + 1) }), el("span", { text: s.t })]);
+    navList.appendChild(el("li", {}, [link]));
+
+    var cb = el("input", { type: "checkbox", id: "done-" + s.id });
+    cb.checked = isDone;
+    cb.addEventListener("change", function () { state.done[s.id] = cb.checked; save(); render(); var again = $("done-" + s.id); if (again) again.focus(); });
+    var toggle = el("label", { class: "done-toggle", for: "done-" + s.id }, [cb, el("span", { text: c.done })]);
+
+    var body = [el("div", { class: "step-head" }, [el("h2", {}, [el("span", { class: "step-num", text: String(i + 1) + "." }), document.createTextNode(s.t)]), toggle]), el("p", { class: "lead", text: s.intro })];
+    s.blocks.forEach(function (b) {
+      if (b.p) body.push(el("p", { text: b.p }));
+      if (b.ol) body.push(el("ol", { class: "how" }, b.ol.map(function (t) { return el("li", { text: t }); })));
+      if (b.ul) body.push(el("ul", { class: "plain" }, b.ul.map(function (t) { return el("li", { text: t }); })));
+    });
+    if (s.fixes.length) {
+      body.push(el("h3", { text: c.fixesTitle, style: "margin:16px 0 4px;font-size:1rem" }));
+      s.fixes.forEach(function (f) { body.push(fixItem(f, s, c)); });
+    }
+    steps.appendChild(el("section", { class: "card step", id: "step-" + s.id, "aria-labelledby": "h-" + s.id }, body));
+    steps.lastChild.querySelector("h2").id = "h-" + s.id;
+  });
+
+  // Fortschritt
+  var total = c.steps.length;
+  var done = c.steps.filter(function (s) { return state.done[s.id] === true; }).length;
+  var pct = Math.round((done / total) * 100);
+  $("progress-text").textContent = c.progress(done, total);
+  $("progress-pct").textContent = pct + "%";
+  $("progress-fill").style.width = pct + "%";
+  $("progress-bar").setAttribute("aria-valuenow", String(pct));
+  runFinder();
+}
+
+function fixItem(f, step, c) {
+  return el("details", { class: "fix" }, [
+    el("summary", {}, [el("span", { text: f.q })]),
+    el("div", { class: "body" }, [el("p", { text: f.a, style: "margin:0" })])
+  ]);
+}
+
+function highlight(node, term) {
+  var text = node.textContent; node.textContent = "";
+  var low = text.toLowerCase(), idx = low.indexOf(term);
+  if (!term || idx === -1) { node.textContent = text; return; }
+  node.appendChild(document.createTextNode(text.slice(0, idx)));
+  node.appendChild(el("mark", { text: text.slice(idx, idx + term.length) }));
+  node.appendChild(document.createTextNode(text.slice(idx + term.length)));
+}
+
+function runFinder() {
+  var c = CONTENT[state.lang];
+  var term = $("finder-input").value.trim().toLowerCase();
+  var out = $("finder-results"); out.textContent = "";
+  if (term.length < 2) return;
+  var hits = 0;
+  c.steps.forEach(function (s, i) {
+    s.fixes.forEach(function (f) {
+      var hay = (f.q + " " + f.a + " " + f.tags).toLowerCase();
+      if (hay.indexOf(term) === -1) return;
+      hits += 1;
+      var q = el("strong", { text: f.q }); highlight(q, term);
+      var a = el("p", { text: f.a, style: "margin:4px 0 0" }); highlight(a, term);
+      var jump = el("a", { class: "jump", href: "#step-" + s.id, text: c.jump + " " + (i + 1) + ": " + s.t });
+      out.appendChild(el("div", { class: "card", style: "margin:8px 0;box-shadow:none" }, [q, a, jump]));
+    });
+  });
+  if (hits === 0) out.appendChild(el("p", { class: "empty", text: c.finderNone }));
+}
+
+document.addEventListener("click", function (e) {
+  var t = e.target;
+  if (!(t instanceof Element)) return;
+  var lang = t.getAttribute("data-lang"), theme = t.getAttribute("data-theme-set");
+  if (lang) { state.lang = lang; save(); render(); }
+  if (theme) { state.theme = theme; save(); render(); }
+});
+$("finder-input").addEventListener("input", runFinder);
+
+load();
+render();
+</script>
+</body>
+</html>

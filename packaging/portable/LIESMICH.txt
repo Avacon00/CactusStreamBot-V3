@@ -1,0 +1,34 @@
+CactusStreamBot - portable Version (ohne Installation)
+
+SO GEHT'S
+1. Das ganze ZIP entpacken (Rechtsklick -> "Alle extrahieren"), zum Beispiel nach "Dokumente".
+2. CactusStreamBot.exe starten. Beim ersten Mal öffnet sich der Einrichtungsassistent.
+   Warnt Windows ("Der Computer wurde durch Windows geschützt"): "Weitere Informationen" ->
+   "Trotzdem ausführen". Das Programm ist nicht signiert.
+
+VORAUSSETZUNG
+Microsoft Edge WebView2. In Windows 11 und auf den meisten Windows-10-Rechnern schon vorhanden.
+Fehlt es: https://developer.microsoft.com/microsoft-edge/webview2/
+
+DEINE DATEN
+Alles liegt im Unterordner "data" neben der Programmdatei: Einstellungen, Zugänge, Befehle,
+Sounds, Sicherungen und Protokolle. Verschiebst du den Ordner, zieht alles mit um.
+
+WICHTIG: Gib den Ordner nie mit "data" weiter, darin stecken deine Zugänge.
+Schütze sie in der App mit einem App-Passwort.
+
+NEUE VERSION
+App beenden und das neue ZIP über den alten Ordner entpacken. "data" bleibt erhalten.
+
+ENTFERNEN
+Zuerst den Autostart in der App ausschalten (falls benutzt), dann den Ordner löschen.
+
+GUT ZU WISSEN
+- Nur eine CactusStreamBot-Version gleichzeitig starten. Läuft schon eine, holt ein zweiter Start
+  nur deren Fenster nach vorn.
+- Autostart ist wählbar (Einstellungen, Darstellung). Der Eintrag zeigt auf diesen Ordner und wird bei jedem
+  Start nachgezogen. Schalte ihn aus, bevor du den Ordner löschst.
+- Sprachausgabe: Voreingestellt sind die Windows-Stimmen. Sie laufen über den PC-Ton,
+  nicht über die OBS-Quelle "Cactus".
+- Das Stream-Deck-Plugin liegt im Ordner "streamdeck"; die Anleitung steht in der App unter
+  Einstellungen -> "Cactus Local Control / Deck-Geräte".

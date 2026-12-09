@@ -1,0 +1,18 @@
+{
+  "name": "@cactus/streamdeck",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "build": "node build.mjs",
+    "test": "node --test --experimental-test-isolation=none src/client.test.mjs src/start.test.mjs",
+    "verify": "npm run typecheck && npm test && npm run build"
+  },
+  "dependencies": {
+    "@elgato/streamdeck": "^3.0.7"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

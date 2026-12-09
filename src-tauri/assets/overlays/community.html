@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Community — CactusStreamBot</title>
+  <link rel="stylesheet" href="/shared/cactus-overlay.css" />
+  <script src="/shared/cactus-overlay.js" defer></script>
+</head>
+<body>
+  <span id="cactus-status" class="cactus-status"></span>
+  <span id="cactus-params" class="cactus-params"></span>
+  <main class="cactus-card" hidden>
+    <h1 class="cactus-title">Community</h1>
+    <ul id="feed" class="cactus-list"></ul>
+    <p id="empty" class="cactus-muted">No community activity yet</p>
+  </main>
+  <script>
+    // Inline-Listener läuft VOR dem Boot-Listener des Shared-Skripts (§4.8).
+    document.addEventListener("DOMContentLoaded", function () {
+      // ?mode=compact blendet die Zeitstempel aus (dichte Liste für kleine
+      // Browserquellen); ?duration=… begrenzt, wie lange ein Eintrag als neu
+      // hervorgehoben bleibt. Beides geprüft in shared/cactus-overlay.js.
+      MODE = window.CactusOverlay.params.mode;
+      HIGHLIGHT_MS = Number(window.CactusOverlay.params.duration);
+      window.CactusOverlay.onState = function (data) {
+        render(data || {});
+      };
+    });
+
+    // Letzte 50 Einträge (Feed wächst serverseitig — Overlay zeigt den Kopf).
+    var MAX_ENTRIES = 50;
+    var MODE = "feed";
+    var HIGHLIGHT_MS = 8000;
+
+    function timeText(atMs) {
+      if (typeof atMs !== "number" || !isFinite(atMs)) {
+        return ""; // Ehrlich: ohne gültigen Zeitstempel keine Zeit anzeigen
+      }
+      return new Date(atMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function render(data) {
+      var overlay = window.CactusOverlay;
+      var list = document.getElementById("feed");
+      var empty = document.getElementById("empty");
+      overlay.clear(list);
+      // Neueste zuerst: in einer kleinen Browserquelle wird unten abgeschnitten, nicht das Neue.
+      var feed = Array.isArray(data.feed) ? data.feed.slice(-MAX_ENTRIES).reverse() : [];
+      empty.style.display = "none";
+      overlay.setActive(feed.length > 0);
+      feed.forEach(function (item) {
+        if (!item || typeof item !== "object") {
+          return;
+        }
+        var row = overlay.make("li", "cactus-row");
+        row.appendChild(
+          overlay.make("span", "cactus-break", typeof item.text === "string" ? item.text : "")
+        );
+        // Zeitstempel nur im Feed-Modus UND nur mit gültigem Wert — im Compact-
+        // Modus entfällt die Spalte ganz, statt leer zu bleiben.
+        var time = MODE === "compact" ? "" : timeText(item.atMs);
+        if (time) {
+          row.appendChild(overlay.make("span", "cactus-muted", time));
+        }
+        // Junger Eintrag: Akzent-Badge mit Wort, nicht nur Farbe (§08). Das
+        // Alter kommt aus dem publizierten Zeitstempel, nicht aus einer Uhr
+        // im Renderer — ohne atMs gibt es keine Behauptung.
+        if (typeof item.atMs === "number" && isFinite(item.atMs)) {
+          var age = Date.now() - item.atMs;
+          if (age >= 0 && age <= HIGHLIGHT_MS) {
+            row.appendChild(overlay.make("span", "cactus-badge cactus-badge-accent", "new"));
+          }
+        }
+        list.appendChild(row);
+      });
+    }
+  </script>
+</body>
+</html>

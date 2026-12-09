@@ -1,0 +1,787 @@
+/**
+ * CactusStreamBot V3 — Studio Broadcast Overlay Design System (§15, CONVENTIONS §4.8).
+ *
+ * Overlays sind IMMER dunkel mit transparentem Hintergrund (OBS-Browser-
+ * Quellen). Themes sind deshalb ausschließlich DUNKLE Presets — keine hellen
+ * Varianten; die Lesbarkeit im Stream hat Vorrang (BigPrompt §3.1 Festlegung).
+ * Die Fernbedienungs-Seite /remote überschreibt den transparenten Hintergrund
+ * inline (eigene <style>-Regel in remote.html).
+ *
+ * Die 7 universellen Cactus-Studio-Themes (2026 Broadcast Design System):
+ *   - cactus-neon      : Cyber Pulse (Obsidian-Glas, leuchtende Akzentkante & Glow)
+ *   - cactus-glass     : Frosted Glass (macOS/visionOS Milchglas mit Specular-Rim)
+ *   - cactus-soft      : Cozy Pastel (Samtig-dunkle Studio-Karte, weiche Radien & Verläufe)
+ *   - cactus-broadcast : Broadcast HUD (Kontraststarkes Esports-/TV-Lower-Third)
+ *   - cactus-retro     : Arcade Terminal (Pixel-Rahmen, Monospace & LED-Segmente)
+ *   - cactus-minimal   : Floating HUD (Rahmenlos über dem Gameplay mit Broadcast-Schatten)
+ *   - cactus-seasonal  : Seasonal Edition (Frühling, Sommer, Herbst, Winter)
+ *
+ * Kontrast (§09): Jede Textrolle (--cactus-fg, --cactus-muted,
+ * --cactus-accent-text, --cactus-danger) ist gegen die EIGENE Kartenfläche
+ * jedes Themes mit ≥ 4.5:1 gerechnet; die Rechnung steht in
+ * src/services/gateway/overlay-theme-contrast.test.ts. --cactus-accent ist die
+ * FLÄCHEN-/Linienfarbe (Rahmen, Fortschritt) und braucht nur 3:1 — als Text
+ * dient ausschließlich --cactus-accent-text.
+ */
+
+:root {
+  --cactus-fg: #f2f5f4;
+  --cactus-muted: #b7c0bd;
+  --cactus-surface: rgba(12, 16, 15, 0.72);
+  --cactus-border: rgba(240, 245, 243, 0.14);
+  --cactus-accent: #5eead4;
+  /* Textrolle des Akzents: gegen die dunkle Karte geprüft (≥ 4.5:1). */
+  --cactus-accent-text: #5eead4;
+  --cactus-danger: #f87171;
+  --cactus-radius: 14px;
+  --cactus-scale: 1;
+  --cactus-duration-ms: 8000ms;
+}
+
+/* ── Theme-Presets (alle dunkel) ────────────────────────────────────── */
+
+/* cactus-neon (Cyber Pulse) ist der Basis-Token-Satz — identische Farbwerte zu :root,
+   damit ?theme=cactus-neon dieselben Grund-Tokens wie :root besitzt. */
+[data-theme="cactus-neon"] {
+  --cactus-fg: #f2f5f4;
+  --cactus-muted: #b7c0bd;
+  --cactus-surface: rgba(12, 16, 15, 0.72);
+  --cactus-border: rgba(94, 234, 212, 0.34);
+  --cactus-accent: #5eead4;
+  --cactus-accent-text: #5eead4;
+  --cactus-danger: #f87171;
+  --cactus-radius: 14px;
+}
+
+/* Opake Wahl-Themes (soft, retro, broadcast, seasonal): garantieren ≥ 4.5:1 Kontrast
+   unabhängig vom OBS-Spielbild. Transparente Themes (neon, glass, minimal) sind
+   bewusst durchscheinend und daher nur gegen dunklen Untergrund zugesichert. */
+[data-theme="cactus-soft"] {
+  --cactus-fg: #f4f2f7;
+  --cactus-muted: #c3bfd0;
+  --cactus-surface: #16141e;
+  --cactus-border: rgba(244, 242, 247, 0.16);
+  --cactus-accent: #c4b5fd;
+  --cactus-accent-text: #c4b5fd;
+  --cactus-danger: #fca5a5;
+  --cactus-radius: 22px;
+}
+
+[data-theme="cactus-retro"] {
+  --cactus-fg: #fdf6e3;
+  --cactus-muted: #cbbfa3;
+  --cactus-surface: #1a140c;
+  --cactus-border: rgba(252, 211, 77, 0.42);
+  --cactus-accent: #fcd34d;
+  --cactus-accent-text: #fcd34d;
+  --cactus-danger: #fca5a5;
+  --cactus-radius: 4px;
+}
+
+/* Frosted Glass: mehrschichtiges Milchglas mit Weichzeichner; nur gegen dunklen Untergrund zugesichert. */
+[data-theme="cactus-glass"] {
+  --cactus-fg: #f5f8f8;
+  --cactus-muted: #c4cecb;
+  --cactus-surface: rgba(14, 20, 22, 0.5);
+  --cactus-border: rgba(255, 255, 255, 0.24);
+  --cactus-accent: #67e8f9;
+  --cactus-accent-text: #67e8f9;
+  --cactus-danger: #fca5a5;
+  --cactus-radius: 18px;
+}
+
+/* Floating HUD: rahmenlos über dem Spielbild; nur gegen dunklen Untergrund zugesichert. */
+[data-theme="cactus-minimal"] {
+  --cactus-fg: #ffffff;
+  --cactus-muted: #d1d5db;
+  --cactus-surface: rgba(0, 0, 0, 0);
+  --cactus-border: rgba(255, 255, 255, 0);
+  --cactus-accent: #5eead4;
+  --cactus-accent-text: #5eead4;
+  --cactus-danger: #fca5a5;
+  --cactus-radius: 10px;
+}
+
+/* Broadcast HUD: opakes Esports-/Studio-Lower-Third. */
+[data-theme="cactus-broadcast"] {
+  --cactus-fg: #f8fafc;
+  --cactus-muted: #cbd5e1;
+  --cactus-surface: #0f1218;
+  --cactus-border: rgba(255, 255, 255, 0.1);
+  --cactus-accent: #38bdf8;
+  --cactus-accent-text: #38bdf8;
+  --cactus-danger: #fca5a5;
+  --cactus-radius: 4px;
+}
+
+/* Seasonal Edition: vier Jahreszeiten-Paletten. */
+[data-theme="cactus-seasonal"] {
+  --cactus-fg: #f1f6f2;
+  --cactus-muted: #b9c6bc;
+  --cactus-surface: #0e1410;
+  --cactus-border: rgba(241, 246, 242, 0.16);
+  --cactus-accent: #86efac;
+  --cactus-accent-text: #86efac;
+  --cactus-danger: #fca5a5;
+  --cactus-radius: 16px;
+}
+
+[data-theme="cactus-seasonal"][data-season="spring"] {
+  --cactus-accent: #86efac;
+  --cactus-accent-text: #86efac;
+  --cactus-border: rgba(134, 239, 172, 0.34);
+}
+
+[data-theme="cactus-seasonal"][data-season="summer"] {
+  --cactus-accent: #fcd34d;
+  --cactus-accent-text: #fcd34d;
+  --cactus-border: rgba(252, 211, 77, 0.34);
+}
+
+[data-theme="cactus-seasonal"][data-season="autumn"] {
+  --cactus-accent: #fdba74;
+  --cactus-accent-text: #fdba74;
+  --cactus-border: rgba(253, 186, 116, 0.34);
+}
+
+[data-theme="cactus-seasonal"][data-season="winter"] {
+  --cactus-accent: #93c5fd;
+  --cactus-accent-text: #93c5fd;
+  --cactus-border: rgba(147, 197, 253, 0.34);
+}
+
+/* ── Akzent-Presets (überschreiben Theme- UND Saisonakzent) ─────────── */
+
+[data-accent="mint"] {
+  --cactus-accent: #5eead4;
+  --cactus-accent-text: #5eead4;
+}
+
+[data-accent="rosa"] {
+  --cactus-accent: #f9a8d4;
+  --cactus-accent-text: #f9a8d4;
+}
+
+[data-accent="blau"] {
+  --cactus-accent: #93c5fd;
+  --cactus-accent-text: #93c5fd;
+}
+
+[data-accent="gelb"] {
+  --cactus-accent: #fcd34d;
+  --cactus-accent-text: #fcd34d;
+}
+
+[data-accent="lila"] {
+  --cactus-accent: #c4b5fd;
+  --cactus-accent-text: #c4b5fd;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  color-scheme: dark;
+}
+
+body {
+  background: transparent;
+  color: var(--cactus-fg);
+  font-family: "Inter", "Geist Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Skalierung & Studio-Karten-Basis (Cyber Pulse / cactus-neon) ──── */
+
+html[data-scale] .cactus-card {
+  font-size: calc(16px * var(--cactus-scale));
+  padding: 1.05em 1.3em;
+  max-width: min(44em, 100%);
+  margin: 1.25em auto;
+}
+
+html[data-scale] .cactus-title { font-size: 1.15em; margin: 0 0 0.55em; }
+html[data-scale] .cactus-muted { font-size: 0.8125em; }
+html[data-scale] .cactus-list { gap: 0.55em; }
+html[data-scale] .cactus-row { gap: 0.625em; }
+html[data-scale] .cactus-badge { font-size: 0.72em; padding: 0.2em 0.75em; }
+html[data-scale] .cactus-grid { gap: 0.65em 0.85em; }
+html[data-scale] .cactus-big { font-size: 2.45em; }
+
+.cactus-card {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(255, 255, 255, 0.06), transparent 60%),
+    var(--cactus-surface);
+  -webkit-backdrop-filter: blur(16px) saturate(1.25);
+  backdrop-filter: blur(16px) saturate(1.25);
+  border: 1px solid var(--cactus-border);
+  border-radius: var(--cactus-radius);
+  padding: 18px 22px;
+  max-width: min(700px, 100%);
+  margin: 20px auto;
+  box-shadow:
+    0 16px 40px -8px rgba(0, 0, 0, 0.62),
+    0 0 24px -10px var(--cactus-accent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+/* Leuchtende Studio-Akzentlinie an der Oberkante der Karte */
+.cactus-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--cactus-accent), rgba(255, 255, 255, 0.2) 70%, transparent);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.cactus-big,
+.cactus-stat-value {
+  font-variant-numeric: tabular-nums;
+}
+
+.cactus-title {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin: 0 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+
+.cactus-muted {
+  color: var(--cactus-muted);
+  font-size: 13px;
+}
+
+.cactus-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.cactus-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* Strukturierte Zeilen in Listen-Overlays (Goals, Polls, Chat, Community, Channel Points, Song Queue) */
+.cactus-list > .cactus-row {
+  padding: 0.55em 0.8em;
+  border-radius: calc(var(--cactus-radius) * 0.65);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+/* Goals & Poll-Prediction: 2-zeilige Tracker-Karte mit durchgehendem Fortschrittsbalken */
+#goals > .cactus-row,
+#options > .cactus-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.45em 0.75em;
+  align-items: baseline;
+}
+
+#goals > .cactus-row > span:first-child,
+#options > .cactus-row > span:first-child {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#goals > .cactus-row > .cactus-muted,
+#options > .cactus-row > .cactus-muted {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--cactus-accent-text);
+}
+
+#goals > .cactus-row > .cactus-progress,
+#options > .cactus-row > .cactus-progress {
+  grid-column: 1 / -1;
+  width: 100%;
+}
+
+/* Community & Channel Points: dezenter Akzent-Indikator am linken Zeilenrand */
+#feed > .cactus-row {
+  border-left: 3px solid var(--cactus-accent);
+  justify-content: space-between;
+}
+
+/* Fusion Chat: kompakte Stream-Chat-Blasen, Titel dezent */
+#messages > .cactus-row {
+  padding: 0.45em 0.75em;
+  gap: 0.5em;
+  align-items: baseline;
+}
+
+.cactus-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border: 1px solid var(--cactus-border);
+  border-radius: 999px;
+  padding: 2px 10px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--cactus-muted);
+  white-space: nowrap;
+}
+
+/* Hervorgehobener Eintrag (laufender Titel / neu) — Akzent als TEXT-Rolle. */
+.cactus-badge-accent {
+  color: var(--cactus-accent-text);
+  border-color: var(--cactus-accent);
+  background: rgba(255, 255, 255, 0.07);
+}
+
+/* Kennzahl im Session-Recap — ebenfalls Akzent als Text, nicht als Fläche. */
+.cactus-stat-value {
+  color: var(--cactus-accent-text);
+  font-size: 1.35em;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.cactus-progress {
+  border: 1px solid var(--cactus-border);
+  border-radius: 999px;
+  height: 10px;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.35);
+  flex: 1 1 120px;
+  min-width: 80px;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+.cactus-progress > span {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--cactus-accent), #ffffff 180%);
+  box-shadow: 0 0 12px var(--cactus-accent);
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cactus-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 10px 12px;
+}
+
+/* Bento-Kacheln für Stream-Info und Session-Recap */
+.cactus-grid > div {
+  padding: 0.65em 0.85em;
+  border-radius: calc(var(--cactus-radius) * 0.65);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2em;
+}
+
+.cactus-grid > div > .cactus-muted {
+  font-size: 0.72em;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.cactus-grid > div > div:not(.cactus-muted):not(.cactus-stat-value) {
+  font-size: 1.05em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* session-recap ?mode=list — eine Zeile je Kennzahl statt Raster. */
+.cactus-grid[data-mode="list"] {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.35em;
+}
+
+.cactus-grid[data-mode="list"] > div {
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: baseline;
+  padding: 0.38em 0.75em;
+}
+
+/* Zentrierte Callout-/Timer-Karten (Shoutout, Raid, Commercial Break, Ko-fi, Subathon) */
+main.cactus-card[style*="text-align: center"] > p.cactus-muted:first-child {
+  display: inline-block;
+  padding: 0.2em 0.8em;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--cactus-border);
+  color: var(--cactus-accent-text);
+  font-size: 0.72em;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  margin: 0 0 0.55em !important;
+}
+
+main.cactus-card[style*="text-align: center"] .cactus-title {
+  justify-content: center;
+}
+
+/* Audio-Visualizer Studio VU-Meter */
+main.cactus-card > #label.cactus-muted {
+  font-size: 0.75em;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--cactus-accent-text);
+}
+
+#meter.cactus-progress {
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+#meter.cactus-progress > span {
+  background-image:
+    repeating-linear-gradient(90deg, transparent 0 8px, rgba(0, 0, 0, 0.35) 8px 10px),
+    linear-gradient(90deg, var(--cactus-accent), #ffffff 170%);
+}
+
+/* Alerts: modernes horizontales Broadcast-Banner für alle 7 Studio-Themes */
+.cactus-alert {
+  border: 1px solid var(--cactus-accent);
+  text-align: left;
+}
+
+.cactus-status {
+  position: fixed;
+  top: 8px;
+  right: 8px;
+  font-size: 12px;
+  color: var(--cactus-muted);
+  max-width: 60vw;
+}
+
+.cactus-status[data-state="error"] {
+  color: var(--cactus-danger);
+}
+
+.cactus-status:empty {
+  display: none;
+}
+
+.cactus-params {
+  position: fixed;
+  bottom: 8px;
+  left: 8px;
+  font-size: 12px;
+  color: var(--cactus-danger);
+  max-width: 60vw;
+}
+
+.cactus-params:empty {
+  display: none;
+}
+
+.cactus-big {
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+}
+
+.cactus-break {
+  word-break: break-all;
+  overflow-wrap: anywhere;
+}
+
+/* ── Position der Karte im Browserquellen-Rechteck ──────────────────── */
+
+html[data-position] body {
+  display: flex;
+  min-height: 100vh;
+  padding: 20px;
+}
+
+html[data-position] .cactus-card {
+  margin: 0;
+  width: 100%;
+}
+
+html[data-position="top-left"] body { align-items: flex-start; justify-content: flex-start; }
+html[data-position="top-center"] body { align-items: flex-start; justify-content: center; }
+html[data-position="top-right"] body { align-items: flex-start; justify-content: flex-end; }
+html[data-position="center-left"] body { align-items: center; justify-content: flex-start; }
+html[data-position="center"] body { align-items: center; justify-content: center; }
+html[data-position="center-right"] body { align-items: center; justify-content: flex-end; }
+html[data-position="bottom-left"] body { align-items: flex-end; justify-content: flex-start; }
+html[data-position="bottom-center"] body { align-items: flex-end; justify-content: center; }
+html[data-position="bottom-right"] body { align-items: flex-end; justify-content: flex-end; }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Diagnostics belong in the app preview, outside the OBS program output. */
+:root:not([data-overlay-preview]) [data-stream-output] :is(.cactus-status, .cactus-params, [data-audio-diagnostics]) {
+  display: none;
+}
+
+/* Eine Karte ohne Inhalt (Leerlauf) oder nach Ablauf ihrer Anzeigedauer steht nicht im Bild. */
+.cactus-card[hidden] {
+  display: none;
+}
+
+/* ── Studio-Themes: eigenständige Geometrie & Formensprache je Theme ── */
+
+/* 1. Cozy Pastel (cactus-soft): samtige Studio-Karte, weiche Pill-Elemente & Pastell-Verläufe */
+html[data-theme="cactus-soft"] .cactus-card {
+  border-width: 2px;
+  background:
+    radial-gradient(130% 100% at 100% 0%, rgba(196, 181, 253, 0.12), transparent 65%),
+    var(--cactus-surface);
+  box-shadow:
+    0 14px 36px rgba(8, 6, 14, 0.55),
+    0 0 0 4px rgba(196, 181, 253, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+html[data-theme="cactus-soft"] .cactus-card::after {
+  height: 3px;
+  background: linear-gradient(90deg, var(--cactus-accent), #f9a8d4, transparent);
+}
+html[data-theme="cactus-soft"] .cactus-title {
+  font-weight: 800;
+}
+html[data-theme="cactus-soft"] .cactus-badge {
+  background: rgba(196, 181, 253, 0.14);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+html[data-theme="cactus-soft"] .cactus-progress {
+  height: 12px;
+  border-color: transparent;
+  background: rgba(255, 255, 255, 0.09);
+}
+html[data-theme="cactus-soft"] .cactus-progress > span {
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--cactus-accent), #f5f3ff);
+  box-shadow: none;
+}
+
+/* 2. Arcade Terminal (cactus-retro): Pixel-Rahmen, Terminal-Kopfleiste, Monospace & LED-Balken */
+html[data-theme="cactus-retro"] .cactus-card {
+  border-width: 2px;
+  background: var(--cactus-surface);
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.72);
+  font-family: "Geist Mono Variable", "JetBrains Mono", "Courier New", ui-monospace, monospace;
+}
+html[data-theme="cactus-retro"] .cactus-card::after {
+  display: none;
+}
+html[data-theme="cactus-retro"] .cactus-card::before {
+  content: "CACTUS://STREAM.OSD  [ONLINE]";
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  font-size: 0.65em;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #1a140c;
+  background: var(--cactus-accent);
+  padding: 0.28em 0.75em;
+  margin: -0.65em -0.85em 0.45em;
+}
+html[data-theme="cactus-retro"] .cactus-title {
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 1.02em;
+}
+html[data-theme="cactus-retro"] .cactus-badge {
+  border-radius: 2px;
+  border-width: 1.5px;
+}
+html[data-theme="cactus-retro"] .cactus-progress {
+  border-radius: 2px;
+  border-width: 1.5px;
+  height: 12px;
+}
+html[data-theme="cactus-retro"] .cactus-progress > span {
+  border-radius: 0;
+  box-shadow: none;
+  background: repeating-linear-gradient(90deg, var(--cactus-accent) 0 0.45em, transparent 0.45em 0.6em);
+}
+
+/* 3. Frosted Glass (cactus-glass): macOS/visionOS Milchglas mit Specular-Highlight */
+html[data-theme="cactus-glass"] .cactus-card {
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.02) 100%),
+    var(--cactus-surface);
+  -webkit-backdrop-filter: blur(22px) saturate(1.45);
+  backdrop-filter: blur(22px) saturate(1.45);
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+html[data-theme="cactus-glass"] .cactus-card::after {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  height: 1px;
+}
+html[data-theme="cactus-glass"] .cactus-badge {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+html[data-theme="cactus-glass"] .cactus-progress {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+/* 4. Floating HUD (cactus-minimal): rahmenlos über dem Gameplay mit Broadcast-Schatten */
+html[data-theme="cactus-minimal"] .cactus-card {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 0;
+  box-shadow: none;
+  padding: 0.4em 0.5em;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 14px rgba(0, 0, 0, 0.85);
+}
+html[data-theme="cactus-minimal"] .cactus-card::after {
+  display: none;
+}
+html[data-theme="cactus-minimal"] .cactus-title {
+  font-size: 0.88em;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--cactus-accent-text);
+}
+html[data-theme="cactus-minimal"] .cactus-list > .cactus-row,
+html[data-theme="cactus-minimal"] .cactus-grid > div {
+  background: rgba(10, 14, 18, 0.66);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+html[data-theme="cactus-minimal"] .cactus-badge {
+  border: 0;
+  background: rgba(10, 14, 18, 0.72);
+  color: var(--cactus-accent-text);
+}
+html[data-theme="cactus-minimal"] .cactus-progress {
+  height: 5px;
+  border: 0;
+  background: rgba(255, 255, 255, 0.28);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+
+/* 5. Broadcast HUD (cactus-broadcast): Esports-/TV-Lower-Third mit vertikalem Akzentbalken */
+html[data-theme="cactus-broadcast"] .cactus-card {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-left: 5px solid var(--cactus-accent);
+  background:
+    linear-gradient(90deg, rgba(56, 189, 248, 0.08), transparent 35%),
+    var(--cactus-surface);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
+}
+html[data-theme="cactus-broadcast"] .cactus-card::after {
+  display: none;
+}
+html[data-theme="cactus-broadcast"] .cactus-title {
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  font-weight: 800;
+  font-size: 0.98em;
+}
+html[data-theme="cactus-broadcast"] .cactus-big {
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+html[data-theme="cactus-broadcast"] .cactus-badge {
+  border-radius: 3px;
+  background: var(--cactus-accent);
+  border-color: var(--cactus-accent);
+  color: #0b0e14;
+  font-weight: 800;
+}
+html[data-theme="cactus-broadcast"] .cactus-progress {
+  height: 8px;
+  border: 0;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.12);
+}
+html[data-theme="cactus-broadcast"] .cactus-progress > span {
+  border-radius: 2px;
+  background: var(--cactus-accent);
+  box-shadow: none;
+}
+
+/* 6. Seasonal Edition (cactus-seasonal): kuratierte Jahreszeiten-Silhouetten & Akzente */
+html[data-theme="cactus-seasonal"] .cactus-card {
+  border-width: 1.5px;
+  background-repeat: no-repeat;
+  background-position: right 0.9em bottom 0.7em;
+  background-size: 2.8em 2.8em;
+}
+html[data-theme="cactus-seasonal"] .cactus-title {
+  font-weight: 800;
+}
+html[data-theme="cactus-seasonal"] .cactus-badge {
+  border-color: var(--cactus-accent);
+}
+html[data-theme="cactus-seasonal"] .cactus-progress {
+  height: 10px;
+}
+html[data-theme="cactus-seasonal"][data-season="spring"] .cactus-card {
+  border-radius: 22px 6px 22px 6px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5), 0 0 0 2px var(--cactus-border);
+  background-image:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2386efac' stroke-opacity='0.22' stroke-width='1.6'><path d='M12 22V10M12 10C12 6 8 3 4 4c0 4 3 7 8 6Zm0 0c0-4 4-7 8-6 0 4-3 7-8 6Z'/></svg>"),
+    radial-gradient(120% 90% at 0% 0%, rgba(134, 239, 172, 0.08), transparent 60%);
+}
+html[data-theme="cactus-seasonal"][data-season="summer"] .cactus-card {
+  border-top: 4px solid var(--cactus-accent);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
+  background-image:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fcd34d' stroke-opacity='0.22' stroke-width='1.6'><circle cx='12' cy='12' r='4'/><path d='M12 2v3m0 14v3M2 12h3m14 0h3M4.9 4.9l2.1 2.1m10 10 2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1'/></svg>"),
+    radial-gradient(120% 90% at 0% 0%, rgba(252, 211, 77, 0.09), transparent 60%);
+}
+html[data-theme="cactus-seasonal"][data-season="autumn"] .cactus-card {
+  border-radius: 6px 22px 6px 22px;
+  border-bottom: 4px solid var(--cactus-accent);
+  background-image:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fdba74' stroke-opacity='0.22' stroke-width='1.6'><path d='M20 4C11 4 5 10 5 19c9 0 15-6 15-15ZM4 20l9-9'/></svg>"),
+    radial-gradient(120% 90% at 0% 0%, rgba(253, 186, 116, 0.09), transparent 60%);
+}
+html[data-theme="cactus-seasonal"][data-season="winter"] .cactus-card {
+  box-shadow: inset 0 0 24px rgba(147, 197, 253, 0.18), 0 14px 32px rgba(0, 0, 0, 0.55);
+  background-image:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2393c5fd' stroke-opacity='0.22' stroke-width='1.6'><path d='M12 2v20M2 12h20M5 5l14 14M19 5 5 19'/></svg>"),
+    radial-gradient(120% 90% at 0% 0%, rgba(147, 197, 253, 0.1), transparent 60%);
+}
