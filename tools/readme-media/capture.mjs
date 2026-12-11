@@ -3,6 +3,10 @@
  *
  *   node capture.mjs --out ../../docs/media --lang de,en --theme dark,light --pages dashboard,overlays
  *
+ * Mit `--fresh true` bleibt die Datenbank leer (kein Beispielinhalt, Einrichtungsassistent beim ersten Start):
+ *
+ *   node capture.mjs --out /tmp/erststart --lang de,en --theme dark --pages wizard --fresh true
+ *
  * Voraussetzung: `npm run dev` läuft im Projektwurzelverzeichnis (Standard: http://localhost:1420).
  */
 
@@ -24,15 +28,16 @@ const args = Object.fromEntries(
 const outDir = path.resolve(here, args.out ?? "../../docs/media");
 const langs = (args.lang ?? "de,en").split(",");
 const themes = (args.theme ?? "dark,light").split(",");
-const pageNames = (args.pages ?? Object.keys(PAGES).join(",")).split(",");
+const pageNames = (args.pages ?? Object.keys(PAGES).filter((n) => !n.startsWith("wizard")).join(",")).split(",");
 const devOrigin = args.origin ?? "http://localhost:1420";
+const fresh = args.fresh === "true"; // leere Datenbank: so sieht die App beim allerersten Start aus
 const size = { width: Number(args.width ?? 1600), height: Number(args.height ?? 1000) };
 
 const browser = await launchBrowser();
 for (const lang of langs) {
   for (const theme of themes) {
     const db = openSeededDatabase(path.join(root, "src-tauri", "migrations"));
-    seedDatabase(db, lang);
+    if (!fresh) seedDatabase(db, lang);
     const bridge = createBridge({ db });
     const context = await browser.newContext({ viewport: size, deviceScaleFactor: Number(args.scale ?? 1), colorScheme: theme, locale: lang === "de" ? "de-DE" : "en-US" });
     await context.exposeFunction("__bridge", (cmd, a) => bridge.handle(cmd, a));
@@ -43,6 +48,7 @@ for (const lang of langs) {
           localStorage.setItem("cactus.theme.v3", theme);
           localStorage.setItem("cactus.lang.v3", lang);
           localStorage.setItem("cactus.ui.v3", JSON.stringify({ sidebarCollapsed: false, streamerMode: false }));
+          if (fresh) return;
           const routes = ["alerts", "song-queue", "community", "channel-points", "session-recap", "shoutout", "raid-outgoing", "commercial-break", "stream-info", "clip-replay", "subathon", "goals", "poll-prediction", "fusion-chat", "emote-gigantify", "kofi", "music", "audio", "audio-visualizer"];
           localStorage.setItem("cactus.overlay.pairings.v3", JSON.stringify(routes.map((route) => ({
             instanceId: "demo-instance", overlayId: `demo-${route}`, route, token: `demo-token-${route}`,

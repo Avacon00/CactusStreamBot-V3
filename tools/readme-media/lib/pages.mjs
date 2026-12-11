@@ -65,4 +65,19 @@ export const PAGES = {
     },
   },
   settings: { route: "/settings/obs" },
+  // Erster Start: nur mit `--fresh true` sinnvoll (leere Datenbank, der Assistent erscheint von selbst).
+  wizard: { route: "/", settleMs: 3500, viewport: { width: 1280, height: 480 } },
+  "wizard-platforms": {
+    route: "/",
+    settleMs: 3500,
+    viewport: { width: 1280, height: 760 },
+    async prepare(page) {
+      // Willkommen -> Sicherheit (ohne App-Passwort fortfahren) -> Plattformen
+      await page.getByRole("button", { name: /Jetzt starten|Let's start/i }).first().click();
+      await page.waitForTimeout(900);
+      await page.getByRole("checkbox").first().click().catch(() => {});
+      await page.getByRole("button", { name: /Ohne App-Sicherheit|Continue without app security|without app/i }).first().click();
+      await page.waitForTimeout(1500);
+    },
+  },
 };
