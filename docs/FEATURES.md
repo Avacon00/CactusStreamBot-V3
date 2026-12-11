@@ -86,7 +86,7 @@ Status: **alpha** (`3.0.0-alpha.1`). Developed and tested on Linux.
 ## Not yet
 
 - The downloads are alpha builds: a `.deb` and a `.AppImage` for Linux, a portable ZIP for Windows. Only the AppImage can check for updates on click, and only once a stable release exists (the update address does not see pre-releases); on Windows you extract the new ZIP over the old folder.
-- For Windows there is a portable folder without installer (all data in its `data` subfolder), tested on Windows 11 in a virtual machine, not yet with Twitch, OBS or a Stream Deck there. Autostart is optional (Settings, Appearance) and follows the folder when you move it; the portable version does not update itself. macOS is not supported yet.
+- For Windows there is a portable folder without installer (all data in its `data` subfolder), tested on Windows 11 in a virtual machine (including a real OBS 33), not yet with Twitch or a Stream Deck there. Autostart is optional (Settings, Appearance) and follows the folder when you move it; the portable version does not update itself. macOS is not supported yet.
 - No scripting or web-request variables. Actions have no branches or loops and no graphical flow editor.
 - Chat commands from viewers on YouTube are not run; YouTube chat is read-only.
 - Custom cloud addresses are blocked by the app's security policy; the optional server edition does not exist yet, so Cloud sync has nothing to talk to.

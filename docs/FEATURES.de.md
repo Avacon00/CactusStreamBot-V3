@@ -85,7 +85,7 @@ Stand: **Alpha** (`3.0.0-alpha.1`). Entwickelt und getestet unter Linux.
 ## Noch nicht
 
 - Die Downloads sind Alpha-Versionen: ein `.deb` und ein `.AppImage` für Linux, ein portables ZIP für Windows. Nur das AppImage kann auf Klick nach Updates suchen, und erst, wenn es ein stabiles Release gibt (die Update-Adresse sieht keine Vorabversionen); unter Windows entpackst du das neue ZIP über den alten Ordner.
-- Für Windows gibt es eine portable Version ohne Installer (alle Daten im Unterordner `data`), unter Windows 11 in einer virtuellen Maschine geprüft, dort noch nicht mit Twitch, OBS oder Stream Deck. Der Autostart ist wählbar (Einstellungen, Darstellung) und zieht beim Verschieben des Ordners mit; die portable Version aktualisiert sich nicht selbst. macOS wird noch nicht unterstützt.
+- Für Windows gibt es eine portable Version ohne Installer (alle Daten im Unterordner `data`), unter Windows 11 in einer virtuellen Maschine geprüft (auch mit einem echten OBS 33), dort noch nicht mit Twitch oder Stream Deck. Der Autostart ist wählbar (Einstellungen, Darstellung) und zieht beim Verschieben des Ordners mit; die portable Version aktualisiert sich nicht selbst. macOS wird noch nicht unterstützt.
 - Keine Skripte oder Web-Abfragen als Variablen. Aktionen haben keine Verzweigungen oder Schleifen und keinen grafischen Ablaufplan.
 - Chat-Befehle von YouTube-Zuschauern werden nicht ausgeführt; der YouTube-Chat ist nur lesbar.
 - Eigene Cloud-Adressen blockt die Sicherheitsrichtlinie der App; die optionale Server-Edition gibt es noch nicht, Cloud-Sync hat also kein Gegenstück.

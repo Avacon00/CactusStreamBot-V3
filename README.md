@@ -124,7 +124,7 @@ Stuck somewhere? The [step-by-step guide](docs/GUIDE.md) has one-step fixes for 
 
 ## Status
 
-CactusStreamBot V3 is in **alpha** (`3.0.0-alpha.1`). It is developed and tested on Linux. Chat replies, the Twitch event subscriptions, test alerts in OBS and Stream Deck keys (through OpenDeck) are confirmed on a real setup. The portable Windows version has been tested on Windows 11 in a virtual machine (setup, sounds, overlays, backups, moving the folder), not yet with Twitch, OBS or a Stream Deck there; macOS is not supported yet. The Elgato Key Light was tested with the real device on Linux. See [Features](docs/FEATURES.md) for the honest list.
+CactusStreamBot V3 is in **alpha** (`3.0.0-alpha.1`). It is developed and tested on Linux. Chat replies, the Twitch event subscriptions, test alerts in OBS and Stream Deck keys (through OpenDeck) are confirmed on a real setup. The portable Windows version has been tested on Windows 11 in a virtual machine (setup, sounds, overlays, backups, moving the folder, a real OBS 33), not yet with Twitch or a Stream Deck there; macOS is not supported yet. The Elgato Key Light was tested with the real device on Linux. See [Features](docs/FEATURES.md) for the honest list.
 
 ## License
 
