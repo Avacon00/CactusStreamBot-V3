@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 /**
  * Placeholder-Icon-Generator (Bau-Session, kein Bild-Asset im Repo).
- * Schreibt `app-icon.png` (1024×1024, RGBA) ins Repo-Root — die Quelldatei
- * für `npx tauri icon app-icon.png`, das daraus alle Formate nach
- * src-tauri/icons/ erzeugt (icon.ico, icon.icns, PNGs).
+ * Schreibt `icon-source.png` (1024×1024, RGBA) ins Repo-Root — die Quelldatei
+ * für `npx tauri icon icon-source.png`, das daraus alle Formate nach
+ * src-tauri/icons/ erzeugt (icon.ico, icon.icns, PNGs). Die Datei ist
+ * nicht eingecheckt (.gitignore). `app-icon.png` ist dagegen das Logo
+ * für die README und wird von diesem Skript NICHT angefasst.
  *
  * Ehrlicher Hinweis: Das Motiv ist ein Platzhalter (Pixel-Kaktus auf
  * Verlauf), KEINE finale Produktgrafik. Vor dem Release durch echtes
@@ -135,7 +137,7 @@ const png = Buffer.concat([
   chunk("IEND", Buffer.alloc(0)),
 ]);
 
-const outPath = resolve(import.meta.dirname, "..", "app-icon.png");
+const outPath = resolve(import.meta.dirname, "..", "icon-source.png");
 writeFileSync(outPath, png);
 console.log(`✓ ${outPath} geschrieben (${png.length} Bytes, ${SIZE}×${SIZE} RGBA)`);
-console.log("  Nächster Schritt: npx tauri icon app-icon.png");
+console.log("  Nächster Schritt: npx tauri icon icon-source.png");

@@ -62,3 +62,6 @@ npm-debug.log*
 # Generated Stream Deck bundle
 integrations/streamdeck/*.sdPlugin/bin/
 integrations/streamdeck/*.sdPlugin/logs/
+
+# Ausgabe von scripts/generate-icons.mjs (nur Quelle für `tauri icon`)
+icon-source.png
