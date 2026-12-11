@@ -99,6 +99,14 @@ Unter Windows brauchst du WebView2 (in Windows 11 enthalten) und die Rust-Werkze
 
 **2. Twitch verbinden.** Beim ersten Start öffnet sich der Einrichtungsassistent. Wähle *Twitch* und drücke **Device-Code anfordern**, oder füge unter *Einstellungen, Konten & Plattformen* einen Token von [twitchtokengenerator.com](https://twitchtokengenerator.com) ein. Dann **Testen**.
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/de/dark/wizard.webp">
+    <img src="docs/media/de/light/wizard.webp" alt="Der Einrichtungsassistent beim ersten Start: Wähle die Plattformen, die du nutzt" width="760">
+  </picture>
+  <br><sub>Der Einrichtungsassistent beim ersten Start. YouTube ist in dieser Alpha noch nicht verfügbar.</sub>
+</p>
+
 **3. Overlays in OBS einfügen.** Öffne **Overlay**, wähle eine Quelle, drücke **OBS-Daten kopieren** und füge sie in OBS als neue *Browserquelle* ein. Oder verbinde OBS unter *Einstellungen, OBS* und drücke **In OBS einrichten**: Die App legt die Quelle für dich in der aktiven Szene an. Für weitere Szenen kopierst du sie in OBS und nimmst **Referenz einfügen**.
 
 Hakt es irgendwo? In der [Schritt-für-Schritt-Anleitung](docs/GUIDE.de.md) steht für jedes übliche Problem ein Ein-Schritt-Fix.

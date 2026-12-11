@@ -99,6 +99,14 @@ On Windows you need WebView2 (included in Windows 11) and the Rust toolchain. Mo
 
 **2. Connect Twitch.** The setup wizard opens on the first start. Choose *Twitch* and press **Request device code**, or paste a token from [twitchtokengenerator.com](https://twitchtokengenerator.com) under *Settings, Accounts & platforms*. Then press **Test**. The app first asks Twitch only for chat, channel points and events. Further permissions (moderation, raids, clips, title changes) are unlocked one by one later under *Settings, Accounts & platforms*.
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/en/dark/wizard.webp">
+    <img src="docs/media/en/light/wizard.webp" alt="The setup wizard on the first start: choose the platforms you use" width="760">
+  </picture>
+  <br><sub>The setup wizard on the first start. YouTube is not available in this alpha yet.</sub>
+</p>
+
 **3. Put overlays into OBS.** Open **Overlay**, pick a source, press **Copy OBS setup** and paste it into a new *Browser Source* in OBS. Or connect OBS under *Settings, OBS* and press **Set up in OBS**: the app creates the source for you in the active scene. For other scenes, copy it in OBS and use **Paste Reference**.
 
 Stuck somewhere? The [step-by-step guide](docs/GUIDE.md) has one-step fixes for every common problem.

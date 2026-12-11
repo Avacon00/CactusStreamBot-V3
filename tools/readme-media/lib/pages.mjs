@@ -70,7 +70,7 @@ export const PAGES = {
   "wizard-platforms": {
     route: "/",
     settleMs: 3500,
-    viewport: { width: 1280, height: 760 },
+    viewport: { width: 1280, height: 600 },
     async prepare(page) {
       // Willkommen -> Sicherheit (ohne App-Passwort fortfahren) -> Plattformen
       await page.getByRole("button", { name: /Jetzt starten|Let's start/i }).first().click();
