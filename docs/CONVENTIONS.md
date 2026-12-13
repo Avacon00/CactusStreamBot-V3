@@ -16,7 +16,7 @@ Entscheidungsblock hier im Dokument; eine separate `docs/DECISIONS.md` gibt es n
 ## 1. Produkt & Version
 
 - Produkt: **CactusStreamBot V3** — lokales Streaming-Control-Center, optional Server-Edition.
-- Version: `3.0.0-alpha.1` (V3-Neubau; das Original führte 1.1.4 — kein globaler Versionssync erfunden).
+- Version: `3.0.0-alpha.2` (V3-Neubau; das Original führte 1.1.4 — kein globaler Versionssync erfunden).
 - Sprachen: **DE und EN** für alle Nutzeroberflächen (DE primär). Code-Kommentare: Englisch.
 - Zielgrößen: Desktop 1600×1000, Mindestfenster **1100×700** (muss bedienbar bleiben).
 

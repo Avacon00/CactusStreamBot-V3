@@ -49,8 +49,8 @@ vi.mock("@/components/ui/toast", () => ({ toast: toastMock }));
 vi.mock("@/services/obs/audio-source", () => ({
   obsAudioService: { ensureCactusAudioSource: vi.fn() },
 }));
-const { ensureOverlaySource } = vi.hoisted(() => ({ ensureOverlaySource: vi.fn() }));
-vi.mock("@/services/obs/overlay-sources", () => ({ obsOverlayService: { ensure: ensureOverlaySource } }));
+const { ensureOverlaySource, addToObsScene } = vi.hoisted(() => ({ ensureOverlaySource: vi.fn(), addToObsScene: vi.fn() }));
+vi.mock("@/services/obs/overlay-sources", () => ({ obsOverlayService: { ensure: ensureOverlaySource, addToScene: addToObsScene } }));
 const { triggerHypeTrainOverlayTest } = vi.hoisted(() => ({ triggerHypeTrainOverlayTest: vi.fn() }));
 vi.mock("@/services/overlays/pub/hype-train", async (importOriginal) => ({
   ...await importOriginal<typeof import("@/services/overlays/pub/hype-train")>(),
@@ -511,6 +511,38 @@ describe("In OBS einrichten", () => {
         (de.overlays.obs.sourceUpdatedNamed as string).replace("{name}", "Browser 3"),
       ),
     );
+  });
+
+  it("bietet „In Szene einfügen“ an, wenn die Quelle in der Programmszene fehlt, und fügt sie erst nach dem Klick ein", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, status: 200 }));
+    useConnectionStore.getState().setObs("connected");
+    ensureOverlaySource.mockReset().mockResolvedValue({ name: "Cactus Alerts", created: false, missingInScene: "Starting Soon" });
+    addToObsScene.mockReset().mockResolvedValue(undefined);
+    renderPage("alerts");
+    await userEvent.click(screen.getByRole("button", { name: de.overlays.obs.setupSource as string }));
+    await waitFor(() => expect(toastMock.info).toHaveBeenCalledTimes(1));
+    const [message, options] = toastMock.info.mock.calls[0] as [string, { action: { label: string; onClick: () => void } }];
+    expect(message).toBe((de.overlays.obs.notInScene as string).replace("{name}", "Cactus Alerts").replace("{scene}", "Starting Soon"));
+    expect(options.action.label).toBe((de.overlays.obs.addToScene as string).replace("{scene}", "Starting Soon"));
+    // Ohne Klick wird OBS nicht angefasst.
+    expect(addToObsScene).not.toHaveBeenCalled();
+    options.action.onClick();
+    await waitFor(() => expect(addToObsScene).toHaveBeenCalledWith("Cactus Alerts", "Starting Soon"));
+    await waitFor(() =>
+      expect(toastMock.success).toHaveBeenCalledWith(
+        (de.overlays.obs.addedToScene as string).replace("{name}", "Cactus Alerts").replace("{scene}", "Starting Soon"),
+      ),
+    );
+  });
+
+  it("zeigt keinen Einfügen-Hinweis, wenn die Quelle schon in der Programmszene liegt", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, status: 200 }));
+    useConnectionStore.getState().setObs("connected");
+    ensureOverlaySource.mockReset().mockResolvedValue({ name: "Cactus Alerts", created: false });
+    renderPage("alerts");
+    await userEvent.click(screen.getByRole("button", { name: de.overlays.obs.setupSource as string }));
+    await waitFor(() => expect(toastMock.success).toHaveBeenCalled());
+    expect(toastMock.info).not.toHaveBeenCalled();
   });
 
   it("zeigt den Fehler von OBS statt Erfolg", async () => {

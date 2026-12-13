@@ -5,6 +5,12 @@ const { obsClient, pairings, pair, checkPairing } = vi.hoisted(() => ({
   obsClient: {
     request: vi.fn<(type: string, data?: Record<string, unknown>) => Promise<Record<string, unknown>>>(),
     isConnected: vi.fn<() => boolean>(() => true),
+    /** Wie der echte Client: Szenennamen und Programmszene aus `GetSceneList`. */
+    listScenes: vi.fn(async (): Promise<{ currentProgramSceneName: string; scenes: string[] }> => {
+      const res = await obsClient.request("GetSceneList");
+      const scenes = (Array.isArray(res.scenes) ? res.scenes : []) as Array<{ sceneName: string }>;
+      return { currentProgramSceneName: String(res.currentProgramSceneName ?? ""), scenes: scenes.map((s) => s.sceneName) };
+    }),
   },
   pairings: { list: [] as Array<{ route: string; url: string; token: string }> },
   pair: vi.fn(),
@@ -26,7 +32,15 @@ const URL_ALERTS = "http://127.0.0.1:18455/overlay/alerts?token=new&theme=cactus
 const OBS_DEFAULTS = { url: "https://obsproject.com/browser-source", width: 800, height: 600, shutdown: false, restart_when_active: false, reroute_audio: false };
 
 /** OBS mit einer Liste vorhandener Browserquellen {name → url}. */
-function fakeObs(sources: Record<string, string>, otherInputs: Record<string, string> = {}): void {
+function fakeObs(
+  sources: Record<string, string>,
+  otherInputs: Record<string, string> = {},
+  /** Szenen und ihre Einträge; ohne Angabe liegen alle Browserquellen in der Programmszene „Szene“. */
+  scenes?: Record<string, Array<Record<string, unknown>>>,
+): void {
+  const sceneItems: Record<string, Array<Record<string, unknown>>> = scenes ?? {
+    Szene: Object.keys(sources).map((sourceName) => ({ sourceName, sceneItemEnabled: true })),
+  };
   const stored = new Map(Object.entries(sources).map(([n, url]) => [n, { url } as Record<string, unknown>]));
   obsClient.request.mockImplementation(async (type, data) => {
     switch (type) {
@@ -46,7 +60,12 @@ function fakeObs(sources: Record<string, string>, otherInputs: Record<string, st
         stored.set(String(data?.inputName), data?.inputSettings as Record<string, unknown>);
         return {};
       case "GetSceneList":
-        return { currentProgramSceneName: "Szene", scenes: [{ sceneName: "Szene" }] };
+        return {
+          currentProgramSceneName: "Szene",
+          scenes: [...new Set(["Szene", ...Object.keys(sceneItems)])].map((sceneName) => ({ sceneName })),
+        };
+      case "GetSceneItemList":
+        return { sceneItems: sceneItems[String(data?.sceneName)] ?? [] };
       case "GetInputDefaultSettings":
         return { defaultInputSettings: OBS_DEFAULTS };
       default:
@@ -171,5 +190,57 @@ describe("obsOverlayService.ensure", () => {
   it("akzeptiert ausgelassene Felder, wenn der OBS-Standard dazu passt", async () => {
     readback({ url: URL_ALERTS, width: 800, height: 250, reroute_audio: true });
     await expect(obsOverlayService.ensure("alerts" as OverlayRoute, "Alerts")).resolves.toEqual({ name: "Cactus Alerts", created: true, scene: expect.any(String) });
+  });
+});
+
+describe("obsOverlayService.ensure: Quelle nicht in der Programmszene", () => {
+  const ALERTS = { "Cactus Alerts": "http://127.0.0.1:18455/overlay/alerts?token=old" };
+
+  it("meldet die Programmszene, wenn die aufgefrischte Quelle nur in einer anderen Szene liegt", async () => {
+    fakeObs(ALERTS, {}, {
+      "[Baustein] Alerts": [{ sourceName: "Cactus Alerts", sceneItemEnabled: true }],
+      Gaming: [{ sourceName: "[Baustein] Alerts", sceneItemEnabled: true }],
+      Szene: [],
+    });
+    const result = await obsOverlayService.ensure("alerts" as OverlayRoute, "Alerts");
+    expect(result).toEqual({ name: "Cactus Alerts", created: false, missingInScene: "Szene" });
+    expect(obsClient.request.mock.calls.some((call) => call[0] === "CreateSceneItem")).toBe(false);
+  });
+
+  it("meldet nichts, wenn die Quelle über eine Bausteinszene in der Programmszene liegt", async () => {
+    fakeObs(ALERTS, {}, {
+      "[Baustein] Alerts": [{ sourceName: "Cactus Alerts", sceneItemEnabled: true }],
+      Szene: [{ sourceName: "[Baustein] Alerts", sceneItemEnabled: true }],
+    });
+    expect(await obsOverlayService.ensure("alerts" as OverlayRoute, "Alerts")).toEqual({ name: "Cactus Alerts", created: false });
+  });
+
+  it("scheitert nicht, wenn das Nachsehen in OBS fehlschlägt: aufgefrischt, nur ohne Hinweis", async () => {
+    fakeObs(ALERTS);
+    const normal = obsClient.request.getMockImplementation();
+    obsClient.request.mockImplementation(async (type, data) => {
+      if (type === "GetSceneItemList") throw new Error("OBS closed");
+      return (await normal?.(type, data)) ?? {};
+    });
+    expect(await obsOverlayService.ensure("alerts" as OverlayRoute, "Alerts")).toEqual({ name: "Cactus Alerts", created: false });
+  });
+});
+
+describe("obsOverlayService.addToScene", () => {
+  it("fügt die Quelle als Verweis in die Szene ein und sonst nichts", async () => {
+    obsClient.request.mockResolvedValue({});
+    await obsOverlayService.addToScene("Cactus Alerts", "Starting Soon");
+    expect(obsClient.request).toHaveBeenCalledTimes(1);
+    expect(obsClient.request).toHaveBeenCalledWith("CreateSceneItem", {
+      sceneName: "Starting Soon",
+      sourceName: "Cactus Alerts",
+      sceneItemEnabled: true,
+    });
+  });
+
+  it("meldet ehrlich, wenn OBS nicht verbunden ist", async () => {
+    obsClient.isConnected.mockReturnValue(false);
+    await expect(obsOverlayService.addToScene("Cactus Alerts", "Szene")).rejects.toThrow(/not connected/);
+    expect(obsClient.request).not.toHaveBeenCalled();
   });
 });

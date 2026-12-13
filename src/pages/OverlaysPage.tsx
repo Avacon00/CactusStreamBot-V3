@@ -125,6 +125,29 @@ import {
 import { sendTestAlert } from "@/hooks/use-overlays";
 import { triggerHypeTrainOverlayTest } from "@/services/overlays/pub/hype-train";
 
+type Translate = ReturnType<typeof useI18n>["t"];
+
+/**
+ * Eine aufgefrischte Quelle, die in der Programmszene nicht vorkommt (zum Beispiel, weil sie in einer Bausteinszene liegt):
+ * Hinweis mit Knopf. Erst der Klick fügt sie als Verweis in diese Szene ein; vorher bleibt OBS unberührt.
+ */
+function offerAddToScene(t: Translate, missing: ReadonlyArray<{ name: string; scene: string }>): void {
+  for (const { name, scene } of missing) {
+    toast.info(t("overlays.obs.notInScene", { name, scene }), {
+      duration: 20_000,
+      action: {
+        label: t("overlays.obs.addToScene", { scene }),
+        onClick: () => {
+          void obsOverlayService.addToScene(name, scene).then(
+            () => toast.success(t("overlays.obs.addedToScene", { name, scene })),
+            (error: unknown) => toast.error(t("overlays.obs.setupFailed", { message: obsErrorText(t, error) })),
+          );
+        },
+      },
+    });
+  }
+}
+
 /** Ursache eines gescheiterten OBS-Exports; bekannte Fälle kommen übersetzt. */
 function obsErrorText(t: ReturnType<typeof useI18n>["t"], error: unknown): string {
   const { sources, preferred } = (error ?? {}) as Partial<AmbiguousSourceError>;
@@ -847,6 +870,7 @@ function RoutesGrid({ running }: { running: boolean }): React.JSX.Element {
       toast.success(
         t(result.created ? "overlays.obs.sourceCreatedNamed" : "overlays.obs.sourceUpdatedNamed", { name: result.name, scene: result.scene ?? "" }),
       );
+      if (result.missingInScene !== undefined) offerAddToScene(t, [{ name: result.name, scene: result.missingInScene }]);
     } catch (error) {
       toast.error(t("overlays.obs.setupFailed", { message: obsErrorText(t, error) }));
     } finally {
@@ -1948,14 +1972,17 @@ function ObsSourceCard(): React.JSX.Element {
     setBusy(true);
     try {
       const done: string[] = [];
+      const missing: Array<{ name: string; scene: string }> = [];
       let scene = "";
       for (const route of ["alerts", "music"] as const) {
         const result = await obsOverlayService.ensure(route, t(`overlays.routes.names.${route}`));
         done.push(`${result.name} (${t(result.created ? "overlays.obs.createdShort" : "overlays.obs.updatedShort")})`);
         scene = result.scene ?? scene;
+        if (result.missingInScene !== undefined) missing.push({ name: result.name, scene: result.missingInScene });
       }
       const summary = t("overlays.obs.setupBothDone", { list: done.join(", ") });
       toast.success(scene === "" ? summary : `${summary} ${t("overlays.obs.sceneHint", { scene })}`);
+      offerAddToScene(t, missing);
     } catch (err) {
       toast.error(t("overlays.obs.setupFailed", { message: obsErrorText(t, err) }));
     } finally {

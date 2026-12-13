@@ -79,6 +79,9 @@ that `package.json`, `Cargo.toml` and `tauri.conf.json` carry the same version, 
 `.AppImage`, signs the AppImage for the updater and writes `release/<version>/` with `SHA256SUMS` and `latest.json`. It prints
 the `gh release create` command but never runs it.
 
+The AppImage bundles the GStreamer plugins (`bundleMediaFramework`), otherwise its web view cannot play any sound or video. Building it
+needs `patchelf` (`sudo apt install patchelf`). After a build, check that `new Audio().canPlayType("audio/mpeg")` is not empty in the AppImage.
+
 One-time setup (yours, not the repository's):
 
 ```sh

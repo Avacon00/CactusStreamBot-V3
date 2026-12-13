@@ -11,6 +11,9 @@
  *   sondern nach dem Umbenennen gefragt.
  * - Sonst entsteht eine neue Quelle „Cactus <Name>“ in der aktuellen Programmszene (Fallback: erste Szene) mit
  *   den empfohlenen Maßen.
+ * - Liegt die aufgefrischte Quelle (auch verschachtelt, etwa in einer Bausteinszene) nicht in der Programmszene, meldet
+ *   `ensure` diese Szene als `missingInScene`. Eingefügt wird NICHT von selbst, sondern erst, wenn die Oberfläche
+ *   `addToScene` aufruft (ausdrücklicher Klick): als Verweis, wie „Referenz einfügen“ in OBS.
  * Die URL ist die vom Aufrufer gewählte (Overlays-Seite: genau die angezeigte, mit dem aktuellen Aussehen);
  * ohne Angabe die gekoppelte Overlay-URL mit den zuletzt verwendeten Darstellungs-Optionen. Der Token ist
  * Pairing-Material für den lokalen Gateway, kein App-Secret.
@@ -25,7 +28,7 @@ import { gatewayService } from "@/services/gateway";
 import { useOverlayStore } from "@/stores/useOverlayStore";
 import { OVERLAY_ROUTE_DIMENSIONS } from "@/services/overlays/dimensions";
 import { obsClient } from "./client";
-import { parseOwnSource } from "./overlay-status";
+import { parseOwnSource, readObsOverlayStatus } from "./overlay-status";
 import { verifyBrowserSettings } from "./verify-source";
 
 /** Overlays, die Ton liefern: OBS muss ihn als eigene Quelle führen. */
@@ -43,6 +46,11 @@ export interface EnsuredObsSource {
   created: boolean;
   /** Szene, in der eine neue Quelle liegt — nur dort; in anderen Szenen fehlt sie. */
   scene?: string;
+  /**
+   * Nur bei einer aufgefrischten Quelle: die Programmszene, in der sie (auch verschachtelt, etwa über eine
+   * Bausteinszene) NICHT vorkommt. Die Oberfläche bietet dann „In diese Szene einfügen“ an; ohne Klick bleibt OBS unberührt.
+   */
+  missingInScene?: string;
 }
 
 /** Mehrere eigene Quellen und keine eindeutige: Die Oberfläche übersetzt anhand dieser Felder. */
@@ -97,6 +105,21 @@ async function programScene(): Promise<string> {
   return name;
 }
 
+/**
+ * Programmszene, in der die Quelle nicht vorkommt, sonst `null`. Ein Fehler beim Nachsehen ist kein Exportfehler:
+ * Die Quelle ist aufgefrischt, es gibt dann nur keinen Einfügen-Hinweis.
+ */
+async function sceneWithoutSource(route: OverlayRoute, name: string): Promise<string | null> {
+  try {
+    const scene = await programScene();
+    const status = await readObsOverlayStatus({});
+    const entry = (status[route] ?? []).find((source) => source.name === name);
+    return entry?.scenes.some((where) => where.name === scene) ? null : scene;
+  } catch {
+    return null;
+  }
+}
+
 export const obsOverlayService = {
   /**
    * Legt die Quelle an oder frischt sie auf. Wirft ehrliche Fehler: OBS nicht verbunden, Gateway aus,
@@ -114,7 +137,8 @@ export const obsOverlayService = {
       const patch = { url, ...audioFlags };
       await obsClient.request("SetInputSettings", { inputName: existing, inputSettings: patch, overlay: true });
       await verifyBrowserSettings(existing, patch);
-      return { name: existing, created: false };
+      const missingInScene = await sceneWithoutSource(route, existing);
+      return missingInScene === null ? { name: existing, created: false } : { name: existing, created: false, missingInScene };
     }
 
     const all = await obsClient.request("GetInputList");
@@ -137,5 +161,14 @@ export const obsOverlayService = {
     });
     await verifyBrowserSettings(name, settings);
     return { name, created: true, scene };
+  },
+
+  /**
+   * Fügt eine vorhandene Quelle als Verweis in eine Szene ein (wie „Referenz einfügen“ in OBS). Nur auf ausdrücklichen
+   * Klick: Die Quelle selbst, ihre Einstellungen und andere Szenen bleiben unverändert.
+   */
+  async addToScene(sourceName: string, sceneName: string): Promise<void> {
+    if (!obsClient.isConnected()) throw new Error("OBS is not connected — connect under Settings → OBS first");
+    await obsClient.request("CreateSceneItem", { sceneName, sourceName, sceneItemEnabled: true });
   },
 };

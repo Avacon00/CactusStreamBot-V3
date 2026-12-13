@@ -85,6 +85,8 @@ export type ObsRequestType =
   | "StartReplayBuffer"
   | "GetInputList"
   | "CreateInput"
+  /** Vorhandene Quelle als Verweis in eine Szene einfügen (obs-websocket 5.0): sceneName, sourceName, sceneItemEnabled. */
+  | "CreateSceneItem"
   | "SetInputSettings"
   | "GetInputSettings"
   | "GetInputDefaultSettings"
