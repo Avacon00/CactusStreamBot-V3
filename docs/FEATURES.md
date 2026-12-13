@@ -7,7 +7,7 @@ Status: **alpha** (`3.0.0-alpha.2`). Developed and tested on Linux.
 
 ## Chat and commands
 
-- Twitch chat with emotes (7TV and BTTV) and Twitch GIFs, inline moderation, a composer and a pop-out window. YouTube live chat is shown read-only.
+- Twitch chat with emotes (7TV and BTTV) and Twitch GIFs, inline moderation, a composer and a pop-out window. YouTube comes later (see "Not yet").
 - Twitch permissions are granted per function: the first sign-in only requests chat, channel points and events. Moderation, polls and predictions, clips, title changes, raids and the extra chat commands are unlocked one by one under Settings, Accounts, and an earlier grant is kept when you sign in again.
 - The channel name in the chat header opens Twitch Stream Manager for the connected chat channel. Twitch uses the session already in the selected browser.
 - Custom commands with roles, cooldowns per viewer, aliases, import and export, and a simulator that sends nothing.
@@ -88,7 +88,7 @@ Status: **alpha** (`3.0.0-alpha.2`). Developed and tested on Linux.
 - The downloads are alpha builds: a `.deb` and a `.AppImage` for Linux, a portable ZIP for Windows. Only the AppImage can check for updates on click, and only once a stable release exists (the update address does not see pre-releases); on Windows you extract the new ZIP over the old folder.
 - For Windows there is a portable folder without installer (all data in its `data` subfolder), tested on Windows 11 in a virtual machine (including a real OBS 33), not yet with Twitch or a Stream Deck there. Autostart is optional (Settings, Appearance) and follows the folder when you move it; the portable version does not update itself. macOS is not supported yet.
 - No scripting or web-request variables. Actions have no branches or loops and no graphical flow editor.
-- Chat commands from viewers on YouTube are not run; YouTube chat is read-only.
+- YouTube is locked in this alpha ("Coming later"): you can not connect it in the setup wizard or under Accounts & platforms, and YouTube live chat does not start. The focus is on Twitch first. Song requests via YouTube links still work and need no YouTube account.
 - Custom cloud addresses are blocked by the app's security policy; the optional server edition does not exist yet, so Cloud sync has nothing to talk to.
 - Ko-fi events can not arrive yet (the app has no webhook receiver); the Ko-fi overlay only shows your widget.
 - Stream Deck keys are confirmed through OpenDeck on Linux, not with Elgato's own software. The Elgato Key Light was tested with the real device on Linux.
