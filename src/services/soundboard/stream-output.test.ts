@@ -118,6 +118,13 @@ describe("Vorprüfungen ohne Gateway-Last", () => {
 });
 
 describe("Wiedergabe über die Browserquelle", () => {
+  it("bestätigt kurze Sounds, wenn schon die erste Abfrage done meldet", async () => {
+    statuses([{ state: "idle" }, { state: "done" }]);
+    const onPlaying = vi.fn();
+    await start({ onPlaying }).finished;
+    expect(onPlaying).toHaveBeenCalledOnce();
+  });
+
   it("löst erst bei Gateway-Status done — onPlaying bei playing", async () => {
     vi.useFakeTimers();
     statuses([{ state: "idle" }, { state: "claimed" }, { state: "playing" }, { state: "done" }]);

@@ -7,7 +7,7 @@ function describeFailure(status: number, bodyText: string): string {
 export class TwitchApiError extends Error {
   readonly status: number;
   readonly helixMessage: string;
-  constructor(status: number, bodyText: string) {
+  constructor(status: number, bodyText: string, readonly rateLimitResetMs?: number) {
     super(describeFailure(status, bodyText));
     this.name = "TwitchApiError";
     this.status = status;

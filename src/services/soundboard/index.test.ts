@@ -167,6 +167,16 @@ describe("Betriebsfall 2 — OBS-Routing ist an", () => {
     expect(warnStreamFallback).not.toHaveBeenCalled();
   });
 
+  it("verzichtet bei einer bezahlten Prämie auf die lokale Ersatzausgabe", async () => {
+    obsSoundRoutingEnabled.mockReturnValue(true);
+    const stream = streamPlayback();
+    playSoundOnObsSource.mockReturnValue(stream);
+    const playback = soundboardService.play(SOUND, undefined, { allowLocalFallback: false });
+    stream.fail(new Error("OBS offline"));
+    await expect(playback).rejects.toThrow("OBS offline");
+    expect(audio.elements).toHaveLength(0);
+  });
+
   it("scheitert der Streamweg: sichtbare Meldung UND lokale Wiedergabe, kein Wurf", async () => {
     obsSoundRoutingEnabled.mockReturnValue(true);
     const stream = streamPlayback();

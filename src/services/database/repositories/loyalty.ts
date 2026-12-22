@@ -12,14 +12,14 @@
 import type { LoyaltyAccount, LoyaltyLedgerEntry, TxStatement } from "@cactus/contracts";
 import { getDb, newId, runTransaction } from "../client";
 
-interface AccountRow {
+type AccountRow = {
   user_id: string;
   display_name: string;
   points: number;
   earned_total: number;
   redeemed_total: number;
   updated_at_ms: number;
-}
+};
 
 interface LedgerRow {
   id: string;
@@ -94,7 +94,7 @@ export const loyaltyRepo = {
    * nur, wenn beim Buchen noch so viele Punkte da sind — ein Roulette-Gewinn
    * braucht den gedeckten Einsatz, auch wenn parallel ausgegeben wurde.
    */
-  async adjust(userId: string, delta: number, reason: string, displayName?: string, options: { atLeast?: number } = {}): Promise<LoyaltyAccount> {
+  async adjust(userId: string, delta: number, reason: string, displayName?: string, options: { atLeast?: number; ledgerId?: string } = {}): Promise<LoyaltyAccount> {
     if (!Number.isInteger(delta)) {
       throw new Error(`loyalty delta must be a whole number, got: ${delta}`);
     }
@@ -113,7 +113,7 @@ export const loyaltyRepo = {
       [userId],
     );
     const now = Date.now();
-    const ledgerId = newId();
+    const ledgerId = options.ledgerId ?? newId();
     const ledgerStatement: TxStatement = {
       sql: "INSERT INTO loyalty_ledger (id, user_id, delta, reason, created_at_ms) VALUES (?, ?, ?, ?, ?)",
       binds: [ledgerId, userId, delta, reasonText, now],
@@ -163,10 +163,15 @@ export const loyaltyRepo = {
     }
 
     try {
-      // Konto UND Ledger in EINER echten Transaktion: der frühere
-      // plugin-sql-Fallback konnte beides auseinanderreißen (Kontostand
-      // geändert, Ledger-Zeile fehlt → Audit-Lücke und Punktedrift).
-      await runTransaction(statements);
+      // Den Saldo zusammen mit Konto und Ledger lesen. Ein SQL-Lesefehler
+      // muss auch die Abbuchung zurückrollen, bevor der Shop den Sound startet.
+      const results = await runTransaction([
+        ...statements,
+        { sql: "SELECT * FROM loyalty_accounts WHERE user_id = ?", binds: [userId] },
+      ]);
+      const row = results.at(-1)?.rows?.[0] as AccountRow | undefined;
+      if (!row) throw new Error(`loyalty account vanished after adjust: ${userId}`);
+      return toAccount(row);
     } catch (err) {
       // Die WHERE-Bedingung kippt auch, wenn eine PARALLELE Abbuchung den
       // Kontostand inzwischen unter die Schwelle gezogen hat — dann ist die
@@ -179,19 +184,29 @@ export const loyaltyRepo = {
       }
       throw err;
     }
+  },
 
-    // Rückgabe aus der DB, nicht aus der lokalen Rechnung: der Stand NACH der
-    // Transaktion ist die Wahrheit (eine parallele Anpassung wäre sonst
-    // unsichtbar).
-    const fresh = await db.select<AccountRow[]>(
-      "SELECT * FROM loyalty_accounts WHERE user_id = ?",
-      [userId],
-    );
-    const row = fresh[0];
-    if (!row) {
-      throw new Error(`loyalty account vanished after adjust: ${userId}`);
-    }
-    return toAccount(row);
+  /** Storno einer konkreten Shop-Buchung. Die eindeutige Gegenbuchung verhindert
+   * doppelte Erstattungen. Erstattungen erhöhen weder Verdienste noch Ausgaben. */
+  async refundShopSound(userId: string, debitId: string, cost: number): Promise<void> {
+    if (!Number.isSafeInteger(cost) || cost <= 0) throw new Error("invalid refund amount");
+    const now = Date.now();
+    await runTransaction([
+      {
+        sql: `INSERT INTO loyalty_ledger (id, user_id, delta, reason, created_at_ms)
+              SELECT ?, user_id, -delta, 'refund:' || reason, ? FROM loyalty_ledger
+              WHERE id = ? AND user_id = ? AND delta = ? AND reason LIKE 'redeem:%'`,
+        binds: [`refund:${debitId}`, now, debitId, userId, -cost],
+        expectRowsAffected: 1,
+      },
+      {
+        sql: `UPDATE loyalty_accounts
+              SET points = points + ?, redeemed_total = redeemed_total - ?, updated_at_ms = ?
+              WHERE user_id = ? AND redeemed_total >= ?`,
+        binds: [cost, cost, now, userId, cost],
+        expectRowsAffected: 1,
+      },
+    ]);
   },
 
   /**

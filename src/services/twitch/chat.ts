@@ -174,6 +174,15 @@ function processLine(line: string, gen: number): void {
   const parsed = parseIrcLine(line);
   if (parsed === null) return;
 
+  if (parsed.command === "RECONNECT" && gen === generation && !stoppedByUser && !authFailed) {
+    // Gleicher Kanal: Sendebudget und Deduplizierung bleiben erhalten.
+    generation += 1;
+    clearReconnectTimer();
+    closeSocketQuietly();
+    connect(generation);
+    return;
+  }
+
   if (parsed.command === "NOTICE" || parsed.command === "ERROR") {
     const text = ((parsed.trailing ?? "") + " " + parsed.params.join(" ")).toLowerCase();
     if (AUTH_FAILURE_MARKERS.some((marker) => text.includes(marker))) {
@@ -257,6 +266,7 @@ function connect(gen: number): void {
     if (gen !== generation) return;
     const raw = typeof event.data === "string" ? event.data : "";
     for (const line of raw.split("\r\n")) {
+      if (gen !== generation || socket !== ws) break;
       processLine(line, gen);
     }
   };

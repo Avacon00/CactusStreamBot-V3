@@ -114,6 +114,11 @@ function intervalPublisher(
       lastJson = null;
       warned = false;
     },
+    resync(target) {
+      if (target !== route) return;
+      lastJson = null; // nächster Tick sendet den echten Zustand, auch wenn er sich nicht geändert hat
+      return tick();
+    },
   };
 }
 

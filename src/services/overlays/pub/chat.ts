@@ -82,6 +82,9 @@ function createFusionChatPublisher(): OverlayPublisher {
       debounce = null;
       ctx = null;
     },
+    resync(route) {
+      if (route === "fusion-chat") publishNow();
+    },
   };
 }
 

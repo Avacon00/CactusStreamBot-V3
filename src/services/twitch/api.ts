@@ -358,7 +358,8 @@ export const twitchApi = {
     }
     const text = await res.text();
     if (!res.ok) {
-      throw new TwitchApiError(res.status, text);
+      const reset = res.status === 429 ? Number(res.headers?.get("Ratelimit-Reset")) * 1000 : 0;
+      throw new TwitchApiError(res.status, text, Number.isFinite(reset) && reset > 0 ? reset : undefined);
     }
     try {
       return JSON.parse(text === "" ? "{}" : text) as T;

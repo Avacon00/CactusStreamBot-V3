@@ -32,10 +32,12 @@ import type {
   TwitchEvent,
 } from "@cactus/contracts";
 import { twitchApi } from "./api";
+import { TwitchApiError } from "./api-error";
 import { grantedScopes } from "./scopes";
 import type { TwitchStateListener } from "./types";
 
-const EVENTSUB_URL = "https://eventsub.wss.twitch.tv/ws";
+const EVENTSUB_URL = "wss://eventsub.wss.twitch.tv/ws";
+const MAX_SUBSCRIPTION_RETRIES = 4;
 
 /** Reconnect-Ziele müssen auf einen Twitch-Host unter wss/https zeigen. */
 export function isTwitchEventSubUrl(value: string): boolean {
@@ -154,6 +156,13 @@ const seenOrder: string[] = [];
 
 let generation = 0;
 let socket: WebSocket | null = null;
+let replacement: WebSocket | null = null;
+let welcomeTimer: ReturnType<typeof setTimeout> | null = null;
+// Die logische Sitzung bleibt beim Serverwechsel erhalten, auch wenn sich ihre ID ändert.
+let session: { id: string } | null = null;
+let subscriptionRetry: ReturnType<typeof setTimeout> | null = null;
+// Twitch kann einen neuen Socket ohne aktives Abo noch vor dem Reset schließen.
+let rateLimitedUntil = 0;
 let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
 let watchdogTimer: ReturnType<typeof setTimeout> | null = null;
 let currentCfg: TwitchEventSubConfig | null = null;
@@ -812,6 +821,11 @@ export function mapEventSubNotification(
 }
 
 function clearTimers(): void {
+  session = null;
+  if (subscriptionRetry !== null) clearTimeout(subscriptionRetry);
+  subscriptionRetry = null;
+  if (welcomeTimer !== null) clearTimeout(welcomeTimer);
+  welcomeTimer = null;
   if (reconnectTimer !== null) {
     clearTimeout(reconnectTimer);
     reconnectTimer = null;
@@ -854,9 +868,10 @@ function resetWatchdog(timeoutSeconds: number, gen: number): void {
 }
 
 function closeSocketQuietly(): void {
-  const old = socket;
-  socket = null;
-  if (old) {
+  const sockets = [socket, replacement];
+  socket = replacement = null;
+  for (const old of sockets) {
+    if (!old) continue;
     old.onopen = null;
     old.onmessage = null;
     old.onerror = null;
@@ -872,12 +887,13 @@ function closeSocketQuietly(): void {
 function scheduleReconnect(gen: number, reason: string): void {
   if (gen !== generation || stoppedByUser) return;
   cancelRevocationTimers(); // regulärer Reconnect ersetzt einen pending Wiederanlauf
-  emitState("reconnecting", `${reason} — retry in ${Math.round(backoffMs / 1000)}s`);
+  const delay = Math.min(2_147_483_647, Math.max(backoffMs, rateLimitedUntil - Date.now()));
+  emitState("reconnecting", `${reason} — retry in ${Math.ceil(delay / 1000)}s`);
   reconnectTimer = setTimeout(() => {
     reconnectTimer = null;
     if (gen !== generation || stoppedByUser) return;
     connect(gen, EVENTSUB_URL);
-  }, backoffMs);
+  }, delay);
   backoffMs = Math.min(backoffMs * 2, BACKOFF_MAX_MS);
 }
 
@@ -891,11 +907,11 @@ function scheduleReconnect(gen: number, reason: string): void {
  */
 let moderatorIdCache: string | null = null;
 
-async function resolveFollowModeratorId(): Promise<{ id: string; error: string }> {
+async function resolveFollowModeratorId(gen: number): Promise<{ id: string; error: string }> {
   if (moderatorIdCache !== null) return { id: moderatorIdCache, error: "" };
   try {
     const identity = await twitchApi.validateConnection();
-    moderatorIdCache = identity.userId;
+    if (gen === generation) moderatorIdCache = identity.userId;
     return { id: identity.userId, error: "" };
   } catch (err) {
     return { id: "", error: err instanceof Error ? err.message : String(err) };
@@ -908,69 +924,98 @@ function failedTypes(failures: readonly string[]): string {
 }
 
 /** Abos anlegen (sequenziell; helixFetch übernimmt 401-Refresh). */
-async function createSubscriptions(sessionId: string, gen: number): Promise<void> {
+async function createSubscriptions(active: { id: string }, gen: number): Promise<void> {
   const cfg = currentCfg;
-  if (cfg === null || gen !== generation) return;
-
-  // Unbekannte Rechte (nichts gespeichert, z. B. Altbestand) sperren nichts: dann wie bisher alles versuchen.
+  if (!cfg) return;
+  const { broadcasterUserId } = cfg;
+  const current = () => session === active && gen === generation && !stoppedByUser;
   const granted = await grantedScopes().catch(() => null);
-  if (gen !== generation) return;
+  if (!current()) return;
+  const eligible = SUBSCRIPTIONS.filter(sub =>
+    granted === null || !sub.anyOf || sub.anyOf.some(scope => granted.includes(scope)));
+  type Subscription = typeof eligible[number];
+  // Pro Eintrag statt pro Typ: channel.raid hat zwei unabhängige Richtungen.
+  const permanent: string[] = [];
+  const retries = new Map<Subscription, number>();
+  const attempted = eligible.length;
 
-  const failures: string[] = [];
-  let skipped = 0;
-  for (const sub of SUBSCRIPTIONS) {
-    if (granted !== null && sub.anyOf !== undefined && !sub.anyOf.some((scope) => granted.includes(scope))) {
-      skipped += 1;
-      continue;
-    }
-    const condition: Record<string, string> = { [sub.conditionKey ?? "broadcaster_user_id"]: cfg.broadcasterUserId };
-    if (MODERATOR_CONDITION_TYPES.has(sub.type)) {
-      const moderator = await resolveFollowModeratorId();
-      // Nach dem await: eine beendete Sitzung darf keine Requests mehr starten.
-      if (gen !== generation) return;
-      if (moderator.id === "") {
-        // Ohne Moderator-ID wäre der Request sicher fehlerhaft (400) — der
-        // Fehlschlag wird hier ehrlich benannt statt von Twitch kommen zu lassen.
-        failures.push(`${sub.type}: moderator_user_id unavailable (${moderator.error})`);
-        continue;
+  async function register(batch: Subscription[]): Promise<void> {
+    const retry: Subscription[] = [];
+    const transient: string[] = [];
+    let delay = 1000;
+    for (const [index, sub] of batch.entries()) {
+      if (!current()) return;
+      const condition: Record<string, string> = { [sub.conditionKey ?? "broadcaster_user_id"]: broadcasterUserId };
+      if (MODERATOR_CONDITION_TYPES.has(sub.type)) {
+        const moderator = await resolveFollowModeratorId(gen);
+        if (!current()) return;
+        if (!moderator.id) {
+          permanent.push(`${sub.type}: moderator_user_id unavailable (${moderator.error})`);
+          continue;
+        }
+        condition.moderator_user_id = moderator.id;
       }
-      condition.moderator_user_id = moderator.id;
+      try {
+        await twitchApi.helixFetch<unknown>("eventsub/subscriptions", {
+          method: "POST",
+          body: {
+            type: sub.type, version: sub.version, condition,
+            transport: { method: "websocket", session_id: active.id },
+          },
+        });
+      } catch (err) {
+        const label = sub.conditionKey ? `${sub.type} (${sub.conditionKey})` : sub.type;
+        const failure = `${label}: ${err instanceof Error ? err.message : String(err)}`;
+        if (!current()) return;
+        if (!(err instanceof TwitchApiError) || err.status !== 429) {
+          permanent.push(failure);
+          continue;
+        }
+        const attempt = retries.get(sub) ?? 0;
+        if (attempt < MAX_SUBSCRIPTION_RETRIES) {
+          retries.set(sub, attempt + 1);
+          retry.push(sub);
+          transient.push(failure);
+          delay = Math.max(delay, 1000 * 2 ** attempt);
+        } else {
+          permanent.push(failure);
+        }
+        const reset = err.rateLimitResetMs ?? 0;
+        if (reset > Date.now()) {
+          rateLimitedUntil = reset + 250;
+          delay = Math.max(delay, rateLimitedUntil - Date.now());
+          // Noch nicht versuchte Abos warten mit, ohne einen Versuch zu verbrauchen.
+          for (const pending of batch.slice(index + 1)) {
+            retry.push(pending);
+            transient.push(`${pending.type}: waiting for rate limit reset`);
+          }
+          break;
+        }
+      }
     }
-    try {
-      await twitchApi.helixFetch<unknown>("eventsub/subscriptions", {
-        method: "POST",
-        body: {
-          type: sub.type,
-          version: sub.version,
-          condition,
-          transport: { method: "websocket", session_id: sessionId },
-        },
-      });
-    } catch (err) {
-      const label = sub.conditionKey ? `${sub.type} (${sub.conditionKey})` : sub.type;
-      failures.push(`${label}: ${err instanceof Error ? err.message : String(err)}`);
+    if (!current()) return;
+    if (retry.length > 0) {
+      subscriptionRetry = setTimeout(() => {
+        subscriptionRetry = null;
+        if (current()) void register(retry);
+      }, Math.min(delay, 2_147_483_647));
+    }
+    const failures = [...permanent, ...transient];
+    if (failures.length === 0) {
+      backoffMs = BACKOFF_START_MS;
+      armRevocationStability(gen);
+      emitState("connected", `${attempted} subscriptions`);
+    } else {
+      console.warn("[eventsub] failed subscriptions:", failures);
+      if (failures.length === attempted && !retry.length) {
+        emitState("error", `all subscriptions failed — ${failures[0]}`);
+      } else {
+        emitState("degraded", `${attempted - failures.length}/${attempted} subscriptions — failed: ${failedTypes(failures)} — first error: ${failures[0]}`);
+      }
     }
   }
-  if (failures.length > 0) {
-    // Vollständige Liste in die Konsole; die Anzeige nennt die Typen (16.11.2026).
-    console.warn("[eventsub] failed subscriptions:", failures);
-  }
-  if (gen !== generation) return;
 
-  const attempted = SUBSCRIPTIONS.length - skipped;
-  if (skipped > 0) console.info(`[eventsub] ${skipped} subscriptions skipped: token lacks the rights`);
-  if (failures.length === 0) {
-    backoffMs = BACKOFF_START_MS;
-    armRevocationStability(gen);
-    emitState("connected", `${attempted} subscriptions`);
-  } else if (failures.length < attempted) {
-    emitState(
-      "degraded",
-      `${attempted - failures.length}/${attempted} subscriptions — failed: ${failedTypes(failures)} — first error: ${failures[0]}`,
-    );
-  } else {
-    emitState("error", `all subscriptions failed — ${failures[0]}`);
-  }
+  await register(eligible);
 }
 
 /**
@@ -1045,7 +1090,7 @@ function handleRevocation(gen: number, subType: string, subStatus: string): void
   }, delayMs);
 }
 
-function handleMessage(raw: string, gen: number): void {
+function handleMessage(raw: string, gen: number, source: WebSocket): void {
   if (gen !== generation || stoppedByUser) return;
   let envelope: Record<string, unknown>;
   try {
@@ -1063,20 +1108,18 @@ function handleMessage(raw: string, gen: number): void {
       : {};
   const messageType = str(metadata.message_type);
 
+  if (source !== socket && (source !== replacement || messageType !== "session_welcome")) return;
   if (messageType === "session_welcome") {
-    const session =
+    const sessionData =
       typeof payload.session === "object" && payload.session !== null
         ? (payload.session as Record<string, unknown>)
         : {};
-    const sessionId = str(session.id);
-    keepaliveTimeoutSec = num(session.keepalive_timeout_seconds, 10);
-    resetWatchdog(keepaliveTimeoutSec, gen);
-    if (sessionId === "") {
-      emitState("error", "session_welcome without session id");
-      closeSocketQuietly();
+    const sessionId = str(sessionData.id);
+    if (!sessionId) {
+      restartConnection(gen, "session_welcome without session id");
       return;
     }
-    void createSubscriptions(sessionId, gen);
+    acceptWelcome(source, sessionId, num(sessionData.keepalive_timeout_seconds, 10), gen);
     return;
   }
 
@@ -1087,34 +1130,22 @@ function handleMessage(raw: string, gen: number): void {
   }
 
   if (messageType === "session_reconnect") {
-    const session =
+    const sessionData =
       typeof payload.session === "object" && payload.session !== null
         ? (payload.session as Record<string, unknown>)
         : {};
-    const url = str(session.reconnect_url);
+    const url = str(sessionData.reconnect_url);
     if (url === "") return;
     // Nur Twitch-Hosts: Die URL kommt aus der Nachricht, der WebSocket-Pfad sendet danach Tokens-nahe
     // Anfragen (Abos). Alles andere wird ignoriert; der Watchdog baut die Verbindung dann regulär neu auf.
     if (!isTwitchEventSubUrl(url)) return;
-    // Ein ausstehender Revocation-Wiederanlauf wird durch den von Twitch
-    // eingeleiteten Umzug überflüssig (die neue Sitzung liefert ebenfalls
-    // session_welcome → createSubscriptions) — sonst öffneten beide einen
-    // Socket (Befund 11.11.).
-    cancelRevocationTimers();
-    // Auf die neue URL wechseln; der alte Socket stirbt nach dem Umzug.
-    const old = socket;
-    socket = null;
-    connect(gen, url);
-    if (old) {
-      old.onopen = null;
-      old.onmessage = null;
-      old.onerror = null;
-      old.onclose = null;
-      try {
-        old.close();
-      } catch {
-        /* ignoriert */
-      }
+    // Twitch überträgt die Abos. Erst nach Welcome darf der alte Socket schließen.
+    if (!replacement && session && revocationTimer === null) {
+      // Während der Übergabe läuft eine eigene Welcome-Frist. Ein alter Watchdog
+      // kurz vor Ablauf darf den gerade geöffneten Ersatz nicht trennen.
+      if (watchdogTimer !== null) clearTimeout(watchdogTimer);
+      watchdogTimer = null;
+      connect(gen, url, true);
     }
     return;
   }
@@ -1158,34 +1189,65 @@ function handleMessage(raw: string, gen: number): void {
   }
 }
 
-function connect(gen: number, url: string): void {
+function restartConnection(gen: number, reason: string): void {
+  clearTimers();
+  closeSocketQuietly();
+  scheduleReconnect(gen, reason);
+}
+
+function acceptWelcome(ws: WebSocket, id: string, timeout: number, gen: number): void {
+  const switching = ws === replacement;
+  if (!switching && session) return;
+  if (welcomeTimer !== null) clearTimeout(welcomeTimer);
+  welcomeTimer = null;
+  keepaliveTimeoutSec = timeout;
+  resetWatchdog(timeout, gen);
+  if (switching && session) {
+    const old = socket;
+    socket = ws;
+    replacement = null;
+    session.id = id;
+    if (old) {
+      old.onmessage = old.onclose = old.onerror = null;
+      old.close();
+    }
+    return;
+  }
+  session = { id };
+  void createSubscriptions(session, gen);
+}
+
+function connect(gen: number, url: string, switching = false): void {
   if (gen !== generation || stoppedByUser) return;
-  emitState("checking");
+  if (!switching) emitState("checking");
 
   let ws: WebSocket;
   try {
     ws = new WebSocket(url);
   } catch (err) {
-    scheduleReconnect(gen, err instanceof Error ? err.message : String(err));
+    restartConnection(gen, err instanceof Error ? err.message : String(err));
     return;
   }
-  socket = ws;
+  if (switching) replacement = ws;
+  else socket = ws;
 
-  ws.onopen = () => {
-    if (gen !== generation) return;
-    // session_welcome kommt serverseitig sofort; Watchdog startet dort.
-  };
+  const live = () => gen === generation && !stoppedByUser && (ws === socket || ws === replacement);
+  welcomeTimer = setTimeout(() => {
+    if (live()) restartConnection(gen, "session_welcome timeout");
+  }, 10_000);
   ws.onmessage = (event: MessageEvent) => {
-    if (typeof event.data === "string") handleMessage(event.data, gen);
-  };
-  ws.onerror = () => {
-    /* Details liefert onclose */
+    if (live() && typeof event.data === "string") handleMessage(event.data, gen, ws);
   };
   ws.onclose = (event: CloseEvent) => {
-    if (gen !== generation || stoppedByUser) return;
-    if (socket === ws) socket = null;
-    clearTimers();
-    scheduleReconnect(gen, `socket closed (${event.code})`);
+    if (!live()) return;
+    if (ws === socket && replacement) {
+      // Der Ersatz hat noch seine eigene Welcome-Frist.
+      socket = null;
+      if (watchdogTimer !== null) clearTimeout(watchdogTimer);
+      watchdogTimer = null;
+      return;
+    }
+    restartConnection(gen, `socket closed (${event.code})`);
   };
 }
 
@@ -1194,6 +1256,7 @@ export const twitchEventSub = {
   start(cfg: TwitchEventSubConfig): void {
     generation += 1;
     stoppedByUser = false;
+    rateLimitedUntil = 0;
     backoffMs = BACKOFF_START_MS;
     // Neue Sitzung → frisches Wiederanlauf-Budget (Befund 11.11.).
     revocationRebuilds = 0;

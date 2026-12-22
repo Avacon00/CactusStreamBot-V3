@@ -70,3 +70,14 @@ it("lässt nach einer Löschung keine veraltete Veröffentlichung nachlaufen", a
   await vi.advanceTimersByTimeAsync(5_000);
   expect(publish).toHaveBeenCalledTimes(1);
 });
+
+it("resync sendet den echten Chat sofort erneut (nach einem Overlay-Test), fremde Routen nicht", async () => {
+  useChatStore.getState().push(message(1));
+  await vi.advanceTimersByTimeAsync(500);
+  expect(publish).toHaveBeenCalledTimes(1);
+  fusion.resync?.("fusion-chat");
+  expect(publish).toHaveBeenCalledTimes(2);
+  expect(latest()).toBe("nachricht 1");
+  fusion.resync?.("goals");
+  expect(publish).toHaveBeenCalledTimes(2);
+});

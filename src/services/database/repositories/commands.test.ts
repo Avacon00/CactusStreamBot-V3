@@ -3,6 +3,8 @@
  * Built-in-Seeding-Idempotenz und Kollisionsschutz.
  */
 
+import { readFileSync } from "node:fs";
+import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MAX_COMMAND_COOLDOWN_SECONDS, type CommandWithTimer } from "@cactus/contracts";
 
@@ -42,6 +44,25 @@ beforeEach(() => {
   runTransaction.mockReset();
   db.execute.mockResolvedValue({ rowsAffected: 1 });
   runTransaction.mockResolvedValue([]);
+});
+
+it("Timer und Chat erhöhen denselben SQLite-Zähler ohne andere Felder anzutasten", async () => {
+  const sqlite = new DatabaseSync(":memory:");
+  try {
+    sqlite.exec(readFileSync(new URL("../../../../src-tauri/migrations/001_initial.sql", import.meta.url), "utf8"));
+    db.execute.mockImplementation(async (sql: string, values: SQLInputValue[]) =>
+      ({ rowsAffected: sqlite.prepare(sql).run(...values).changes }));
+    const draft = await commandsRepo.create(makeDraft());
+    sqlite.prepare("UPDATE commands SET count = 41 WHERE id = ?").run(draft.id);
+    await Promise.all([commandsRepo.commitTimer(draft.id, 123), commandsRepo.incrementCount(draft.id)]);
+    await commandsRepo.update({ ...draft, response: "edited" });
+    expect(sqlite.prepare("SELECT * FROM commands").get()).toMatchObject({
+      count: 43, timer_last_run_at: 123, response: "edited",
+    });
+    await expect(commandsRepo.commitTimer("missing", 456)).rejects.toThrow("not found");
+  } finally {
+    sqlite.close();
+  }
 });
 
 describe("clampCooldown (0..3600s)", () => {

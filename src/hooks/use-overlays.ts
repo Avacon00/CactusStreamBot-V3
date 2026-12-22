@@ -223,6 +223,13 @@ export function resetAlertFeedForTests(): void {
 let songSyncUnsub: (() => void) | null = null;
 let songSyncTimer: ReturnType<typeof setTimeout> | null = null;
 
+/** Sendet die echte Warteschlange sofort (nach einem Overlay-Test); ohne Kopplung passiert nichts. */
+export async function publishSongQueueNow(): Promise<void> {
+  if (findTokenForRoute("song-queue") === null) return;
+  const current = useSongRequestStore.getState();
+  await songrequestsService.publishQueue(current.queue, current.current, current.progress);
+}
+
 /**
  * Idempotenter Start der Song-Queue→Overlay-Synchronisation (Modul-Guard
  * gegen StrictMode-Doppelaufruf). Läuft für die App-Lebensdauer.

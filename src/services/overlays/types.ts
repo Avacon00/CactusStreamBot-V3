@@ -29,4 +29,10 @@ export interface OverlayPublisher {
   start(ctx: PublisherContext): void;
   /** Abonnements/Intervalle abbauen (Neustart-freundlich, idempotent). */
   stop(): void;
+  /**
+   * Sendet den ECHTEN Zustand der Route erneut, auch ohne Änderung (nach einem Overlay-Test, damit Beispieldaten
+   * nicht stehen bleiben). Ein Publisher reagiert nur auf seine eigene Route; ohne echte Daten wird ein leerer
+   * Zustand gesendet, nie ein erfundener.
+   */
+  resync?(route: OverlayRoute): void | Promise<void>;
 }

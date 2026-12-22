@@ -3,7 +3,7 @@
 What CactusStreamBot V3 can do today, area by area, and what it cannot do yet.
 Back to the [README](../README.md) · Deutsch: [Funktionen](FEATURES.de.md)
 
-Status: **alpha** (`3.0.0-alpha.2`). Developed and tested on Linux.
+Status: **alpha** (`3.0.0-alpha.4`). Developed and tested on Linux.
 
 ## Chat and commands
 
@@ -45,6 +45,7 @@ Status: **alpha** (`3.0.0-alpha.2`). Developed and tested on Linux.
 
 - 20 sources on a local gateway: alerts, Hype Train, chat, song queue, community, channel points, session recap, shoutout, outgoing raid, ad break, stream info, clip replay, subathon, goals, polls and predictions, emote gigantify, Ko-fi, audio visualizer, music and TTS audio.
 - 7 themes (neon, soft, retro, glass, minimal, broadcast, seasonal) plus extra looks for single overlays, accent color, scale, position, season and duration. A live gallery shows every theme with sample data.
+- Every overlay with a picture has a **Send test alert** button that shows sample data in OBS. Overlays fed by live values (goals, subathon, poll, recap, stream info, chat, song queue and more) show your real values again after 12 seconds. Music and audio player have no picture, test them with the soundboard and text-to-speech.
 - Alerts for follow, sub, resub, gift, bits, raid, channel points, hype train, ad break and shield mode, each with text, sound, image, a WebM video (optionally without the card), duration and its own accent color. You can pause, skip the current alert or clear the queue while streaming.
 - One click creates and updates the OBS sources.
 

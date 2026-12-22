@@ -107,11 +107,23 @@ function createStreamInfoPublisher(): OverlayPublisher {
       lastJson = null;
       lastWasLive = false;
     },
+    resync(route) {
+      if (route !== "stream-info" || ctx === null || !ctx.isPaired("stream-info")) return;
+      lastJson = null;
+      const live = useConnectionStore.getState().twitch.api.state === "connected" && useLiveStreamStore.getState().live;
+      if (live) publishFromStore();
+      else {
+        // Nicht live oder API getrennt: leerer Zustand statt stehengebliebener Beispieldaten.
+        lastWasLive = false;
+        ctx.publish("stream-info", {});
+      }
+    },
   };
 }
 
 function createChannelPointsPublisher(): OverlayPublisher {
   let unsubscribe: (() => void) | null = null;
+  let publishCtx: PublisherContext | null = null;
   const feed: FeedEntry[] = [];
   /** Einlösungen erscheinen in Eingangsreihenfolge, auch wenn eine Textprüfung wartet. */
   let queue: Promise<void> = Promise.resolve();
@@ -119,7 +131,12 @@ function createChannelPointsPublisher(): OverlayPublisher {
 
   return {
     id: "pub:channel-points",
+    resync(route) {
+      if (route !== "channel-points" || publishCtx === null || !publishCtx.isPaired("channel-points")) return;
+      publishCtx.publish("channel-points", { feed: [...feed] });
+    },
     start(ctx) {
+      publishCtx = ctx;
       if (unsubscribe !== null) return;
       unsubscribe = twitchEventSub.onEvent((event) => {
         if (event.subscriptionType !== "channel.channel_points_custom_reward_redemption.add") return;
@@ -149,6 +166,7 @@ function createChannelPointsPublisher(): OverlayPublisher {
     stop() {
       if (unsubscribe !== null) unsubscribe();
       unsubscribe = null;
+      publishCtx = null;
       session += 1;
       feed.length = 0;
     },

@@ -7,6 +7,7 @@
  * Modul-Guard (StrictMode-sicher), analog `startSongQueueOverlaySync`.
  */
 
+import type { OverlayRoute } from "@cactus/contracts";
 import { findTokenForRoute, gatewayService } from "@/services/gateway";
 
 import { publishers as audioPublishers } from "./pub/audio";
@@ -37,6 +38,23 @@ function createPublisherContext(): PublisherContext {
 }
 
 let publishersStarted = false;
+
+/**
+ * Sendet den echten Zustand einer Route erneut (nach einem Overlay-Test). Publisher, die die Route nicht besitzen,
+ * ignorieren den Aufruf; ein Fehler eines Publishers stoppt die übrigen nicht.
+ */
+export async function resyncOverlayRoute(route: OverlayRoute): Promise<void> {
+  for (const publisher of ALL_PUBLISHERS) {
+    try {
+      await publisher.resync?.(route);
+    } catch (err) {
+      console.warn(
+        `[overlays] publisher "${publisher.id}" could not resync ${route}:`,
+        err instanceof Error ? err.message : String(err),
+      );
+    }
+  }
+}
 
 /** Idempotenter Start aller Publisher (App-Lebensdauer). */
 export function startOverlayPublishers(): void {

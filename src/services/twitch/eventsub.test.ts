@@ -40,6 +40,7 @@ import {
   twitchEventSub,
 } from "./eventsub";
 import { runTtsForResubscription } from "@/hooks/use-tts";
+import { TwitchApiError } from "./api-error";
 
 /** Minimaler WebSocket-Double: zählt Instanzen und nimmt Servernachrichten an. */
 class FakeWebSocket {
@@ -898,5 +899,129 @@ describe("Anzeigenamen (Live-Probe 08.12.2026)", () => {
       from_broadcaster_user_id: "2", from_broadcaster_user_login: "sakura", from_broadcaster_user_name: "さくら",
       to_broadcaster_user_login: "ziel", to_broadcaster_user_name: "ZielKanal", viewers: 3,
     })).toMatchObject({ fromUserName: "さくら", toUserName: "ZielKanal" });
+  });
+});
+
+describe("EventSub – Wechsel und Ratenbegrenzung", () => {
+  function switchServer(old: FakeWebSocket): void {
+    old.receive("session_reconnect", { session: { reconnect_url: "wss://eventsub.wss.twitch.tv/ws?test=1" } });
+  }
+
+  it("empfängt bis zum Welcome auf dem alten Socket und übernimmt Abos und Deduplizierung", async () => {
+    const old = await startConnected();
+    const listener = vi.fn();
+    const off = twitchEventSub.onEvent(listener);
+    try {
+      helixFetch.mockClear();
+      const lateClose = old.onclose;
+      switchServer(old);
+      switchServer(old);
+      expect(FakeWebSocket.instances).toHaveLength(2);
+      expect(old.closed).toBe(false);
+      notify(old, "stream.online", { type: "live" }, "first");
+      expect(listener).toHaveBeenCalledOnce();
+      const next = socketAt(1);
+      welcome(next, "switched");
+      expect(old.closed).toBe(true);
+      lateClose?.({ code: 1000 });
+      notify(next, "stream.online", { type: "live" }, "first");
+      notify(next, "stream.online", { type: "live" }, "second");
+      await vi.advanceTimersByTimeAsync(2000);
+      expect(listener).toHaveBeenCalledTimes(2);
+      expect(helixFetch).not.toHaveBeenCalled();
+      expect(FakeWebSocket.instances).toHaveLength(2);
+      expect(lastState().state).toBe("connected");
+    } finally {
+      off();
+    }
+  });
+
+  it.each(["close", "timeout"])("holt nach ausgefallener Übergabe eine frische Sitzung (%s)", async mode => {
+    const old = await startConnected();
+    switchServer(old);
+    old.onclose?.({ code: 1006 });
+    if (mode === "close") socketAt(1).onclose?.({ code: 1006 });
+    else await vi.advanceTimersByTimeAsync(10_000);
+    await vi.advanceTimersByTimeAsync(1100);
+    welcome(socketAt(2), "fresh");
+    await flush();
+    expect(lastState().state).toBe("connected");
+    expect(helixFetch).toHaveBeenCalledTimes(2 * EXPECTED_SUBSCRIPTION_COUNT);
+  });
+
+  it("wiederholt nach 429 nur das betroffene Abo, mit der übernommenen Sitzungs-ID", async () => {
+    helixFetch.mockRejectedValueOnce(new TwitchApiError(429, "Rate limit"));
+    const old = await startConnected();
+    expect(lastState().state).toBe("degraded");
+    switchServer(old);
+    welcome(socketAt(1), "switched");
+    await vi.advanceTimersByTimeAsync(1100);
+    expect(helixFetch).toHaveBeenCalledTimes(EXPECTED_SUBSCRIPTION_COUNT + 1);
+    expect(subscriptionBodies().at(-1)).toMatchObject({
+      type: "stream.online", transport: { session_id: "switched" },
+    });
+    expect(lastState().state).toBe("connected");
+  });
+
+  it("wartet bis zum Twitch-Reset und bewahrt permanente Ablehnungen", async () => {
+    helixFetch.mockRejectedValueOnce(new TwitchApiError(403, "Missing scope"))
+      .mockRejectedValueOnce(new TwitchApiError(429, "Rate limit", Date.now() + 5000));
+    await startConnected();
+    await vi.advanceTimersByTimeAsync(4999);
+    expect(helixFetch).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(500);
+    expect(helixFetch).toHaveBeenCalledTimes(EXPECTED_SUBSCRIPTION_COUNT + 1);
+    expect(lastState().state).toBe("degraded");
+    expect(lastState().detail).toContain("27/28 subscriptions — failed: stream.online");
+  });
+
+  it("begrenzt erneute Versuche bei dauerhaftem HTTP 429", async () => {
+    helixFetch.mockImplementation(async (_, init) => {
+      if (init.body.type === "stream.online") throw new TwitchApiError(429, "Rate limit");
+    });
+    const ws = await startConnected();
+    for (let i = 0; i < 12; i++) {
+      keepalive(ws);
+      await vi.advanceTimersByTimeAsync(5000);
+    }
+    expect(subscriptionBodies().filter(b => b.type === "stream.online")).toHaveLength(5);
+    expect(lastState().state).toBe("degraded");
+  });
+
+  it("behält die Wartezeit auch bei einem Verbindungsabbruch ohne aktives Abo", async () => {
+    helixFetch.mockRejectedValueOnce(new TwitchApiError(429, "Rate limit", Date.now() + 30_000));
+    const ws = await startConnected();
+    ws.onclose?.({ code: 4003 });
+    await vi.advanceTimersByTimeAsync(29_999);
+    expect(FakeWebSocket.instances).toHaveLength(1);
+    expect(helixFetch).toHaveBeenCalledOnce();
+    await vi.advanceTimersByTimeAsync(500);
+    welcome(socketAt(1), "fresh");
+    await flush();
+    expect(lastState().state).toBe("connected");
+    expect(helixFetch).toHaveBeenCalledTimes(EXPECTED_SUBSCRIPTION_COUNT + 1);
+  });
+
+  it("der alte Watchdog bricht den Wechsel kurz vor seinem Ablauf nicht ab", async () => {
+    const old = await startConnected();
+    await vi.advanceTimersByTimeAsync(14_000);
+    switchServer(old);
+    await vi.advanceTimersByTimeAsync(1500);
+    expect(old.closed).toBe(false);
+    welcome(socketAt(1), "new");
+    expect(old.closed).toBe(true);
+    expect(socketAt(1).closed).toBe(false);
+  });
+
+  it("stoppt beide Sockets und offene Wiederholungen beim Abmelden", async () => {
+    helixFetch.mockRejectedValueOnce(new TwitchApiError(429, "Rate limit"));
+    const old = await startConnected();
+    switchServer(old);
+    twitchEventSub.stop();
+    helixFetch.mockClear();
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(old.closed && socketAt(1).closed).toBe(true);
+    expect(helixFetch).not.toHaveBeenCalled();
+    expect(FakeWebSocket.instances).toHaveLength(2);
   });
 });

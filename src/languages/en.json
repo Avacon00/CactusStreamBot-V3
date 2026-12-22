@@ -2382,7 +2382,11 @@
       "emoteGigantify": "Emote gigantify (image URL)",
       "emoteText": "Caption text",
       "send": "Trigger",
-      "sent": "Overlay event sent"
+      "sent": "Overlay event sent",
+      "testSentRestoring": "Sample data sent. After a few seconds the overlay shows the real values again.",
+      "testUnpaired": "This overlay has no URL yet. Create it first.",
+      "testHint": "Sends sample data to this overlay in OBS.",
+      "testHintRestoring": "Sends sample data to this overlay in OBS. After a few seconds it shows the real values again."
     },
     "params": {
       "theme": "Theme",

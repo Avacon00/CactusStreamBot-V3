@@ -2,7 +2,7 @@
  * commandsRepo (§12): Befehle inkl. Timer-Felder + Aliase.
  * - `count` zählt NUR commitierte Versendungen; Retries dürfen nie doppelt
  *   erhöhen — das Repo schreibt `count` nur explizit (Timer-/Chat-Commit via
- *   `incrementCount`), nie als Seiteneffekt von `update`.
+ *   `commitTimer` und `incrementCount`), nie als Seiteneffekt von `update`.
  * - `timer_last_run_at` ist der Epoch-ms des letzten COMMITTIERTEN Laufs.
  * - Aliase erben die Policy des Hauptbefehls; `alias` wird OHNE führendes "!"
  *   gespeichert (defensiv bereinigt).
@@ -224,11 +224,7 @@ export const commandsRepo = {
     return command;
   },
 
-  /**
-   * Vollständiges Update (Editor-Pfad). `count` wird MIT dem übergebenen Wert
-   * geschrieben (Store liefert den geladenen Bestand) — Zähl-Commits laufen
-   * über `incrementCount`, damit Retries nie doppelt zählen (§12).
-   */
+  /** Der Editor schreibt keine Laufzeitwerte aus einem älteren Entwurf zurück. */
   async update(command: CommandWithTimer): Promise<CommandWithTimer> {
     const db = await getDb();
     const updated: CommandWithTimer = {
@@ -238,16 +234,14 @@ export const commandsRepo = {
     };
     const result = await db.execute(
       `UPDATE commands SET
-         name = ?, response = ?, count = ?, enabled = ?, user_level = ?,
+         name = ?, response = ?, enabled = ?, user_level = ?,
          cooldown_seconds = ?, origin = ?, updated_at_ms = ?,
          timer_enabled = ?, timer_interval_minutes = ?, timer_initial_delay_minutes = ?,
-         timer_min_chat_messages = ?, timer_only_when_live = ?, timer_random_delay_minutes = ?,
-         timer_last_run_at = ?
+         timer_min_chat_messages = ?, timer_only_when_live = ?, timer_random_delay_minutes = ?
        WHERE id = ?`,
       [
         updated.name,
         updated.response,
-        updated.count,
         sqlBool(updated.enabled),
         updated.userLevel,
         updated.cooldownSeconds ?? null,
@@ -259,7 +253,6 @@ export const commandsRepo = {
         updated.timerMinChatMessages,
         sqlBool(updated.timerOnlyWhenLive),
         updated.timerRandomDelayMinutes,
-        updated.timerLastRunAt,
         updated.id,
       ],
     );
@@ -275,7 +268,18 @@ export const commandsRepo = {
    */
   async incrementCount(id: string, by = 1): Promise<void> {
     const db = await getDb();
-    await db.execute("UPDATE commands SET count = count + ? WHERE id = ?", [by, id]);
+    const result = await db.execute("UPDATE commands SET count = count + ? WHERE id = ?", [by, id]);
+    if (result.rowsAffected === 0) throw new Error(`command not found: ${id}`);
+  },
+
+  /** Timer und Zähler in einem Schreibvorgang, ohne Editor-Felder zu ersetzen. */
+  async commitTimer(id: string, at: number): Promise<void> {
+    const db = await getDb();
+    const result = await db.execute(
+      "UPDATE commands SET count = count + 1, timer_last_run_at = ? WHERE id = ?",
+      [at, id],
+    );
+    if (result.rowsAffected === 0) throw new Error(`command not found: ${id}`);
   },
 
   /** Alias-Liste eines Befehls ersetzen (DELETE + INSERT, eine Transaktion). */

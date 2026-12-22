@@ -11,6 +11,8 @@
  */
 
 import type { LoyaltyAccount, LoyaltyShopItem } from "@cactus/contracts";
+import { soundsRepo } from "@/services/database/repositories/sounds";
+import { soundboardService } from "@/services/soundboard";
 import { loyaltyRepo } from "@/services/database";
 import { settingsRepo } from "@/services/database/repositories/settings";
 
@@ -22,7 +24,8 @@ export interface LoyaltyConfig {
 export type RedeemOutcome =
   | { ok: true; item: LoyaltyShopItem; balance: number }
   | { ok: false; reason: "shop-disabled" | "not-found" }
-  | { ok: false; reason: "insufficient"; cost: number };
+  | { ok: false; reason: "insufficient"; cost: number }
+  | { ok: false; reason: "unavailable" | "refunded" | "refund-failed"; title: string };
 
 /** Standard: Loyalty aus (opt-in), 10 Punkte pro Chat-Nachricht. */
 const DEFAULT_CONFIG: LoyaltyConfig = { enabled: false, pointsPerMessage: 10 };
@@ -146,9 +149,14 @@ export const loyaltyService = {
     if (!account || account.points < item.cost) {
       return { ok: false, reason: "insufficient", cost: item.cost };
     }
+    const sound = item.soundId ? await soundsRepo.get(item.soundId) : null;
+    if (item.soundId && (!sound?.enabled || !(await soundboardService.pathExists(sound.path)))) {
+      return { ok: false, reason: "unavailable", title: item.title };
+    }
+    const debitId = crypto.randomUUID();
+    let updated: LoyaltyAccount;
     try {
-      const updated = await loyaltyRepo.adjust(userId, -item.cost, `redeem:${item.code}`, displayName);
-      return { ok: true, item, balance: updated.points };
+      updated = await loyaltyRepo.adjust(userId, -item.cost, `redeem:${item.code}`, displayName, { ledgerId: debitId });
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       if (msg.includes("insufficient points")) {
@@ -156,5 +164,23 @@ export const loyaltyService = {
       }
       throw err;
     }
+
+    if (sound) {
+      let started = false;
+      try {
+        await soundboardService.play(sound, () => { started = true; }, { allowLocalFallback: false });
+        if (!started) throw new Error("Sound stopped before playback");
+      } catch (error) {
+        console.warn("[loyalty] reward playback failed", error);
+        try {
+          await loyaltyRepo.refundShopSound(userId, debitId, item.cost);
+          return { ok: false, reason: "refunded", title: item.title };
+        } catch (refundError) {
+          console.error("[loyalty] verify refund for debit", debitId, refundError);
+          return { ok: false, reason: "refund-failed", title: item.title };
+        }
+      }
+    }
+    return { ok: true, item, balance: updated.points };
   },
 };

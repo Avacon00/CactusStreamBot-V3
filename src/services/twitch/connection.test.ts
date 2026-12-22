@@ -68,6 +68,15 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+it("übernimmt den Reset-Zeitpunkt aus dem HTTP-429-Header in Millisekunden", async () => {
+  request.mockResolvedValueOnce(new Response("Rate limit", {
+    status: 429, headers: { "Ratelimit-Reset": "1800000000" },
+  }));
+  await expect(twitchApi.helixFetch("eventsub/subscriptions", { method: "POST" }))
+    .rejects.toMatchObject({ status: 429, rateLimitResetMs: 1800000000000 });
+  expect(request).toHaveBeenCalledOnce();
+});
+
 it("Twitch-Gerätecode überträgt Scopes und liest das Profil mit der richtigen Client-ID", async () => {
   request.mockResolvedValueOnce(Response.json({
     device_code: "device", user_code: "code", verification_uri: "https://www.twitch.tv/activate", interval: 1,

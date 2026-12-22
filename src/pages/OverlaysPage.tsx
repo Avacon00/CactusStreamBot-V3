@@ -124,6 +124,7 @@ import {
 } from "@/services/overlays/dimensions";
 import { sendTestAlert } from "@/hooks/use-overlays";
 import { triggerHypeTrainOverlayTest } from "@/services/overlays/pub/hype-train";
+import { hasOverlayTest, restoresRealState, sendOverlayTest } from "@/services/overlays/test-send";
 
 type Translate = ReturnType<typeof useI18n>["t"];
 
@@ -532,6 +533,9 @@ function HypeTrainControls({ ready, sourceSound }: { ready: boolean; sourceSound
   );
 }
 
+/** Overlays, bei denen man zusätzlich ein eigenes Ziel eintippen kann (echter Kanal, echter Clip, eigenes Emote). */
+const MANUAL_TRIGGER_ROUTES: readonly OverlayRoute[] = ["shoutout", "commercial-break", "clip-replay", "emote-gigantify"];
+
 function RouteTestControls({
   route,
   running,
@@ -543,29 +547,35 @@ function RouteTestControls({
   const [value, setValue] = React.useState("");
   const [extra, setExtra] = React.useState("");
   const [busy, setBusy] = React.useState(false);
+  const [testBusy, setTestBusy] = React.useState(false);
 
-  if (
-    ![
-      "alerts",
-      "shoutout",
-      "commercial-break",
-      "clip-replay",
-      "emote-gigantify",
-    ].includes(route)
-  )
-    return null;
+  if (route !== "alerts" && !hasOverlayTest(route)) return null;
+  const manual = MANUAL_TRIGGER_ROUTES.includes(route);
 
-  const send = async (): Promise<void> => {
+  /** Ein Klick: Beispieldaten an das Overlay in OBS. Zustands-Overlays zeigen danach wieder die echten Werte. */
+  const sendTest = async (): Promise<void> => {
+    setTestBusy(true);
+    try {
+      if (route === "alerts") {
+        await sendTestAlert("follow", t("settings.alerts.kinds.follow"), t("settings.alerts.testMessage"));
+        toast.success(t("overlays.triggers.sent"));
+        return;
+      }
+      const result = await sendOverlayTest(route);
+      if (result === "unpaired") toast.warning(t("overlays.triggers.testUnpaired"));
+      else toast.success(t(result === "sent-restoring" ? "overlays.triggers.testSentRestoring" : "overlays.triggers.sent"));
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : String(err));
+    } finally {
+      setTestBusy(false);
+    }
+  };
+
+  /** Eigenes Ziel eintippen (nur Shoutout, Werbepause, Clip-Replay, Emote Gigantify). */
+  const sendManual = async (): Promise<void> => {
     setBusy(true);
     try {
       switch (route) {
-        case "alerts":
-          await sendTestAlert(
-            "follow",
-            t("settings.alerts.kinds.follow"),
-            t("settings.alerts.testMessage"),
-          );
-          break;
         case "shoutout":
           triggerShoutoutOverlay(value);
           break;
@@ -601,27 +611,23 @@ function RouteTestControls({
             ? t("overlays.triggers.emoteGigantify")
             : "";
 
-  if (route === "alerts") {
-    return (
-      <div
-        className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border/60 bg-muted/30 p-3"
-        data-testid="route-test-controls"
-      >
-        <p className="text-label font-medium">{t("overlays.detail.testTitle")}</p>
-        <Button variant="outline" size="sm" busy={busy} disabled={!running} onClick={() => void send()}>
-          {t("overlays.detail.testAlert")}
-        </Button>
-      </div>
-    );
-  }
-
   return (
     <div
       className="basis-full space-y-2 rounded-2xl border border-border/60 bg-muted/30 p-3"
       data-testid="route-test-controls"
     >
-      <p className="text-label font-medium">{t("overlays.detail.testTitle")}</p>
-      {
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-label font-medium">{t("overlays.detail.testTitle")}</p>
+        <Button variant="outline" size="sm" busy={testBusy} disabled={!running} onClick={() => void sendTest()}>
+          {t("overlays.detail.testAlert")}
+        </Button>
+      </div>
+      {route === "alerts" ? null : (
+        <p className="text-caption text-muted-foreground">
+          {t(restoresRealState(route) ? "overlays.triggers.testHintRestoring" : "overlays.triggers.testHint")}
+        </p>
+      )}
+      {manual ? (
         <div className="flex flex-wrap items-end gap-2">
           <Field className="min-w-40 flex-1">
             <FieldLabel htmlFor={`route-test-${route}`}>{label}</FieldLabel>
@@ -643,9 +649,7 @@ function RouteTestControls({
           </Field>
           {route === "emote-gigantify" ? (
             <Field className="w-32">
-              <FieldLabel htmlFor="route-test-emote-text">
-                {t("overlays.triggers.emoteText")}
-              </FieldLabel>
+              <FieldLabel htmlFor="route-test-emote-text">{t("overlays.triggers.emoteText")}</FieldLabel>
               <Input
                 id="route-test-emote-text"
                 value={extra}
@@ -656,18 +660,19 @@ function RouteTestControls({
           ) : null}
           <Button
             size="sm"
+            variant="outline"
             busy={busy}
             disabled={
               !running ||
               (needsValue && !value.trim()) ||
               (route === "emote-gigantify" && !value.trim() && !extra.trim())
             }
-            onClick={() => void send()}
+            onClick={() => void sendManual()}
           >
             {t("overlays.triggers.send")}
           </Button>
         </div>
-      }
+      ) : null}
     </div>
   );
 }

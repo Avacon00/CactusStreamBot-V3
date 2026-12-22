@@ -2382,7 +2382,11 @@
       "emoteGigantify": "Emote Gigantify (Bild-URL)",
       "emoteText": "Anzeigetext",
       "send": "Auslösen",
-      "sent": "Overlay-Signal gesendet"
+      "sent": "Overlay-Signal gesendet",
+      "testSentRestoring": "Beispieldaten gesendet. Nach ein paar Sekunden zeigt das Overlay wieder die echten Werte.",
+      "testUnpaired": "Für dieses Overlay gibt es noch keine URL. Erzeuge sie zuerst.",
+      "testHint": "Schickt Beispieldaten an dieses Overlay in OBS.",
+      "testHintRestoring": "Schickt Beispieldaten an dieses Overlay in OBS. Nach ein paar Sekunden zeigt es wieder die echten Werte."
     },
     "params": {
       "theme": "Theme",

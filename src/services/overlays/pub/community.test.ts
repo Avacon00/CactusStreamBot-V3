@@ -206,6 +206,29 @@ describe("pub:poll-prediction — nativ und lokal verdrängen sich nicht dauerha
     await vi.advanceTimersByTimeAsync(5_000);
     expect(published).toHaveLength(1); // drei Ticks, eine echte Änderung
   });
+
+  it("resync sendet den echten Zustand erneut, auch ohne Änderung (nach einem Overlay-Test)", async () => {
+    const published: Published[] = [];
+    nativePoll.mockReturnValue(NATIVE_POLL);
+    const publisher = publisherById("pub:poll-prediction");
+    publisher.start(fakeContext("poll-prediction", published));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(published).toHaveLength(1);
+
+    await publisher.resync?.("poll-prediction");
+    expect(published).toHaveLength(2);
+    expect(published[1]?.data).toEqual(published[0]?.data);
+  });
+
+  it("resync einer fremden Route lässt den Publisher in Ruhe", async () => {
+    const published: Published[] = [];
+    nativePoll.mockReturnValue(NATIVE_POLL);
+    const publisher = publisherById("pub:poll-prediction");
+    publisher.start(fakeContext("poll-prediction", published));
+    await vi.advanceTimersByTimeAsync(0);
+    await publisher.resync?.("goals");
+    expect(published).toHaveLength(1);
+  });
 });
 
 describe("pub:community / pub:session-recap — Geschenk-Abo ist zählbar (§16)", () => {

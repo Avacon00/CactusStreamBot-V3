@@ -60,3 +60,18 @@ it("veröffentlicht nach dem Stoppen nichts mehr", async () => {
   await new Promise((resolve) => setTimeout(resolve, 10));
   expect(publish).not.toHaveBeenCalled();
 });
+
+it("resync sendet die echte Einlösungsliste erneut (nach einem Overlay-Test) und nichts für fremde Routen", async () => {
+  emit(redemption("a", "alles gut"));
+  await vi.waitFor(() => expect(publish).toHaveBeenCalledTimes(1));
+  channelPoints.resync?.("channel-points");
+  expect(publish).toHaveBeenCalledTimes(2);
+  expect((publish.mock.calls.at(-1)![1].feed as Array<{ title: string }>).map((entry) => entry.title)).toEqual(["Belohnung a"]);
+  channelPoints.resync?.("goals");
+  expect(publish).toHaveBeenCalledTimes(2);
+});
+
+it("resync ohne Einlösungen sendet eine leere Liste statt Beispieldaten stehen zu lassen", () => {
+  channelPoints.resync?.("channel-points");
+  expect(publish).toHaveBeenCalledWith("channel-points", { feed: [] });
+});

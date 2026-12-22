@@ -104,6 +104,43 @@ describe("runAutoBackupIfDue", () => {
     expect(set.mock.calls.at(-1)![1]).toContain("/b/new.json");
   });
 
+  it("zählt beschädigte Dateien nicht zu den fünf gültigen Sicherungen", async () => {
+    const files = [info("damaged", 1), info("a", 8), info("b", 15), info("c", 22), info("d", 29)];
+    getAll.mockResolvedValue({ "backup.autoWeekly": true, "backup.autoPaths": files.map(f => f.path) });
+    list.mockResolvedValue(files);
+    verify.mockImplementation(async (path: string) => ({ ok: path !== "/b/damaged" }));
+    await runAutoBackupIfDue(NOW);
+    expect(del).not.toHaveBeenCalled();
+    expect(set).toHaveBeenCalledWith("backup.autoPaths", ["/b/new.json", ...files.map(f => f.path)]);
+    files.push(info("old", 36));
+    getAll.mockResolvedValue({ "backup.autoWeekly": true, "backup.autoPaths": files.map(f => f.path) });
+    await runAutoBackupIfDue(NOW);
+    expect(del).toHaveBeenCalledExactlyOnceWith("/b/old");
+  });
+
+  it("behält die neue Sicherung auch hinter einem ungültigen Datum", async () => {
+    const files = Array.from({ length: 5 }, (_, i) => info(String(i), 8 + i));
+    files.push({ ...info("unknown", 40), createdAt: "invalid" });
+    getAll.mockResolvedValue({ "backup.autoWeekly": true, "backup.autoPaths": files.map(f => f.path) });
+    list.mockResolvedValue(files);
+    await runAutoBackupIfDue(NOW);
+    expect(del).toHaveBeenCalledExactlyOnceWith("/b/4");
+    expect(set.mock.calls.at(-1)![1]).toContain("/b/unknown");
+  });
+
+  it.each(["new-invalid", "read-error"])("löscht nichts bei unklarer Prüfung (%s)", async mode => {
+    const files = Array.from({ length: 7 }, (_, i) => info(String(i), 8 + i));
+    getAll.mockResolvedValue({ "backup.autoWeekly": true, "backup.autoPaths": files.map(f => f.path) });
+    list.mockResolvedValue(files);
+    verify.mockImplementation(async (path: string) => {
+      if (mode === "read-error" && path === "/b/6") throw new Error("read error");
+      return { ok: mode !== "new-invalid" || path !== "/b/new.json" };
+    });
+    await runAutoBackupIfDue(NOW);
+    expect(del).not.toHaveBeenCalled();
+    expect(report).toHaveBeenCalledWith("backup.autoRotation", expect.any(Error));
+  });
+
   it("passes a failing backup through to the caller", async () => {
     create.mockRejectedValue(new Error("disk full"));
     await expect(runAutoBackupIfDue(NOW)).rejects.toThrow("disk full");

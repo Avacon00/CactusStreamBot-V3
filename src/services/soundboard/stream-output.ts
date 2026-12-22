@@ -202,7 +202,8 @@ export function playSoundOnObsSource(request: ObsSoundRequest): ObsSoundPlayback
       if (status.jobId !== jobId) {
         throw new Error("the OBS audio job was replaced by another source");
       }
-      if (status.state === "playing" && !sawPlaying) {
+      // Bei sehr kurzen Sounds kann zwischen zwei Abfragen schon das Ende eintreffen.
+      if ((status.state === "playing" || status.state === "done") && !sawPlaying) {
         sawPlaying = true;
         try {
           request.onPlaying?.();

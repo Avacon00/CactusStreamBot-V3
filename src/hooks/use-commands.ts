@@ -54,6 +54,7 @@ import {
   type TimerDecision,
 } from "@cactus/core";
 import { toast } from "@/components/ui/toast";
+import { createCooldowns } from "@/services/commands/cooldowns";
 import { getBuiltinPolicies } from "@/services/commands/builtin-policies";
 import { loyaltyService } from "@/services/community/loyalty";
 import { recordRecapEventSafely } from "@/services/community/recap";
@@ -61,12 +62,10 @@ import { pollsService } from "@/services/community/polls";
 import { commandsRepo, loyaltyRepo } from "@/services/database";
 import { quotesRepo } from "@/services/database/repositories/quotes";
 import { quoteCommandReply } from "@/services/commands/quotes";
-import { soundsRepo } from "@/services/database/repositories/sounds";
 import { moderationService } from "@/services/moderation";
 import { saveLocalClipIfEnabled, saveReplayGuarded } from "@/services/obs/replay-buffer";
 import { triggerShoutoutOverlay } from "@/services/overlays/pub/chat";
 import { triggerClipReplayOverlay } from "@/services/overlays/pub/stream";
-import { soundboardService } from "@/services/soundboard";
 import { setBounded } from "@/lib/bounded-map";
 import { createKeyedLock, isTwitchLogin, neutralizeCommandPrefix } from "@/services/chat/outgoing";
 import { createDuelBook } from "@/services/community/duels";
@@ -86,7 +85,7 @@ const STREAM_INFO_TTL_MS = 60_000;
 const watchtimeFirstSeenMs = new Map<string, number>();
 /** Obergrenzen für Merker, die mit der Zuschauerzahl wachsen (Dauerstream, Namens-Spam). */
 const MAX_WATCHTIME_ENTRIES = 20_000;
-const MAX_COOLDOWN_USERS_PER_COMMAND = 5_000;
+const cooldowns = createCooldowns();
 
 const duels = createDuelBook();
 /** Anzeigename (klein) → Konto aller, die geschrieben haben: findet Duellziele auch bei Namen in anderer Schrift. */
@@ -125,11 +124,10 @@ export function noteWatchtimeSeen(userId: string): void {
   }
 }
 
-/** commandId → userId → Epoch-ms des letzten erfolgreichen Laufs. */
+const commandLock = createKeyedLock();
 const rouletteLock = createKeyedLock();
 /** Befehle, deren Antwort gerade entsteht: `commandId\nuserId`. */
 const runningCommands = new Set<string>();
-const lastRunByUser = new Map<string, Map<string, number>>();
 /** commandId → Chat-Nachrichten seit letztem Timer-Lauf. */
 const chatCounts = new Map<string, number>();
 let timerInterval: ReturnType<typeof setInterval> | null = null;
@@ -314,29 +312,6 @@ function patchCommandLocally(
   }));
 }
 
-/**
- * Cooldown-Fortschreibung EINES Laufs pro Nutzer (Chat-Befehle und der
- * eingebaute !vote nutzen dieselbe Tabelle `commandId → userId → Epoch-ms`).
- */
-function rememberRun(commandId: string, userId: string, atMs: number): void {
-  let userMap = lastRunByUser.get(commandId);
-  if (userMap === undefined) {
-    userMap = new Map<string, number>();
-    lastRunByUser.set(commandId, userMap);
-  }
-  setBounded(userMap, userId, atMs, MAX_COOLDOWN_USERS_PER_COMMAND);
-}
-
-/** Momentaufnahme der Nutzer-Cooldowns eines Befehls für core.canRunCommand. */
-function lastRunSnapshot(commandId: string): Record<string, number> {
-  const snapshot: Record<string, number> = {};
-  const perUser = lastRunByUser.get(commandId);
-  if (perUser !== undefined) {
-    for (const [userId, atMs] of perUser) snapshot[userId] = atMs;
-  }
-  return snapshot;
-}
-
 export async function runCommandForMessage(msg: NormalizedChatMessage): Promise<void> {
   noteChatter(msg);
   if (!looksLikeCommand(msg.text)) return;
@@ -381,7 +356,7 @@ export async function runCommandForMessage(msg: NormalizedChatMessage): Promise<
     // blockiert, obwohl derselbe Pfad sonst aus einer Chat-Nachricht antwortet).
     command: { ...command, timerEnabled: false },
     senderRoles: msg.roles,
-    lastRunByUserMs: lastRunSnapshot(command.id),
+    lastRunByUserMs: cooldowns.snapshot(command.id, msg.userId, Date.now()),
     senderUserId: msg.userId,
     nowMs: Date.now(),
     cooldownSeconds: command.cooldownSeconds ?? 0,
@@ -454,77 +429,79 @@ async function answerCommand(
     ? rollCoinflip(strings)
     : undefined;
 
-  const nowMs = Date.now();
-  const canonicalName = normalizeCommandName(command.name);
-  let rendered: string;
-  if (command.origin === "builtin" && canonicalName === "top" && topEmpty) {
-    rendered = strings.builtinTopEmpty();
-  } else if (
-    command.origin === "builtin" &&
-    canonicalName === "game" &&
-    command.response.includes("{game}") &&
-    !streamVars.game
-  ) {
-    rendered = strings.builtinGameUnavailable();
-  } else if (command.origin === "builtin" && canonicalName === "uptime" && streamUptimeMs() === null) {
-    rendered = strings.builtinUptimeOffline();
-  } else if (followageResult !== null && followageResult.kind !== "ok") {
-    // Ohne Follow-Datum ergibt die eigene Antwort keinen Sinn: lieber ehrlich sagen, warum.
-    rendered = renderTemplate(
-      followageResult.kind === "none" ? strings.builtinFollowageNone() : strings.builtinFollowageUnavailable(),
-      { user: msg.displayName },
-    );
-  } else {
-    const uptimeMs = streamUptimeMs();
-    rendered = renderCommandResponse(
-      command.response,
-      {
-        user: msg.displayName,
-        channel: msg.channelName ?? "",
-        count: command.count + 1,
-        text: argsText,
-        touser: targetUserName(argsText, msg.displayName),
-        random: 1 + Math.floor(Math.random() * 100),
-        ...(followageResult !== null && followageResult.kind === "ok" ? { followage: followageResult.text } : {}),
-        command: normalizeCommandName(invoked),
-        ...(uptimeMs !== null ? { uptime: formatUptime(uptimeMs) } : {}),
-        ...(pointsResult !== null && pointsResult.ok ? { points: pointsResult.value } : {}),
-        ...streamVars,
-      },
-      {
-        ...(topVar !== undefined ? { top: topVar } : {}),
-        ...(coinflipVar !== undefined ? { coinflip: coinflipVar } : {}),
-      },
-    );
-  }
+  // Externe Abfragen bleiben parallel. Nur Nummer, Versand und Commit sind je Befehl geordnet.
+  const sent = await commandLock(command.id, async () => {
+    const fresh = useCommandsStore.getState().items.find(item => item.id === command.id);
+    if (!fresh?.enabled) return false;
+    const nowMs = Date.now();
+    const canonicalName = normalizeCommandName(command.name);
+    let rendered: string;
+    if (command.origin === "builtin" && canonicalName === "top" && topEmpty) {
+      rendered = strings.builtinTopEmpty();
+    } else if (
+      command.origin === "builtin" &&
+      canonicalName === "game" &&
+      command.response.includes("{game}") &&
+      !streamVars.game
+    ) {
+      rendered = strings.builtinGameUnavailable();
+    } else if (command.origin === "builtin" && canonicalName === "uptime" && streamUptimeMs() === null) {
+      rendered = strings.builtinUptimeOffline();
+    } else if (followageResult !== null && followageResult.kind !== "ok") {
+      // Ohne Follow-Datum ergibt die eigene Antwort keinen Sinn: lieber ehrlich sagen, warum.
+      rendered = renderTemplate(
+        followageResult.kind === "none" ? strings.builtinFollowageNone() : strings.builtinFollowageUnavailable(),
+        { user: msg.displayName },
+      );
+    } else {
+      const uptimeMs = streamUptimeMs();
+      rendered = renderCommandResponse(
+        command.response,
+        {
+          user: msg.displayName,
+          channel: msg.channelName ?? "",
+          count: fresh.count + 1,
+          text: argsText,
+          touser: targetUserName(argsText, msg.displayName),
+          random: 1 + Math.floor(Math.random() * 100),
+          ...(followageResult !== null && followageResult.kind === "ok" ? { followage: followageResult.text } : {}),
+          command: normalizeCommandName(invoked),
+          ...(uptimeMs !== null ? { uptime: formatUptime(uptimeMs) } : {}),
+          ...(pointsResult !== null && pointsResult.ok ? { points: pointsResult.value } : {}),
+          ...streamVars,
+        },
+        {
+          ...(topVar !== undefined ? { top: topVar } : {}),
+          ...(coinflipVar !== undefined ? { coinflip: coinflipVar } : {}),
+        },
+      );
+    }
 
-  try {
-    twitchChat.send(neutralizeCommandPrefix(rendered)); // synchron: wirft ohne Socket; Rate-Limit-NOTICEs kommen als Systemmeldung zurück (chat.ts)
-  } catch (err) {
-    // KEIN Commit bei Versandfehler (§12) — kein count, kein Cooldown.
-    warn("[commands] send failed — not committed:", err);
-    return;
-  }
+    try {
+      twitchChat.send(neutralizeCommandPrefix(rendered)); // synchron: wirft ohne Socket; Rate-Limit-NOTICEs kommen als Systemmeldung zurück (chat.ts)
+    } catch (err) {
+      // KEIN Commit bei Versandfehler (§12) — kein count, kein Cooldown.
+      warn("[commands] send failed — not committed:", err);
+      return;
+    }
 
-  rememberRun(command.id, msg.userId, nowMs);
+    cooldowns.remember(command.id, msg.userId, nowMs, fresh.cooldownSeconds ?? 0);
 
-  let countCommitted = false;
-  try {
-    await commandsRepo.incrementCount(command.id);
-    countCommitted = true;
-  } catch (err) {
-    warn("[commands] count commit failed:", err);
-  }
+    try {
+      await commandsRepo.incrementCount(command.id);
+      patchCommandLocally(command.id, (item) => ({ count: item.count + 1 }));
+    } catch (err) {
+      warn("[commands] count commit failed:", err);
+    }
+    return nowMs;
+  });
+  if (typeof sent !== "number") return;
   await recordRecapEventSafely({
     kind: "command-run",
     commandId: command.id,
     commandName: command.name,
-    atMs: nowMs,
+    atMs: sent,
   });
-  // Nur bei bestätigtem Commit fortschreiben — sonst stünde ein Zähler in der
-  // UI, den die DB nicht hat (§06). Relativ wie die DB (`count = count + 1`),
-  // damit gleichzeitige Läufe desselben Befehls nicht einen Stand übergehen.
-  if (countCommitted) patchCommandLocally(command.id, (item) => ({ count: item.count + 1 }));
 }
 
 /* ── 3b) Eingebauter Umfrage-Befehl !vote (§16) ─────────────────────── */
@@ -590,14 +567,14 @@ async function builtinAllowed(key: BuiltinCommandKey, msg: NormalizedChatMessage
   const decision = canRunCommand({
     command: carrier,
     senderRoles: msg.roles,
-    lastRunByUserMs: lastRunSnapshot(carrier.id),
+    lastRunByUserMs: cooldowns.snapshot(carrier.id, msg.userId, nowMs),
     senderUserId: msg.userId,
     nowMs,
     cooldownSeconds: policy.cooldownSeconds,
     isLive: isStreamLive(),
   });
   if (!decision.allowed) return false;
-  rememberRun(carrier.id, msg.userId, nowMs);
+  cooldowns.remember(carrier.id, msg.userId, nowMs, policy.cooldownSeconds);
   return true;
 }
 
@@ -669,20 +646,6 @@ async function runVoteCommand(
   } catch (err) {
     warn("[commands] !vote write failed:", err);
     reply(strings.voteFailed(), "vote-failed");
-  }
-}
-
-async function playLoyaltyRewardSound(soundId: string, title: string, strings: RuntimeStrings): Promise<void> {
-  try {
-    const sound = await soundsRepo.get(soundId);
-    if (!sound?.enabled || !await soundboardService.pathExists(sound.path)) {
-      toast.error(strings.builtinRedeemSoundUnavailable(title));
-      return;
-    }
-    await soundboardService.play(sound);
-  } catch (err) {
-    warn("[commands] !redeem sound playback failed:", err);
-    toast.error(strings.builtinRedeemSoundFailed(title));
   }
 }
 
@@ -881,7 +844,14 @@ async function runBuiltinActionCommand(
       const outcome = await loyaltyService.redeemShopItem(msg.userId, msg.displayName, code);
       if (outcome.ok) {
         reply(fmt(strings.builtinRedeemSuccess(outcome.item.title, outcome.item.cost, outcome.balance)));
-        if (outcome.item.soundId) void playLoyaltyRewardSound(outcome.item.soundId, outcome.item.title, strings);
+      } else if ("title" in outcome) {
+        const message = outcome.reason === "unavailable"
+          ? strings.builtinRedeemSoundUnavailable(outcome.title)
+          : outcome.reason === "refunded"
+            ? strings.builtinRedeemSoundFailed(outcome.title)
+            : strings.builtinRedeemRefundFailed(outcome.title);
+        toast.error(message);
+        reply(`@${msg.displayName} ${message}`);
       } else if (outcome.reason === "shop-disabled") {
         reply(fmt(strings.builtinRedeemShopDisabled()), "redeem-disabled");
       } else if (outcome.reason === "not-found") {
@@ -1016,42 +986,35 @@ async function fireTimer(command: CommandWithTimer, nowMs: number): Promise<void
   } catch {
     channelName = ""; // Template-Variable bleibt literal — kein erfundener Wert
   }
-  const uptimeMs = streamUptimeMs();
-  const rendered = renderTemplate(command.response, {
-    channel: channelName,
-    count: command.count + 1,
-    ...(uptimeMs !== null ? { uptime: formatUptime(uptimeMs) } : {}),
-    ...(await streamTemplateVars(command.response)),
-  });
+  const vars = await streamTemplateVars(command.response);
+  await commandLock(command.id, async () => {
+    const fresh = useCommandsStore.getState().items.find(item => item.id === command.id);
+    if (!fresh?.enabled || !fresh.timerEnabled) return;
+    const uptimeMs = streamUptimeMs();
+    const rendered = renderTemplate(command.response, {
+      channel: channelName,
+      count: fresh.count + 1,
+      ...(uptimeMs !== null ? { uptime: formatUptime(uptimeMs) } : {}),
+      ...vars,
+    });
 
-  try {
-    twitchChat.send(neutralizeCommandPrefix(rendered)); // synchron (siehe runCommandForMessage)
-  } catch (err) {
-    // Kein Commit → nächster Tick versucht es erneut (ehrliche Retry-Semantik).
-    warn(`[commands] timer "${command.name}" send failed — not committed:`, err);
-    return;
-  }
-
-  try {
-    // Frischen Stand committen: update() schreibt ALLE Felder (inkl. count) —
-    // ein Chat-Commit zwischen Tick-Lesen und Schreiben würde sonst mit dem
-    // Tick-Stand überschrieben. Rest-Race (ms-Fenster) ist dokumentiert.
-    const fresh = await commandsRepo.get(command.id);
-    if (fresh === null) {
-      warn(`[commands] timer "${command.name}" was deleted during send — not committed`, null);
+    try {
+      twitchChat.send(neutralizeCommandPrefix(rendered)); // synchron (siehe runCommandForMessage)
+    } catch (err) {
+      // Kein Commit → nächster Tick versucht es erneut (ehrliche Retry-Semantik).
+      warn(`[commands] timer "${command.name}" send failed — not committed:`, err);
       return;
     }
-    const committed = await commandsRepo.update({
-      ...fresh,
-      count: fresh.count + 1,
-      timerLastRunAt: timerCommit(nowMs),
-    });
-    chatCounts.set(command.id, 0);
-    // Confirmierter DB-Stand in den Store (statt Voll-Reload, Befund 11.11.).
-    patchCommandLocally(committed.id, committed);
-  } catch (err) {
-    warn(`[commands] timer "${command.name}" commit failed:`, err);
-  }
+
+    try {
+      const timerLastRunAt = timerCommit(nowMs);
+      await commandsRepo.commitTimer(command.id, timerLastRunAt);
+      chatCounts.set(command.id, 0);
+      patchCommandLocally(command.id, (item) => ({ count: item.count + 1, timerLastRunAt }));
+    } catch (err) {
+      warn(`[commands] timer "${command.name}" commit failed:`, err);
+    }
+  });
   // Kein Recap-Eintrag: Ein Timer ist keine genutzte Funktion, Statistik und Rückblick zählen nur Aufrufe.
 }
 
@@ -1081,6 +1044,9 @@ export function getCommandTimerDecision(command: CommandWithTimer, nowMs: number
 }
 
 async function tickTimers(): Promise<void> {
+  const existing = new Set(useCommandsStore.getState().items.map(item => item.id));
+  cooldowns.prune(Date.now(), existing);
+  for (const id of chatCounts.keys()) if (!existing.has(id)) chatCounts.delete(id);
   if (useConnectionStore.getState().twitch.chat.state !== "connected") return;
   const nowMs = Date.now();
   const live = isStreamLive();

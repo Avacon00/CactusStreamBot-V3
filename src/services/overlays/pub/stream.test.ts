@@ -167,6 +167,34 @@ describe("pub:stream-info", () => {
   });
 });
 
+describe("pub:stream-info resync (nach einem Overlay-Test)", () => {
+  it("sendet bei laufendem Stream die echten Werte erneut, auch ohne Änderung", () => {
+    const publish = vi.fn();
+    useLiveStreamStore.getState().applyStreamInfo({ live: true, startedAtMs: Date.now() - 120_000, title: "Echt", gameName: "Just Chatting", viewerCount: 84 });
+    streamInfoPub.start({ publish, isPaired: (route) => route === "stream-info" });
+    publish.mockClear();
+    streamInfoPub.resync?.("stream-info");
+    expect(publish).toHaveBeenCalledWith("stream-info", { title: "Echt", game: "Just Chatting", viewers: 84, uptime: 2 });
+  });
+
+  it("sendet offline einen leeren Zustand statt stehengebliebener Beispieldaten", () => {
+    const publish = vi.fn();
+    streamInfoPub.start({ publish, isPaired: (route) => route === "stream-info" });
+    publish.mockClear();
+    streamInfoPub.resync?.("stream-info");
+    expect(publish).toHaveBeenCalledWith("stream-info", {});
+  });
+
+  it("ignoriert fremde Routen und fehlende Kopplung", () => {
+    const publish = vi.fn();
+    streamInfoPub.start({ publish, isPaired: () => false });
+    publish.mockClear();
+    streamInfoPub.resync?.("stream-info");
+    streamInfoPub.resync?.("goals");
+    expect(publish).not.toHaveBeenCalled();
+  });
+});
+
 describe("pub:commercial-break", () => {
   it("zählt die Werbepause sekündlich bis 0 herunter, damit sich das Overlay automatisch ausblendet", () => {
     const publish = vi.fn();

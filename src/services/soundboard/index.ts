@@ -240,7 +240,7 @@ export const soundboardService = {
    * die Soundboardseite sperrt einen Sound sonst als „missing" ein, obwohl die
    * Datei da ist — die Seite unterscheidet die beiden Fälle nicht.
    */
-  async play(sound: Sound, onPlaying?: () => void): Promise<void> {
+  async play(sound: Sound, onPlaying?: () => void, options: { allowLocalFallback?: boolean } = {}): Promise<void> {
     if (activePlaybacks.size >= MAX_CONCURRENT_SOUNDS) {
       throw new Error(`too many concurrent sounds (max ${MAX_CONCURRENT_SOUNDS})`);
     }
@@ -274,6 +274,8 @@ export const soundboardService = {
           return; // bestätigt im Stream gespielt — kein zweiter Ton im Webview
         } catch (err) {
           if (generation !== stopGeneration) return; // per stopAll beendet
+          // Eine bezahlte Prämie darf bei fehlendem Stream-Ton nicht lokal als Erfolg gelten.
+          if (options.allowLocalFallback === false) throw err;
           warnStreamFallback(sound.name, err);
           // weiter auf Signalweg 1: trotzdem lokal hören statt schweigen
         }

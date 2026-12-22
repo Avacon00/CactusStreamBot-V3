@@ -6,7 +6,7 @@
  * - Läuft beim App-Start: Gibt es keine Sicherung (egal ob automatisch oder manuell) aus den letzten sieben
  *   Tagen, die die Prüfung besteht, wird eine neue angelegt — OHNE Zugangsdaten (kein Passwort nötig, nichts
  *   Geheimes in der Datei). Eine beschädigte Datei zählt nicht und bleibt zur Diagnose liegen.
- * - Rotation: Es bleiben die fünf neuesten AUTOMATISCHEN Sicherungen. Gelöscht werden nur Dateien, die
+ * - Rotation: Es bleiben die fünf neuesten geprüften automatischen Sicherungen. Gelöscht werden nur Dateien, die
  *   dieser Dienst selbst angelegt und unter `backup.autoPaths` vermerkt hat; manuelle Sicherungen werden
  *   nie angefasst. Rust prüft beim Löschen zusätzlich Ordner und Dateiname.
  * - Schlägt nur die Rotation fehl, bleibt die frische Sicherung bestehen und der Fehler wird gemeldet.
@@ -47,12 +47,33 @@ export async function runAutoBackupIfDue(now: number = Date.now()): Promise<Auto
     known.add(created.path);
     // Nur Pfade, die es noch gibt; vom Nutzer gelöschte Sicherungen fallen aus der Liste.
     const mine = [...new Set([...storedPaths(settings["backup.autoPaths"]), created.path])].filter((path) => known.has(path));
-    mine.sort((a, b) => (createdAtByPath.get(b) ?? 0) - (createdAtByPath.get(a) ?? 0));
-    const keep = mine.slice(0, AUTO_BACKUP_KEEP);
-    for (const path of mine.slice(AUTO_BACKUP_KEEP)) {
-      await backupService.delete(path);
+    // NaN im Sortiervergleich kann sogar die frische Datei ans Ende schieben.
+    // Sie kommt immer zuerst, Dateien ohne gültiges Datum bleiben separat erhalten.
+    const rank = (path: string) => {
+      if (path === created.path) return Number.MAX_SAFE_INTEGER;
+      const at = createdAtByPath.get(path);
+      return at !== undefined && Number.isFinite(at) ? at : Number.MIN_SAFE_INTEGER;
+    };
+    mine.sort((a, b) => rank(b) - rank(a));
+    // Erst alle Kandidaten prüfen, dann löschen. Eine beschädigte Datei bleibt
+    // zur Diagnose erhalten und belegt keinen der fünf Wiederherstellungsplätze.
+    const stale = new Set<string>();
+    if (mine.length > AUTO_BACKUP_KEEP) {
+      if (!Number.isFinite(createdAtByPath.get(created.path))) throw new Error("Invalid automatic backup timestamp");
+      let valid = 0;
+      for (const path of mine) {
+        const timestamp = createdAtByPath.get(path);
+        if (timestamp === undefined || !Number.isFinite(timestamp) || (timestamp > now && path !== created.path)) continue;
+        const result = await backupService.verify(path);
+        if (!result.ok) {
+          if (path === created.path) throw new Error("New automatic backup failed verification");
+          continue;
+        }
+        if (++valid > AUTO_BACKUP_KEEP) stale.add(path);
+      }
     }
-    await settingsRepo.set("backup.autoPaths", keep);
+    for (const path of stale) await backupService.delete(path);
+    await settingsRepo.set("backup.autoPaths", mine.filter((path) => !stale.has(path)));
   } catch (err) {
     reportStorageFailure("backup.autoRotation", err);
     // Die frische Sicherung darf in der Liste nicht verloren gehen, sonst würde sie nie rotiert.

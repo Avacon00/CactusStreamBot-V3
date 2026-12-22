@@ -50,6 +50,7 @@ const {
 } = vi.hoisted(() => ({
   commandsRepo: {
     incrementCount: vi.fn(),
+    commitTimer: vi.fn(),
     get: vi.fn(),
     update: vi.fn(),
     list: vi.fn(),
@@ -60,6 +61,7 @@ const {
     listTop: vi.fn(),
     adjust: vi.fn(),
     settleDuel: vi.fn(),
+    refundShopSound: vi.fn(),
   },
   loyaltyService: {
     getShop: vi.fn(),
@@ -224,6 +226,7 @@ beforeEach(() => {
   streamState.live = true;
   streamState.uptimeMs = null;
   commandsRepo.incrementCount.mockReset();
+  commandsRepo.commitTimer.mockReset().mockResolvedValue(undefined);
   commandsRepo.get.mockReset();
   commandsRepo.update.mockReset();
   commandsRepo.list.mockReset();
@@ -231,6 +234,7 @@ beforeEach(() => {
   loyaltyRepo.getAccount.mockReset();
   loyaltyRepo.listTop.mockReset();
   loyaltyRepo.adjust.mockReset();
+  loyaltyRepo.refundShopSound.mockReset().mockResolvedValue(undefined);
   loyaltyRepo.settleDuel.mockReset().mockResolvedValue({ ok: true });
   twitchApi.getUserId.mockReset().mockImplementation(async (login: string) => `id-${login}`);
   loyaltyService.getShop.mockReset();
@@ -307,7 +311,7 @@ describe("!redeem shop and soundboard", () => {
     loyaltyRepo.adjust.mockResolvedValue({ ...account, points: 30, redeemedTotal: 100 });
     vi.mocked(soundsRepo.get).mockReset().mockResolvedValue(sound);
     vi.mocked(soundboardService.pathExists).mockReset().mockResolvedValue(true);
-    vi.mocked(soundboardService.play).mockReset().mockResolvedValue(undefined);
+    vi.mocked(soundboardService.play).mockReset().mockImplementation(async (_sound, onPlaying) => { onPlaying?.(); });
     vi.spyOn(toast, "error").mockImplementation(() => "loyalty-error");
   });
 
@@ -336,13 +340,14 @@ describe("!redeem shop and soundboard", () => {
     loyaltyRepo.adjust.mockImplementationOnce(() => new Promise<typeof account>((resolve) => { commitDebit = resolve; }));
 
     const command = runCommandForMessage(makeMessage("!redeem hydrate"));
-    await vi.waitFor(() => expect(loyaltyRepo.adjust).toHaveBeenCalledWith("user-1", -100, "redeem:hydrate", "Zuschauer"));
-    expect(soundsRepo.get).not.toHaveBeenCalled();
+    await vi.waitFor(() => expect(loyaltyRepo.adjust).toHaveBeenCalledWith("user-1", -100, "redeem:hydrate", "Zuschauer", { ledgerId: expect.any(String) }));
+    expect(soundsRepo.get).toHaveBeenCalledOnce();
+    expect(soundboardService.play).not.toHaveBeenCalled();
     expect(twitchChat.send).not.toHaveBeenCalled();
 
     commitDebit({ ...account, points: 30, redeemedTotal: 100 });
     await command;
-    await vi.waitFor(() => expect(soundboardService.play).toHaveBeenCalledExactlyOnceWith(sound));
+    await vi.waitFor(() => expect(soundboardService.play).toHaveBeenCalledExactlyOnceWith(sound, expect.any(Function), { allowLocalFallback: false }));
     expect(loyaltyRepo.adjust).toHaveBeenCalledOnce();
     expect(twitchChat.send).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('"Water break" für 100 Punkte eingelöst! Rest: 30.'));
   });
@@ -351,7 +356,7 @@ describe("!redeem shop and soundboard", () => {
     loyaltyRepo.adjust.mockRejectedValueOnce(new Error("insufficient points"));
     await runCommandForMessage(makeMessage("!redeem hydrate"));
     expect(twitchChat.send).toHaveBeenCalledExactlyOnceWith(expect.stringContaining("Zu wenig Punkte"), { repeatKey: "insufficient:user-1" });
-    expect(soundsRepo.get).not.toHaveBeenCalled();
+    expect(loyaltyRepo.refundShopSound).not.toHaveBeenCalled();
     expect(soundboardService.play).not.toHaveBeenCalled();
   });
 
@@ -359,25 +364,41 @@ describe("!redeem shop and soundboard", () => {
     ["deleted sound", null, true],
     ["disabled sound", { ...sound, enabled: false }, true],
     ["missing file", sound, false],
-  ] as const)("keeps a successful debit and reports a %s without dispatch", async (_case, entry, fileExists) => {
+  ] as const)("rejects a %s before charging points", async (_case, entry, fileExists) => {
     vi.mocked(soundsRepo.get).mockResolvedValueOnce(entry);
     vi.mocked(soundboardService.pathExists).mockResolvedValueOnce(fileExists);
     await runCommandForMessage(makeMessage("!redeem hydrate"));
 
     await vi.waitFor(() => expect(toast.error).toHaveBeenCalledExactlyOnceWith(expect.stringContaining("nicht verfügbar")));
-    expect(loyaltyRepo.adjust).toHaveBeenCalledOnce();
-    expect(twitchChat.send).toHaveBeenCalledOnce();
+    expect(loyaltyRepo.adjust).not.toHaveBeenCalled();
+    expect(twitchChat.send).toHaveBeenCalledExactlyOnceWith(expect.stringContaining("keine Punkte abgezogen"));
     expect(soundboardService.play).not.toHaveBeenCalled();
   });
 
-  it("reports rejected playback without repeating the redemption or dispatch", async () => {
-    vi.mocked(soundboardService.play).mockRejectedValueOnce(new Error("audio decoder unavailable"));
+  it.each(["decoder", "cancelled"])("erstattet die konkrete Abbuchung einmal (%s)", async mode => {
+    if (mode === "decoder") vi.mocked(soundboardService.play).mockRejectedValueOnce(new Error("decoder"));
+    else vi.mocked(soundboardService.play).mockResolvedValueOnce(undefined);
     await runCommandForMessage(makeMessage("!redeem hydrate"));
-
-    await vi.waitFor(() => expect(toast.error).toHaveBeenCalledExactlyOnceWith(expect.stringContaining("konnte nicht abgespielt werden")));
-    expect(soundboardService.play).toHaveBeenCalledExactlyOnceWith(sound);
     expect(loyaltyRepo.adjust).toHaveBeenCalledOnce();
-    expect(twitchChat.send).toHaveBeenCalledOnce();
+    const debitId = loyaltyRepo.adjust.mock.calls[0]?.[4].ledgerId;
+    expect(loyaltyRepo.refundShopSound).toHaveBeenCalledExactlyOnceWith("user-1", debitId, 100);
+    expect(twitchChat.send).toHaveBeenCalledExactlyOnceWith(expect.stringContaining("Punkte wurden erstattet"));
+  });
+
+  it("bestätigt eine fehlgeschlagene Erstattung nicht", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.mocked(soundboardService.play).mockRejectedValueOnce(new Error("decoder"));
+    loyaltyRepo.refundShopSound.mockRejectedValueOnce(new Error("disk full"));
+    await runCommandForMessage(makeMessage("!redeem hydrate"));
+    expect(twitchChat.send).toHaveBeenCalledExactlyOnceWith(expect.stringContaining("Erstattung ist unbestätigt"));
+    expect(toast.error).toHaveBeenCalledWith(expect.stringContaining("Punktestand prüfen"));
+  });
+
+  it("löst auch eine Prämie ohne Sound normal ein", async () => {
+    vi.mocked(settingsRepo.getAll).mockResolvedValue({ "community.loyalty.shop": [{ ...reward, soundId: "" }] });
+    await runCommandForMessage(makeMessage("!redeem hydrate"));
+    expect(twitchChat.send).toHaveBeenCalledExactlyOnceWith(expect.stringContaining("Rest: 30"));
+    expect(soundboardService.play).not.toHaveBeenCalled();
   });
 });
 
@@ -479,6 +500,31 @@ describe("getRulesCached — Negativ-Cache bei Lesefehlern (§06, Befund 11.11.)
 });
 
 describe("Befehls-Commit schreibt den Store gezielt fort (Befund 11.11.)", () => {
+  it("vergibt fortlaufende Nummern an zwei gleichzeitige Zuschauer", async () => {
+    useCommandsStore.setState({ items: [makeCommand()] });
+    await Promise.all(["a", "b"].map(id => runCommandForMessage(makeMessage("!ping", id))));
+    expect(twitchChat.send.mock.calls.map(call => call[0])).toEqual(["pong (42)", "pong (43)"]);
+    expect(useCommandsStore.getState().items[0]?.count).toBe(43);
+  });
+
+  it("wartet mit der nächsten Chatnummer bis der laufende Timer gespeichert ist", async () => {
+    useConnectionStore.getState().setTwitch("chat", "connected");
+    useCommandsStore.setState({ items: [makeCommand({ timerEnabled: true, timerIntervalMinutes: 0 })] });
+    let unlock!: () => void;
+    const gate = new Promise<void>(resolve => { unlock = resolve; });
+    commandsRepo.commitTimer.mockReturnValueOnce(gate);
+    stopTimers = startCommandTimers();
+    await vi.advanceTimersByTimeAsync(15_000);
+    expect(commandsRepo.commitTimer).toHaveBeenCalledOnce();
+    const chat = runCommandForMessage(makeMessage("!ping", "viewer"));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(twitchChat.send).toHaveBeenCalledOnce();
+    unlock();
+    await chat;
+    expect(twitchChat.send.mock.calls.map(call => call[0])).toEqual(["pong (42)", "pong (43)"]);
+    expect(useCommandsStore.getState().items[0]?.count).toBe(43);
+  });
+
   it("erhöht nur den betroffenen Eintrag und liest die Tabelle NICHT neu", async () => {
     const command = makeCommand();
     useCommandsStore.setState({ items: [command, makeCommand({ id: "cmd-andere", name: "discord" })] });
@@ -546,26 +592,16 @@ describe("Timer-Commit schreibt den Store gezielt fort (Befund 11.11.)", () => {
     useCommandsStore.setState({ items: [timer] });
     useConnectionStore.getState().setTwitch("chat", "connected");
     twitchAuth.loadConfig.mockRejectedValue(new Error("keine Konfiguration"));
-    commandsRepo.get.mockResolvedValue({ ...timer });
-    commandsRepo.update.mockImplementation(async (row: CommandWithTimer) => ({
-      ...row,
-      updatedAtMs: Date.now(), // wie das echte Repo
-    }));
-
     stopTimers = startCommandTimers();
     await vi.advanceTimersByTimeAsync(15_000);
     for (let i = 0; i < 30; i += 1) await Promise.resolve();
 
     expect(twitchChat.send).toHaveBeenCalledWith("denk dran");
-    expect(commandsRepo.update).toHaveBeenCalledTimes(1);
-    // Der Store muss exakt den committeten DB-Stand zeigen (count +1 UND
-    // timerLastRunAt), sonst zählt der nächste Tick doppelt bzw. zu früh.
-    const committedRow = commandsRepo.update.mock.calls[0]?.[0] as CommandWithTimer;
-    expect(committedRow.count).toBe(8);
-    expect(committedRow.timerLastRunAt).not.toBeNull();
+    expect(commandsRepo.commitTimer).toHaveBeenCalledExactlyOnceWith(timer.id, BASE_MS + 15_000);
+    expect(commandsRepo.update).not.toHaveBeenCalled();
     const item = useCommandsStore.getState().items[0];
     expect(item?.count).toBe(8);
-    expect(item?.timerLastRunAt).toBe(committedRow.timerLastRunAt);
+    expect(item?.timerLastRunAt).toBe(BASE_MS + 15_000);
     expect(commandsRepo.list).not.toHaveBeenCalled();
     expect(commandsRepo.listAliases).not.toHaveBeenCalled();
   });
@@ -590,7 +626,7 @@ describe("Timer-Commit schreibt den Store gezielt fort (Befund 11.11.)", () => {
     for (let i = 0; i < 30; i += 1) await Promise.resolve();
 
     expect(twitchChat.send).toHaveBeenCalledWith("text");
-    expect(commandsRepo.get).not.toHaveBeenCalled();
+    expect(commandsRepo.commitTimer).not.toHaveBeenCalled();
     expect(commandsRepo.update).not.toHaveBeenCalled();
     expect(useCommandsStore.getState().items[0]?.count).toBe(timer.count);
   });
@@ -603,8 +639,9 @@ it("Timer erreicht die Startfrist und behält die nächste Fälligkeit nach Sche
   });
   useConnectionStore.getState().setTwitch("chat", "connected");
   useCommandsStore.setState({ items: [row] });
-  commandsRepo.get.mockImplementation(async () => row);
-  commandsRepo.update.mockImplementation(async (next: CommandWithTimer) => { row = next; return row; });
+  commandsRepo.commitTimer.mockImplementation(async (_id: string, at: number) => {
+    row = { ...row, count: row.count + 1, timerLastRunAt: at };
+  });
   twitchAuth.loadConfig.mockResolvedValue({ channelName: "channel" });
   stopTimers = startCommandTimers();
 
@@ -866,8 +903,6 @@ describe("Vorlagenwerte {game}/{title}/{viewers} aus der Stream-Info (§12)", ()
       timerIntervalMinutes: 0,
     });
     useCommandsStore.setState({ items: [timer] });
-    commandsRepo.get.mockResolvedValue({ ...timer });
-    commandsRepo.update.mockImplementation(async (row: CommandWithTimer) => row);
 
     stopTimers = startCommandTimers();
     await vi.advanceTimersByTimeAsync(15_000);

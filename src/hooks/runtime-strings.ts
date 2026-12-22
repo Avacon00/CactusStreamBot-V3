@@ -116,6 +116,7 @@ export interface RuntimeStrings {
   builtinRedeemSuccess(title: string, cost: number, balance: number): string;
   builtinRedeemSoundUnavailable(title: string): string;
   builtinRedeemSoundFailed(title: string): string;
+  builtinRedeemRefundFailed(title: string): string;
   builtinShoutoutUsage(): string;
   builtinShoutoutUnknown(target: string): string;
   /** Hinweis an die Streamerin, wenn OBS fehlt (Replay speichern). */
@@ -281,9 +282,11 @@ const DE: RuntimeStrings = {
   builtinRedeemSuccess: (title, cost, balance) =>
     `@{user} hat "${title}" für ${cost} Punkte eingelöst! Rest: ${balance}.`,
   builtinRedeemSoundUnavailable: (title) =>
-    `„${title}“ wurde eingelöst. Der zugeordnete Sound ist nicht verfügbar. Prüfe das Soundboard.`,
+    `Der Sound für „${title}“ ist nicht verfügbar. Es wurden keine Punkte abgezogen.`,
   builtinRedeemSoundFailed: (title) =>
-    `„${title}“ wurde eingelöst. Der Sound konnte nicht abgespielt werden. Prüfe das Soundboard.`,
+    `Der Sound für „${title}“ konnte nicht abgespielt werden. Die Punkte wurden erstattet.`,
+  builtinRedeemRefundFailed: (title) =>
+    `Der Sound für „${title}“ ist fehlgeschlagen. Die Erstattung ist unbestätigt. Bitte den Punktestand prüfen.`,
   builtinShoutoutUsage: () => "@{user} Nutzung: !so @Kanal",
   builtinShoutoutUnknown: (target) => `@{user} Den Kanal „${target}“ gibt es nicht.`,
   obsOffline: () => PUBLIC_FAILURE_DE["obs-offline"],
@@ -426,9 +429,11 @@ const EN: RuntimeStrings = {
   builtinRedeemSuccess: (title, cost, balance) =>
     `@{user} redeemed "${title}" for ${cost} points! Remaining: ${balance}.`,
   builtinRedeemSoundUnavailable: (title) =>
-    `“${title}” was redeemed. Its sound is unavailable. Check the Soundboard.`,
+    `The sound for “${title}” is unavailable. No points were deducted.`,
   builtinRedeemSoundFailed: (title) =>
-    `“${title}” was redeemed. Its sound could not be played. Check the Soundboard.`,
+    `The sound for “${title}” could not be played. Your points were refunded.`,
+  builtinRedeemRefundFailed: (title) =>
+    `The sound for “${title}” failed. The refund is unconfirmed. Please check the points balance.`,
   builtinShoutoutUsage: () => "@{user} Usage: !so @channel",
   builtinShoutoutUnknown: (target) => `@{user} There is no channel called "${target}".`,
   obsOffline: () => PUBLIC_FAILURE_EN["obs-offline"],

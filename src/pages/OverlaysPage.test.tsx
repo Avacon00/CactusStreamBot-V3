@@ -49,6 +49,11 @@ vi.mock("@/components/ui/toast", () => ({ toast: toastMock }));
 vi.mock("@/services/obs/audio-source", () => ({
   obsAudioService: { ensureCactusAudioSource: vi.fn() },
 }));
+const { sendOverlayTestMock } = vi.hoisted(() => ({ sendOverlayTestMock: vi.fn() }));
+vi.mock("@/services/overlays/test-send", async (importOriginal) => ({
+  ...await importOriginal<typeof import("@/services/overlays/test-send")>(),
+  sendOverlayTest: sendOverlayTestMock,
+}));
 const { ensureOverlaySource, addToObsScene } = vi.hoisted(() => ({ ensureOverlaySource: vi.fn(), addToObsScene: vi.fn() }));
 vi.mock("@/services/obs/overlay-sources", () => ({ obsOverlayService: { ensure: ensureOverlaySource, addToScene: addToObsScene } }));
 const { triggerHypeTrainOverlayTest } = vi.hoisted(() => ({ triggerHypeTrainOverlayTest: vi.fn() }));
@@ -543,6 +548,63 @@ describe("In OBS einrichten", () => {
     await userEvent.click(screen.getByRole("button", { name: de.overlays.obs.setupSource as string }));
     await waitFor(() => expect(toastMock.success).toHaveBeenCalled());
     expect(toastMock.info).not.toHaveBeenCalled();
+  });
+
+  it("hat für jedes Bild-Overlay einen Testalarm-Knopf, außer Audio-Quellen und Hype Train", async () => {
+    const withTest = ["raid-outgoing", "shoutout", "stream-info", "goals", "subathon", "poll-prediction", "session-recap", "community", "channel-points", "fusion-chat", "kofi", "song-queue", "clip-replay", "commercial-break", "emote-gigantify", "audio-visualizer"];
+    for (const target of withTest) {
+      seed(pairing(target));
+      const view = render(
+        React.createElement(MemoryRouter, { initialEntries: [`/?route=${target}`] }, React.createElement(LanguageProvider, null, React.createElement(OverlaysPage, null))),
+      );
+      const controls = within(view.container).getByTestId("route-test-controls");
+      expect(within(controls).getByRole("button", { name: de.overlays.detail.testAlert as string }), target).toBeInTheDocument();
+      view.unmount();
+    }
+    for (const target of ["audio", "music"]) {
+      seed(pairing(target));
+      const view = render(
+        React.createElement(MemoryRouter, { initialEntries: [`/?route=${target}`] }, React.createElement(LanguageProvider, null, React.createElement(OverlaysPage, null))),
+      );
+      expect(within(view.container).queryByTestId("route-test-controls"), target).not.toBeInTheDocument();
+      view.unmount();
+    }
+  });
+
+  it("schickt den Test eines Zustands-Overlays und sagt, dass danach die echten Werte zurückkommen", async () => {
+    seed(pairing("goals"));
+    sendOverlayTestMock.mockReset().mockResolvedValue("sent-restoring");
+    renderPage("goals");
+    const controls = within(screen.getByTestId("route-test-controls"));
+    expect(controls.getByText(de.overlays.triggers.testHintRestoring as string)).toBeInTheDocument();
+    await userEvent.click(controls.getByRole("button", { name: de.overlays.detail.testAlert as string }));
+    await waitFor(() => expect(sendOverlayTestMock).toHaveBeenCalledWith("goals"));
+    await waitFor(() => expect(toastMock.success).toHaveBeenCalledWith(de.overlays.triggers.testSentRestoring));
+  });
+
+  it("schickt den Test eines Ereignis-Overlays ohne Zusage zu echten Werten und behält die manuelle Eingabe", async () => {
+    seed(pairing("shoutout"));
+    sendOverlayTestMock.mockReset().mockResolvedValue("sent");
+    renderPage("shoutout");
+    const controls = within(screen.getByTestId("route-test-controls"));
+    expect(controls.getByText(de.overlays.triggers.testHint as string)).toBeInTheDocument();
+    expect(controls.getByLabelText(de.overlays.triggers.shoutout as string)).toBeInTheDocument();
+    // Der manuelle Auslöser braucht weiter einen Kanalnamen; der Testalarm nicht.
+    expect(controls.getByRole("button", { name: de.overlays.triggers.send as string })).toBeDisabled();
+    await userEvent.click(controls.getByRole("button", { name: de.overlays.detail.testAlert as string }));
+    await waitFor(() => expect(sendOverlayTestMock).toHaveBeenCalledWith("shoutout"));
+    await waitFor(() => expect(toastMock.success).toHaveBeenCalledWith(de.overlays.triggers.sent));
+  });
+
+  it("warnt, wenn für das Overlay noch keine URL erzeugt ist, und zeigt Fehler ehrlich", async () => {
+    seed(pairing("goals"));
+    sendOverlayTestMock.mockReset().mockResolvedValue("unpaired");
+    renderPage("goals");
+    await userEvent.click(within(screen.getByTestId("route-test-controls")).getByRole("button", { name: de.overlays.detail.testAlert as string }));
+    await waitFor(() => expect(toastMock.warning).toHaveBeenCalledWith(de.overlays.triggers.testUnpaired));
+    sendOverlayTestMock.mockReset().mockRejectedValue(new Error("gateway stopped"));
+    await userEvent.click(within(screen.getByTestId("route-test-controls")).getByRole("button", { name: de.overlays.detail.testAlert as string }));
+    await waitFor(() => expect(toastMock.error).toHaveBeenCalledWith("gateway stopped"));
   });
 
   it("zeigt den Fehler von OBS statt Erfolg", async () => {

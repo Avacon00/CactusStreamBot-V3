@@ -61,7 +61,12 @@ export const useCommandsStore = create<CommandsState>((set, get) => ({
   update: async (command) => {
     const result = await saveDraft(() => commandsRepo.update(command));
     if (result.ok) {
-      set((s) => ({ items: s.items.map((c) => (c.id === command.id ? result.value : c)), saveError: null }));
+      set((s) => ({
+        items: s.items.map(c => c.id === command.id
+          ? { ...result.value, count: c.count, timerLastRunAt: c.timerLastRunAt }
+          : c),
+        saveError: null,
+      }));
       return true;
     }
     set({ saveError: result.error });

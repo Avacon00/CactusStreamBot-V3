@@ -15,14 +15,23 @@ let sqlite: DatabaseSync;
 async function transaction(statements: readonly TxStatement[]) {
   sqlite.exec("BEGIN");
   try {
+    const results = [];
     for (const [index, statement] of statements.entries()) {
-      const changes = Number(sqlite.prepare(statement.sql).run(...((statement.binds ?? []) as SQLInputValue[])).changes);
+      const query = sqlite.prepare(statement.sql);
+      const binds = (statement.binds ?? []) as SQLInputValue[];
+      if (query.columns().length) {
+        results.push({ rows: query.all(...binds), rowsAffected: 0, lastInsertId: 0 });
+        continue;
+      }
+      const result = query.run(...binds);
+      const changes = Number(result.changes);
+      results.push({ rowsAffected: changes, lastInsertId: Number(result.lastInsertRowid) });
       if (statement.expectRowsAffected !== undefined && changes !== statement.expectRowsAffected) {
         throw new Error(`statement #${index} affected ${changes} row(s), expected ${statement.expectRowsAffected} — rolled back`);
       }
     }
     sqlite.exec("COMMIT");
-    return [];
+    return results;
   } catch (err) {
     sqlite.exec("ROLLBACK");
     throw err;
@@ -44,6 +53,15 @@ const anna = { userId: "anna", displayName: "Anna" };
 const ben = { userId: "ben", displayName: "Ben" };
 const points = () => Object.fromEntries((sqlite.prepare("SELECT user_id, points FROM loyalty_accounts").all() as Array<{ user_id: string; points: number }>).map((row) => [row.user_id, row.points]));
 const ledger = () => (sqlite.prepare("SELECT user_id, delta, reason FROM loyalty_ledger ORDER BY user_id").all() as Array<Record<string, unknown>>).map((row) => ({ ...row }));
+
+it("rollt die Shop-Abbuchung bei fehlgeschlagener Saldoabfrage zurück", async () => {
+  runTransaction.mockImplementationOnce((statements: readonly TxStatement[]) =>
+    transaction(statements.map((s) => s.sql.startsWith("SELECT") ? { sql: "SELECT invalid_column FROM loyalty_accounts" } : s)),
+  );
+  await expect(loyaltyRepo.adjust("anna", -80, "redeem:music")).rejects.toThrow(/invalid_column/);
+  expect(points().anna).toBe(100);
+  expect(ledger()).toEqual([]);
+});
 
 describe("Duell abrechnen", () => {
   it("bucht beide Konten und beide Ledger-Zeilen in einer Transaktion", async () => {
@@ -94,5 +112,27 @@ describe("Gewinn nur mit gedecktem Einsatz", () => {
     await expect(loyaltyRepo.adjust("anna", 60, "roulette", "Anna", { atLeast: 60 })).rejects.toThrow(/insufficient points/);
     expect(points().anna).toBe(5);
     expect(ledger()).toEqual([]);
+  });
+});
+
+describe("Storno für eine fehlgeschlagene Soundprämie", () => {
+  it("erstattet nur die passende Abbuchung, ohne doppelte Gutschrift oder Verdienst", async () => {
+    await loyaltyRepo.adjust("anna", -80, "redeem:music", "Anna", { ledgerId: "sale" });
+    await loyaltyRepo.adjust("anna", 5, "chat");
+    await expect(loyaltyRepo.refundShopSound("ben", "sale", 80)).rejects.toThrow();
+    await expect(loyaltyRepo.refundShopSound("anna", "sale", 81)).rejects.toThrow();
+    await loyaltyRepo.refundShopSound("anna", "sale", 80);
+    await expect(loyaltyRepo.refundShopSound("anna", "sale", 80)).rejects.toThrow();
+    expect(await loyaltyRepo.getAccount("anna")).toMatchObject({ points: 105, earnedTotal: 105, redeemedTotal: 0 });
+    expect(ledger()).toHaveLength(3);
+    expect(ledger()).toContainEqual({ user_id: "anna", delta: 80, reason: "refund:redeem:music" });
+  });
+
+  it("rollt das Storno bei einem Schreibfehler vollständig zurück", async () => {
+    await loyaltyRepo.adjust("anna", -80, "redeem:test", "Anna", { ledgerId: "sale" });
+    sqlite.exec("CREATE TRIGGER broken BEFORE UPDATE ON loyalty_accounts BEGIN SELECT RAISE(ABORT,'fail'); END");
+    await expect(loyaltyRepo.refundShopSound("anna", "sale", 80)).rejects.toThrow("fail");
+    expect(ledger()).toHaveLength(1);
+    expect(points().anna).toBe(20);
   });
 });

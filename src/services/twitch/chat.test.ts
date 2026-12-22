@@ -58,6 +58,30 @@ describe("twitchChat", () => {
     expect(FakeSocket.instances[0]?.url).toBe("wss://irc-ws.chat.twitch.tv:443");
   });
 
+  it("wechselt bei RECONNECT sofort und tritt genau einmal erneut bei", async () => {
+    vi.useFakeTimers();
+    try {
+      const old = FakeSocket.instances[0]!;
+      old.open();
+      const lateClose = old.onclose;
+      old.receive(":tmi.twitch.tv RECONNECT", ":tmi.twitch.tv RECONNECT");
+      expect(old.readyState).toBe(3);
+      const next = FakeSocket.instances[1]!;
+      next.open();
+      expect(next.sent).toContain("JOIN #kaktusstreamer");
+      lateClose?.({ code: 1000 });
+      await vi.advanceTimersByTimeAsync(5000);
+      expect(FakeSocket.instances).toHaveLength(2);
+      next.close();
+      next.onclose?.({ code: 1000 });
+      expect(() => twitchChat.send("test")).toThrow();
+      await vi.advanceTimersByTimeAsync(1100);
+      expect(FakeSocket.instances).toHaveLength(3);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("blendet eigene gesendete Nachrichten mit Namen, Farbe und Badges ein", () => {
     const ws = FakeSocket.instances[0]!;
     ws.open();
