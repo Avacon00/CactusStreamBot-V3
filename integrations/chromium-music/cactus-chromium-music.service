@@ -1,0 +1,12 @@
+[Unit]
+Description=CactusStreamBot V3 – YouTube über Chromium
+After=cactusstreambot-v3.service
+PartOf=cactusstreambot-v3.service
+Requisite=cactusstreambot-v3.service
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 %h/.local/share/cactus-chromium-music/bridge.py
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=7
+UMask=0077

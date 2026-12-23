@@ -3,7 +3,7 @@
 Was CactusStreamBot V3 heute kann, je Bereich, und was noch nicht.
 Zurück zur [README](../README.de.md) · English: [Features](FEATURES.md)
 
-Stand: **Alpha** (`3.0.0-alpha.4`). Entwickelt und getestet unter Linux.
+Stand: **Alpha** (`3.0.0-alpha.5`). Entwickelt und getestet unter Linux.
 
 ## Chat und Befehle
 
@@ -58,6 +58,7 @@ Stand: **Alpha** (`3.0.0-alpha.4`). Entwickelt und getestet unter Linux.
 - Soundboard mit Kategorien, Lautstärke pro Sound und Kanalpunkte-Verknüpfung.
 - Sprachausgabe: Systemstimme (`espeak-ng`), ElevenLabs, Piper und Web-Stimmen; Chat, Bits, Re-Subs und Kanalpunkte können sie auslösen. Unter Windows sind die Web-Stimmen voreingestellt (die Stimmen von Windows); sie laufen über den PC-Ton, nicht über die OBS-Quelle.
 - Song-Wünsche von YouTube mit Freigabe-Warteschlange, abgespielt über eine OBS-Quelle auf eigener Tonspur.
+- Unter Linux mit COSMIC kannst du die [Chromium-Anbindung](../integrations/chromium-music/README.md) separat einrichten. Die Wiedergabe läuft dann über Desktop-Audio.
 
 ## Geräte und Anbindungen
 
@@ -88,7 +89,7 @@ Stand: **Alpha** (`3.0.0-alpha.4`). Entwickelt und getestet unter Linux.
 - Die Downloads sind Alpha-Versionen: ein `.deb` und ein `.AppImage` für Linux, ein portables ZIP für Windows. Nur das AppImage kann auf Klick nach Updates suchen, und erst, wenn es ein stabiles Release gibt (die Update-Adresse sieht keine Vorabversionen); unter Windows entpackst du das neue ZIP über den alten Ordner.
 - Für Windows gibt es eine portable Version ohne Installer (alle Daten im Unterordner `data`), unter Windows 11 in einer virtuellen Maschine geprüft (auch mit einem echten OBS 33), dort noch nicht mit Twitch oder Stream Deck. Der Autostart ist wählbar (Einstellungen, Darstellung) und zieht beim Verschieben des Ordners mit; die portable Version aktualisiert sich nicht selbst. macOS wird noch nicht unterstützt.
 - Keine Skripte oder Web-Abfragen als Variablen. Aktionen haben keine Verzweigungen oder Schleifen und keinen grafischen Ablaufplan.
-- YouTube ist in dieser Alpha gesperrt („Kommt später“): Es lässt sich weder in der Ersteinrichtung noch unter Konten & Plattformen verbinden, und der YouTube-Livechat startet nicht. Der Fokus liegt zuerst auf Twitch. Song-Wünsche per YouTube-Link funktionieren trotzdem, dafür braucht es kein YouTube-Konto.
+- YouTube ist in dieser Alpha gesperrt („Kommt später“): Es lässt sich weder in der Ersteinrichtung noch unter Konten & Plattformen verbinden, und der YouTube-Livechat startet nicht. Der Fokus liegt zuerst auf Twitch. Song-Wünsche per YouTube-Link bleiben verfügbar. YouTube kann bei der Wiedergabe eine Anmeldung verlangen.
 - Eigene Cloud-Adressen blockt die Sicherheitsrichtlinie der App; die optionale Server-Edition gibt es noch nicht, Cloud-Sync hat also kein Gegenstück.
 - Ko-fi-Ereignisse können noch nicht ankommen (die App hat keinen Webhook-Empfänger); das Ko-fi-Overlay zeigt nur dein Widget.
 - Stream-Deck-Tasten sind über OpenDeck unter Linux bestätigt, nicht mit Elgatos eigener Software. Das Elgato Key Light ist unter Linux mit dem echten Gerät getestet.

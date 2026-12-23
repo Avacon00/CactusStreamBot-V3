@@ -124,7 +124,7 @@ Hakt es irgendwo? In der [Schritt-für-Schritt-Anleitung](docs/GUIDE.de.md) steh
 
 ## Stand
 
-CactusStreamBot V3 ist in **Alpha** (`3.0.0-alpha.4`). Entwickelt und getestet wird unter Linux. Chat-Antworten, die Twitch-Ereignisabos, Probe-Alerts in OBS und Stream-Deck-Tasten (über OpenDeck) sind an einem echten Aufbau bestätigt. Die portable Windows-Version ist unter Windows 11 in einer virtuellen Maschine geprüft (Einrichtung, Sounds, Overlays, Sicherungen, Verschieben des Ordners, echtes OBS 33), dort noch nicht mit Twitch oder Stream Deck; macOS wird noch nicht unterstützt. Das Elgato Key Light ist unter Linux mit dem echten Gerät getestet. Die ehrliche Liste steht in den [Funktionen](docs/FEATURES.de.md).
+CactusStreamBot V3 ist in **Alpha** (`3.0.0-alpha.5`). Entwickelt und getestet wird unter Linux. Chat-Antworten, die Twitch-Ereignisabos, Probe-Alerts in OBS und Stream-Deck-Tasten (über OpenDeck) sind an einem echten Aufbau bestätigt. Die portable Windows-Version ist unter Windows 11 in einer virtuellen Maschine geprüft (Einrichtung, Sounds, Overlays, Sicherungen, Verschieben des Ordners, echtes OBS 33), dort noch nicht mit Twitch oder Stream Deck; macOS wird noch nicht unterstützt. Das Elgato Key Light ist unter Linux mit dem echten Gerät getestet. Die ehrliche Liste steht in den [Funktionen](docs/FEATURES.de.md).
 
 ## Lizenz
 

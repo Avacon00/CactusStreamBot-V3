@@ -541,7 +541,7 @@ dependencies = [
 
 [[package]]
 name = "cactus-stream-bot"
-version = "3.0.0-alpha.4"
+version = "3.0.0-alpha.5"
 dependencies = [
  "aes-gcm",
  "argon2",

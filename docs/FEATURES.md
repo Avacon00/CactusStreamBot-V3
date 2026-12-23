@@ -3,7 +3,7 @@
 What CactusStreamBot V3 can do today, area by area, and what it cannot do yet.
 Back to the [README](../README.md) · Deutsch: [Funktionen](FEATURES.de.md)
 
-Status: **alpha** (`3.0.0-alpha.4`). Developed and tested on Linux.
+Status: **alpha** (`3.0.0-alpha.5`). Developed and tested on Linux.
 
 ## Chat and commands
 
@@ -59,6 +59,7 @@ Status: **alpha** (`3.0.0-alpha.4`). Developed and tested on Linux.
 - Soundboard with categories, per-sound volume and channel point links.
 - Text-to-speech: system voice (`espeak-ng`), ElevenLabs, Piper and web voices; chat, bits, re-subs and channel points can trigger it. On Windows the web voices are the default (the voices of Windows); they play through the PC sound, not through the OBS source.
 - Song requests from YouTube with an approval queue, played through an OBS source on its own audio track.
+- On Linux with COSMIC, you can separately install the [Chromium integration](../integrations/chromium-music/README.md) to play requests through desktop audio.
 
 ## Devices and integrations
 
@@ -89,7 +90,7 @@ Status: **alpha** (`3.0.0-alpha.4`). Developed and tested on Linux.
 - The downloads are alpha builds: a `.deb` and a `.AppImage` for Linux, a portable ZIP for Windows. Only the AppImage can check for updates on click, and only once a stable release exists (the update address does not see pre-releases); on Windows you extract the new ZIP over the old folder.
 - For Windows there is a portable folder without installer (all data in its `data` subfolder), tested on Windows 11 in a virtual machine (including a real OBS 33), not yet with Twitch or a Stream Deck there. Autostart is optional (Settings, Appearance) and follows the folder when you move it; the portable version does not update itself. macOS is not supported yet.
 - No scripting or web-request variables. Actions have no branches or loops and no graphical flow editor.
-- YouTube is locked in this alpha ("Coming later"): you can not connect it in the setup wizard or under Accounts & platforms, and YouTube live chat does not start. The focus is on Twitch first. Song requests via YouTube links still work and need no YouTube account.
+- YouTube is locked in this alpha ("Coming later"): you can not connect it in the setup wizard or under Accounts & platforms, and YouTube live chat does not start. The focus is on Twitch first. Song requests via YouTube links remain available. YouTube may require sign-in for playback.
 - Custom cloud addresses are blocked by the app's security policy; the optional server edition does not exist yet, so Cloud sync has nothing to talk to.
 - Ko-fi events can not arrive yet (the app has no webhook receiver); the Ko-fi overlay only shows your widget.
 - Stream Deck keys are confirmed through OpenDeck on Linux, not with Elgato's own software. The Elgato Key Light was tested with the real device on Linux.
