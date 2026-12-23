@@ -4,7 +4,7 @@ Optionale lokale Erweiterung für CactusStreamBot V3 unter Linux. Der Bot steuer
 
 ## Voraussetzungen
 
-- COSMIC unter Wayland, systemd-Benutzersitzung, Python 3 mit PyGObject und Gio, pactl und Flatpak mit io.github.ungoogled_software.ungoogled_chromium im Standardprofil
+- COSMIC unter Wayland, systemd-Benutzersitzung, Python 3 mit PyGObject, Gio und AT-SPI (gir1.2-atspi-2.0), pactl und Flatpak mit io.github.ungoogled_software.ungoogled_chromium im Standardprofil
 - Zum Bauen werden ein C-Compiler, curl, sha256sum, pkg-config, wayland-scanner, wayland-protocols und die Wayland-Client-Entwicklungsdateien benötigt. Das Skript lädt zwei festgelegte COSMIC-Protokolldateien und prüft ihre SHA-256-Summen.
 - Der lokale Bot läuft als cactusstreambot-v3.service mit dem Gateway auf Port 18455.
 
@@ -17,7 +17,7 @@ Aus diesem Verzeichnis im Benutzerkonto ausführen. Für die geheime Eingabe nur
 dest="$HOME/.local/share/cactus-chromium-music"
 units="$HOME/.config/systemd/user"
 install -d -m 700 "$dest" "$units/cactusstreambot-v3.service.d"
-install -m 600 bridge.py mpris.py "$dest/"
+install -m 600 bridge.py mpris.py youtube_start.py "$dest/"
 install -m 755 build/nativewin "$dest/"
 install -m 644 cactus-chromium-music.service "$units/"
 install -m 644 40-chromium.conf "$units/cactusstreambot-v3.service.d/"
@@ -35,3 +35,7 @@ systemctl --user daemon-reload
 Desktop-Audio enthält auch andere Systemtöne und gegebenenfalls YouTube-Werbung. Es gibt keine getrennte Musikspur. Eine Anmeldeaufforderung, ein langer Vorspann oder abweichende Titel können die Erkennung verzögern. Bei mehreren gleichzeitig gestarteten Chromium-Fenstern oder Audiostreams ist die Zuordnung nicht zuverlässig. Die Fensterkennung ist auf das oben genannte Flatpak mit Standardprofil abgestimmt.
 
 Zum Zurückwechseln den Dienst mit `systemctl --user stop cactus-chromium-music.service` stoppen, die installierte Datei `40-chromium.conf` entfernen und `systemctl --user daemon-reload` ausführen. Anschließend die OBS-Musikquelle wieder einschalten.
+
+## Wiedergabestart nach Werbung
+
+Chromium wird mit aktivierter Barrierefreiheit gestartet. Wenn vor dem ersten Abspielen noch keine zum Titel passende MPRIS-Sitzung existiert, prüft die Erweiterung über AT-SPI den YouTube-Player im neu geöffneten Fenster. Sie drückt nur bei einem noch nicht gestarteten Video mit der angeforderten ID auf „Wiedergeben“. Werbeanzeigen und manuelle Pausen nach dem Start bleiben unberührt. Die Prüfung endet nach spätestens zwei Minuten oder zwei Startversuchen. Falls die Bedienungshilfen in einer bereits laufenden Chromium-Instanz fehlen, kann ein manueller Klick nötig sein.

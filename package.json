@@ -2,7 +2,7 @@
   "name": "cactus-stream-bot",
   "productName": "CactusStreamBot",
   "private": true,
-  "version": "3.0.0-alpha.5",
+  "version": "3.0.0-alpha.6",
   "type": "module",
   "description": "CactusStreamBot V3 — lokales Streaming-Control-Center mit optionaler Server-Edition (Twitch, YouTube, OBS, TTS, Soundboard, Overlays, Community).",
   "engines": {

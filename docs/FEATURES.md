@@ -3,7 +3,7 @@
 What CactusStreamBot V3 can do today, area by area, and what it cannot do yet.
 Back to the [README](../README.md) · Deutsch: [Funktionen](FEATURES.de.md)
 
-Status: **alpha** (`3.0.0-alpha.5`). Developed and tested on Linux.
+Status: **alpha** (`3.0.0-alpha.6`). Developed and tested on Linux.
 
 ## Chat and commands
 

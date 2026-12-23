@@ -5,6 +5,7 @@ import re
 import secrets
 import signal
 import subprocess
+import sys
 import time
 import unicodedata
 from pathlib import Path
@@ -79,6 +80,14 @@ def audio():
     }
 
 
+def accessibility(*args):
+    # A short-lived client sees fresh browser state and cannot stall the gateway.
+    try:
+        return run(sys.executable, str(ROOT / "youtube_start.py"), *args).strip()
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
 class Output:
     def __init__(self):
         self.req = None
@@ -128,6 +137,10 @@ class Output:
         ):
             return self.finish("blocked")
         self.title = clean(d["title"])
+        self.video = video
+        self.old_frames = accessibility()
+        self.start_attempts = 0
+        self.next_check = time.monotonic() + 2
         self.old = windows()
         self.oldtracks = {(a, m.get("mpris:trackid")) for a, m, _ in media()}
         self.oldaudio = set(audio())
@@ -142,6 +155,7 @@ class Output:
             "/usr/bin/flatpak",
             "run",
             "io.github.ungoogled_software.ungoogled_chromium",
+            "--force-renderer-accessibility",
             "--app=https://www.youtube.com/watch?v=" + video,
             "--window-size=960,720",
         )
@@ -225,12 +239,34 @@ class Output:
                 if self.started or not want:
                     return "paused"
         if self.started:
+            # Chromium can temporarily hand MPRIS to a different tab.
+            # A paused request must keep its window until explicitly stopped.
+            if not want:
+                self.changed = None
+                return "paused"
             if self.duration and self.position >= self.duration - 2:
                 return self.finish("ended")
             if self.changed is None:
                 self.changed = now
             if now - self.changed > 2:
                 return self.finish("blocked")
+        # Before the first play Chromium may not expose an MPRIS session.
+        # Never toggle playback or undo a deliberate pause.
+        if (
+            self.win
+            and self.old_frames
+            and not self.started
+            and want
+            and self.track is None
+            and self.start_attempts < 2
+            and self.next_check <= now < self.start + 120
+        ):
+            result = accessibility(self.video, self.old_frames)
+            self.next_check = time.monotonic() + 1
+            if result == "pressed":
+                self.start_attempts += 1
+                self.next_check += 3
+                print("Chromium: YouTube-Wiedergabe gestartet (Play)", flush=True)
         if not self.started and now - self.start > 12:
             return "blocked"
         return "buffering"

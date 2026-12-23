@@ -3,7 +3,7 @@
 Was CactusStreamBot V3 heute kann, je Bereich, und was noch nicht.
 Zurück zur [README](../README.de.md) · English: [Features](FEATURES.md)
 
-Stand: **Alpha** (`3.0.0-alpha.5`). Entwickelt und getestet unter Linux.
+Stand: **Alpha** (`3.0.0-alpha.6`). Entwickelt und getestet unter Linux.
 
 ## Chat und Befehle
 

@@ -1,6 +1,6 @@
 [package]
 name = "cactus-stream-bot"
-version = "3.0.0-alpha.5"
+version = "3.0.0-alpha.6"
 description = "CactusStreamBot V3 — lokales Streaming-Control-Center (Desktop, Tauri 2)"
 authors = ["SirNugg3tron"]
 edition = "2021"
