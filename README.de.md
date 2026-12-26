@@ -75,6 +75,8 @@
 
 Vergleiche den Download mit `SHA256SUMS` von derselben Seite. Zum Aktualisieren lädst du die neue Version herunter und installierst sie über die alte (Windows: das neue ZIP über den alten Ordner entpacken, `data` bleibt erhalten). Die Update-Prüfung in der App funktioniert ab dem ersten stabilen Release.
 
+**Update auf alpha.7** — Lade nach dem Update die Cactus-Browserquellen in OBS neu. Falls du die optionale [Chromium-Anbindung für COSMIC](integrations/chromium-music/README.md) verwendest, aktualisiere sie separat. Der Bot kann dann bei erkannter YouTube-Werbung bis zu zwei Minuten auf den Wiedergabestart warten.
+
 <details>
 <summary>Stattdessen selbst bauen</summary>
 

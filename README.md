@@ -75,6 +75,8 @@
 
 Compare the download with `SHA256SUMS` from the same page. To update, download the new version and install it over the old one (Windows: extract the new ZIP over the old folder, `data` is kept). The in-app update check starts working with the first stable release.
 
+**Updating to alpha.7** — Reload the Cactus browser sources in OBS after updating. If you use the optional [Chromium helper for COSMIC](integrations/chromium-music/README.md), update it separately so the bot can wait up to two minutes for playback when it detects a YouTube ad.
+
 <details>
 <summary>Build it yourself instead</summary>
 

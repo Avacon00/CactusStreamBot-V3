@@ -59,7 +59,7 @@ Status: **alpha** (`3.0.0-alpha.7`). Developed and tested on Linux.
 - Soundboard with categories, per-sound volume and channel point links.
 - Text-to-speech: system voice (`espeak-ng`), ElevenLabs, Piper and web voices; chat, bits, re-subs and channel points can trigger it. On Windows the web voices are the default (the voices of Windows); they play through the PC sound, not through the OBS source.
 - Song requests from YouTube with an approval queue, played through an OBS source on its own audio track.
-- On Linux with COSMIC, you can separately install the [Chromium integration](../integrations/chromium-music/README.md) to play requests through desktop audio.
+- On Linux with COSMIC, you can separately install the [Chromium integration](../integrations/chromium-music/README.md) to play requests through desktop audio. The updated helper waits up to two minutes when it detects an ad. After a blocked start, pressing Play starts a fresh attempt.
 
 ## Devices and integrations
 

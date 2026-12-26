@@ -58,7 +58,7 @@ Stand: **Alpha** (`3.0.0-alpha.7`). Entwickelt und getestet unter Linux.
 - Soundboard mit Kategorien, Lautstärke pro Sound und Kanalpunkte-Verknüpfung.
 - Sprachausgabe: Systemstimme (`espeak-ng`), ElevenLabs, Piper und Web-Stimmen; Chat, Bits, Re-Subs und Kanalpunkte können sie auslösen. Unter Windows sind die Web-Stimmen voreingestellt (die Stimmen von Windows); sie laufen über den PC-Ton, nicht über die OBS-Quelle.
 - Song-Wünsche von YouTube mit Freigabe-Warteschlange, abgespielt über eine OBS-Quelle auf eigener Tonspur.
-- Unter Linux mit COSMIC kannst du die [Chromium-Anbindung](../integrations/chromium-music/README.md) separat einrichten. Die Wiedergabe läuft dann über Desktop-Audio.
+- Unter Linux mit COSMIC kannst du die [Chromium-Anbindung](../integrations/chromium-music/README.md) separat einrichten. Die Wiedergabe läuft dann über Desktop-Audio. Bei erkannter Werbung wartet die aktualisierte Anbindung bis zu zwei Minuten. Nach einem blockierten Start öffnet „Play“ einen neuen Wiedergabeversuch.
 
 ## Geräte und Anbindungen
 
