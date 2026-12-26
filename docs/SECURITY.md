@@ -129,19 +129,21 @@ Sitzungen und Protokoll leben nur im Speicher und enden mit der App.
 
 ### 3b. Updates (Update-Prüfung)
 
-Die App ruft **nie von selbst** nach Updates, sondern nur auf Klick (kein Kontakt zu GitHub ohne dein Zutun, keine
-Telemetrie). Vertrauensmodell (`src-tauri/src/updates.rs`):
+Ab alpha.8 fragt die App nach abgeschlossener Einrichtung beim Start die öffentlichen GitHub-Releases ab.
+GitHub erhält dabei die IP-Adresse und den Namen der App. Die Startprüfung und die Berücksichtigung von
+Alpha-Versionen lassen sich unter „Support & Über“ abschalten. Die manuelle Suche bleibt verfügbar.
+Vertrauensmodell (`src-tauri/src/updates.rs`):
 
 - Jedes Paket wird gegen den **in die App eingebrannten öffentlichen Schlüssel** (`plugins.updater.pubkey`) geprüft; ohne
   gültige Signatur wird nichts installiert. Der private Schlüssel liegt nur beim Herausgeber, nie im Repository.
 - Die Update-Adresse muss **HTTPS** sein. Mit `requireSignedVersion` muss die im Paket mitsignierte Version zur
   angekündigten passen: ein echtes, aber älteres Paket lässt sich nicht als „neue Version“ zurückspielen.
-- Installiert wird erst nach **ausdrücklicher Bestätigung** in der App; der Neustart ist ein eigener Schritt.
+- Installiert wird erst nach **ausdrücklicher Bestätigung** in der App; vor dem Austausch prüft die App zusätzlich die SHA-256-Prüfsumme und erstellt eine Sicherung ohne Zugangsdaten. Anschließend startet sie neu.
 - Die Oberfläche bekommt keinen allgemeinen Updater-Zugriff (kein `updater:default`), nur die drei App-Befehle
   `update_status`, `update_check` und `update_install`.
 - Ohne eingetragenen Schlüssel wird das Plugin gar nicht geladen; die App sagt das ehrlich.
 
-Grenzen: Selbst-Installation gibt es nur im AppImage; ein `.deb` verweist auf die Release-Seite. Die Dateien sind
+Grenzen: Selbst-Installation gibt es im AppImage und unter Windows Portable; ein `.deb` verweist auf die Release-Seite. Die Dateien sind
 signiert, aber nicht code-signiert für Windows/macOS (andere Pakete).
 
 ### 3c. Lokale OBS-Replays

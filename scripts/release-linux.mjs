@@ -74,6 +74,17 @@ if (testKey) {
 
 if (!skipVerify) run("npm", ["run", "verify:all"]);
 
+// Build the archive from a fresh portable output, never from a user data folder.
+const windows = [];
+if (args.has("--windows-portable")) {
+  const name = `CactusStreamBot_${version}_windows-x64-portable.zip`;
+  const archive = path.join(work, name);
+  run("npm", ["run", "portable:build", "--", "--target", "x86_64-pc-windows-msvc", "--runner", "cargo-xwin"]);
+  run("zip", ["-qr", archive, "CactusStreamBot"], { cwd: path.join(root, "dist-portable") });
+  run("npx", ["tauri", "signer", "sign", "--app-version", version, archive], { env });
+  windows.push(archive, archive + ".sig");
+}
+
 const overridePath = path.join(work, "override.conf.json");
 writeFileSync(overridePath, JSON.stringify(override));
 run("npx", ["tauri", "build", "--bundles", "deb,appimage", "--config", overridePath], { env });
@@ -87,7 +98,7 @@ if (deb.length !== 1 || appImage.length !== 1 || sig.length !== 1) fail(`erwarte
 
 // Der bisherige Satz dieser Version wird erst ersetzt, wenn der neue vollständig geschrieben ist.
 replaceDirectory(outDir, (staging) => {
-  const files = [...deb, ...appImage, ...sig].map((src) => {
+  const files = [...deb, ...appImage, ...sig, ...windows].map((src) => {
     const name = path.basename(src);
     const bytes = readFileSync(src);
     copyFileSync(src, path.join(staging, name));
@@ -99,7 +110,12 @@ replaceDirectory(outDir, (staging) => {
     version,
     notes: `CactusStreamBot ${version}`,
     pubDate: new Date().toISOString(),
-    platforms: { "linux-x86_64": { signature: readFileSync(sig[0], "utf8"), file: path.basename(appImage[0]) } },
+    platforms: {
+      "linux-x86_64": { signature: readFileSync(sig[0], "utf8"), file: path.basename(appImage[0]) },
+      ...(windows.length ? { "windows-x86_64-portable": {
+        signature: readFileSync(windows[1], "utf8"), file: path.basename(windows[0]),
+      } } : {}),
+    },
   });
   writeFileSync(path.join(staging, "latest.json"), `${JSON.stringify(latest, null, 2)}\n`);
 });
@@ -112,5 +128,5 @@ if (testKey) {
 } else {
   console.log("\nZum Veröffentlichen (führst du selbst aus, nachdem du die Dateien geprüft hast):\n");
   console.log(`  ${publishCommand(version, path.relative(root, outDir))}\n`);
-  console.log("Hinweis: Die Update-Adresse (…/releases/latest/download/latest.json) kennt nur Veröffentlichungen, die nicht als Pre-release markiert sind.");
+  console.log("Ab alpha.8 wählt die App das Manifest direkt aus dem passenden GitHub-Release.");
 }

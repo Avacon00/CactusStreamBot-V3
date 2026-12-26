@@ -81,3 +81,7 @@ describe("publishCommand", () => {
     expect(cmd).toContain("--latest");
   });
 });
+
+it("veröffentlicht Alpha-Pakete nicht als stabile Version", () => {
+  expect(publishCommand("3.0.0-alpha.8", "dist")).toContain("--prerelease");
+});

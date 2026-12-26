@@ -17,7 +17,8 @@ IMPORTANT: never hand the folder on together with "data", it contains your login
 Protect them with an app password inside the app.
 
 NEW VERSION
-Quit the app and extract the new ZIP over the old folder. "data" is kept.
+From alpha.8, the bot checks GitHub at startup after setup. In Settings → Support & About you can disable startup checks or alpha releases independently and check manually. AppImage and Windows Portable install signed updates after confirmation and restart. Debian packages require a manual update.
+Manual update: Quit the app and extract the new ZIP over the old folder. "data" is kept.
 
 REMOVE
 Turn off autostart in the app first (if you used it), then delete the folder.

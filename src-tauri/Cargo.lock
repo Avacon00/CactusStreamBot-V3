@@ -541,7 +541,7 @@ dependencies = [
 
 [[package]]
 name = "cactus-stream-bot"
-version = "3.0.0-alpha.7"
+version = "3.0.0-alpha.8"
 dependencies = [
  "aes-gcm",
  "argon2",
@@ -554,6 +554,7 @@ dependencies = [
  "include_dir",
  "rand 0.8.8",
  "reqwest 0.12.28",
+ "semver",
  "serde",
  "serde_json",
  "sha2",

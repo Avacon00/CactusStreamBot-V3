@@ -29,6 +29,7 @@ function show() {
 }
 
 beforeEach(() => {
+  for (const key of ["auto", "alpha", "skip"]) localStorage.removeItem("updates." + key);
   localStorage.setItem(LANG_STORAGE_KEY, "de");
   vi.clearAllMocks();
   updates.status.mockResolvedValue({ configured: true, canSelfInstall: true, currentVersion: "3.0.0-alpha.0" });
@@ -143,4 +144,33 @@ it("die portable Ausgabe erklärt, wie man von Hand aktualisiert", async () => {
   await user.click(await screen.findByRole("button", { name: "Nach Updates suchen" }));
   expect(await screen.findByText(/Dein Ordner „data“ bleibt dabei erhalten/)).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Herunterladen und installieren" })).not.toBeInTheDocument();
+});
+
+it("speichert den stabilen Kanal und überspringt nur automatische Hinweise", async () => {
+  const user = userEvent.setup();
+  updates.check.mockResolvedValue(info);
+  show();
+  await user.click(await screen.findByRole("checkbox", { name: /Alpha-Versionen/ }));
+  await user.click(screen.getByRole("button", { name: "Nach Updates suchen" }));
+  expect(updates.check).toHaveBeenCalledWith(false);
+  await user.click(await screen.findByRole("button", { name: "Version überspringen" }));
+  expect(localStorage.getItem("updates.skip")).toBe(info.version);
+  expect(updates.install).not.toHaveBeenCalled();
+  await user.click(screen.getByRole("button", { name: "Nach Updates suchen" }));
+  expect(await screen.findByText("Neue Statistik")).toBeInTheDocument();
+});
+
+it.each(["yes", "no", "skip"])("Startprüfung %s installiert nie still", async (mode) => {
+  vi.useFakeTimers();
+  try {
+    localStorage.setItem("updates.auto", mode === "no" ? "no" : "yes");
+    if (mode === "skip") localStorage.setItem("updates.skip", info.version);
+    updates.check.mockResolvedValue(info);
+    const { act } = await import("@testing-library/react");
+    await act(async () => { render(<LanguageProvider><UpdateCard startup /></LanguageProvider>); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(4000); });
+    expect(updates.check).toHaveBeenCalledTimes(mode === "no" ? 0 : 1);
+    expect(Boolean(screen.queryByText("Neue Statistik"))).toBe(mode === "yes");
+    expect(updates.install).not.toHaveBeenCalled();
+  } finally { vi.useRealTimers(); }
 });

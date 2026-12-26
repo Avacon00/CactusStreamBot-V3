@@ -1,6 +1,6 @@
 [package]
 name = "cactus-stream-bot"
-version = "3.0.0-alpha.7"
+version = "3.0.0-alpha.8"
 description = "CactusStreamBot V3 — lokales Streaming-Control-Center (Desktop, Tauri 2)"
 authors = ["SirNugg3tron"]
 edition = "2021"
@@ -42,6 +42,7 @@ reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"
 aes-gcm = "0.10"
 argon2 = "0.5"
 sha2 = "0.10"
+semver = "1"
 zeroize = { version = "1", features = ["derive"] }
 base64 = "0.22"
 # rand 0.8: kompatibel mit aes-gcm/argon2 (rand_core 0.6-Ökosystem).
@@ -64,4 +65,5 @@ gtk = "0.18"
 winreg = "0.56"
 
 [dev-dependencies]
+tauri = { version = "2", features = ["test"] }
 tower = { version = "0.5", features = ["util"] }

@@ -3,7 +3,7 @@
 What CactusStreamBot V3 can do today, area by area, and what it cannot do yet.
 Back to the [README](../README.md) · Deutsch: [Funktionen](FEATURES.de.md)
 
-Status: **alpha** (`3.0.0-alpha.7`). Developed and tested on Linux.
+Status: **alpha** (`3.0.0-alpha.8`). Developed and tested on Linux.
 
 ## Chat and commands
 
@@ -87,7 +87,7 @@ Status: **alpha** (`3.0.0-alpha.7`). Developed and tested on Linux.
 
 ## Not yet
 
-- The downloads are alpha builds: a `.deb` and a `.AppImage` for Linux, a portable ZIP for Windows. Only the AppImage can check for updates on click, and only once a stable release exists (the update address does not see pre-releases); on Windows you extract the new ZIP over the old folder.
+- From alpha.8, the bot checks GitHub at startup after setup. In Settings → Support & About you can disable startup checks or alpha releases independently and check manually. AppImage and Windows Portable install signed updates after confirmation and restart. Debian packages require a manual update.
 - For Windows there is a portable folder without installer (all data in its `data` subfolder), tested on Windows 11 in a virtual machine (including a real OBS 33), not yet with Twitch or a Stream Deck there. Autostart is optional (Settings, Appearance) and follows the folder when you move it; the portable version does not update itself. macOS is not supported yet.
 - No scripting or web-request variables. Actions have no branches or loops and no graphical flow editor.
 - YouTube is locked in this alpha ("Coming later"): you can not connect it in the setup wizard or under Accounts & platforms, and YouTube live chat does not start. The focus is on Twitch first. Song requests via YouTube links remain available. YouTube may require sign-in for playback.

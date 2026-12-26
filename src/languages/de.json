@@ -3175,7 +3175,11 @@
     "supportPage": {
       "updates": {
         "title": "Updates",
-        "intro": "Die App sucht nur, wenn du auf den Knopf drückst. Beim Start ruft sie nichts ab. Jedes Update wird gegen den in der App eingebauten Schlüssel geprüft.",
+        "auto": "Beim Start auf GitHub nach Updates suchen",
+        "alpha": "Alpha-Versionen einschließen (sonst nur stabile Versionen)",
+        "later": "Später",
+        "skip": "Version überspringen",
+        "intro": "Installiert wird erst nach Bestätigung. Bei deaktivierter Startprüfung kannst du jederzeit manuell suchen.",
         "notConfigured": "In dieser Version ist die Update-Prüfung noch nicht eingerichtet. Neue Versionen installierst du von Hand aus den Veröffentlichungen.",
         "check": "Nach Updates suchen",
         "current": "Installiert: {version}",
@@ -3191,9 +3195,10 @@
         "installed": "Version {version} ist installiert. Starte die App neu, um sie zu nutzen.",
         "restart": "Jetzt neu starten",
         "confirmTitle": "Version {version} installieren?",
-        "confirmBody": "Die App lädt das Update, prüft die Signatur und ersetzt sich selbst. Mach vorher ein Backup (Einstellungen, Datensicherung & Backups). Danach startest du die App neu.",
+        "confirmBody": "Die App prüft Signatur und Prüfsumme, sichert die Bot-Daten ohne Zugangsdaten und startet nach der Installation automatisch neu.",
         "confirmInstall": "Installieren",
         "errors": {
+          "busy": "Beende zuerst den Stream und speichere offene Änderungen. Prüfe bei Bedarf die OBS-Verbindung.",
           "not-configured": "Die Update-Prüfung ist in dieser Version nicht eingerichtet.",
           "no-release": "Es gibt noch keine veröffentlichte Version, die geprüft werden kann.",
           "network": "Der Update-Server ist nicht erreichbar. Prüfe deine Internetverbindung und versuche es später noch einmal.",

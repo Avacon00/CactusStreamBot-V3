@@ -57,5 +57,5 @@ export function buildLatestJson({ version, notes, pubDate, platforms, repo = REP
 
 /** Der Befehl, den der Mensch zum Veröffentlichen ausführt (das Skript führt ihn nie selbst aus). */
 export function publishCommand(version, dir, repo = REPO) {
-  return `gh release create v${version} ${dir}/* --repo ${repo} --title "CactusStreamBot ${version}" --notes "CactusStreamBot ${version}" --latest`;
+  return `gh release create v${version} ${dir}/* --repo ${repo} --title "CactusStreamBot ${version}" --notes "CactusStreamBot ${version}" ${version.includes("-") ? "--prerelease" : "--latest"}`;
 }

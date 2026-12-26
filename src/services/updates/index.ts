@@ -1,8 +1,6 @@
-/**
- * Update-Prüfung (App-Seite): dünner Dienst um die Rust-Befehle `update_*`. Es gibt nur zwei Schritte:
- * auf Klick prüfen und nach ausdrücklicher Bestätigung installieren; nie automatisch, nie still.
- */
-
+import { obsClient } from "@/services/obs/client";
+import { useLiveStreamStore } from "@/stores/useLiveStreamStore";
+import { isAnyUnsavedDirty } from "@/stores/useUnsavedStore";
 import { listen } from "@tauri-apps/api/event";
 import { ipc } from "@/services/ipc";
 
@@ -11,7 +9,7 @@ export interface UpdateStatus {
   configured: boolean;
   /** false = z. B. ein .deb-Paket: es kann sich nicht selbst ersetzen. */
   canSelfInstall: boolean;
-  /** Portabler Ordner ohne Installer: neue Version von Hand darüber entpacken. */
+  /** Portabler Ordner ohne Installer. Der Windows-Helfer übernimmt den Neustart. */
   portable?: boolean;
   currentVersion: string;
 }
@@ -26,9 +24,9 @@ export interface UpdateProgress {
   total: number | null;
 }
 
-export type UpdateErrorKind = "not-configured" | "no-release" | "network" | "signature" | "not-installable" | "none-pending" | "other";
+export type UpdateErrorKind = "not-configured" | "no-release" | "network" | "signature" | "not-installable" | "none-pending" | "busy" | "other";
 
-const KINDS: readonly UpdateErrorKind[] = ["not-configured", "no-release", "network", "signature", "not-installable", "none-pending"];
+const KINDS: readonly UpdateErrorKind[] = ["not-configured", "no-release", "network", "signature", "not-installable", "none-pending", "busy"];
 
 /** Die Fehlerart steht in der Meldung als `update-<art>:` (Rust: `updates.rs`). Alles andere ist „other“. */
 export function updateErrorKind(error: unknown): UpdateErrorKind {
@@ -38,12 +36,22 @@ export function updateErrorKind(error: unknown): UpdateErrorKind {
   return (KINDS as readonly string[]).includes(kind ?? "") ? (kind as UpdateErrorKind) : "other";
 }
 
-/**
- * Gibt es veröffentlichte Releases, aus denen der Updater lesen kann? Solange `CactusStreamBot-V3` privat ist
- * und kein Release mit `latest.json` hat, findet die Prüfung nie etwas; die Update-Karte bleibt dann
- * ausgeblendet. Auf `true` setzen, sobald das erste signierte Release öffentlich erreichbar ist.
- */
-export const UPDATES_PUBLISHED = false;
+export const UPDATES_PUBLISHED = true;
+
+export function preference(key: string, fallback = ""): string {
+  try { return localStorage.getItem("updates." + key) ?? fallback; } catch { return fallback; }
+}
+export function remember(key: string, value: string): void {
+  localStorage.setItem("updates." + key, value);
+}
+
+async function ensureIdle(): Promise<void> {
+  if (obsClient.isConnected()) {
+    const status = await obsClient.request("GetStreamStatus").catch(() => null);
+    if (status?.outputActive !== false) throw new Error("update-busy: OBS");
+  }
+  if (useLiveStreamStore.getState().live || isAnyUnsavedDirty()) throw new Error("update-busy: live or unsaved");
+}
 
 /** Seite mit den Veröffentlichungen, für Installationen, die sich nicht selbst aktualisieren können. */
 export const RELEASES_URL = "https://github.com/Avacon00/CactusStreamBot-V3/releases";
@@ -51,8 +59,16 @@ export const RELEASES_URL = "https://github.com/Avacon00/CactusStreamBot-V3/rele
 export const updatesService = {
   status: () => ipc<UpdateStatus>("update_status"),
   /** null = schon aktuell. */
-  check: () => ipc<UpdateInfo | null>("update_check"),
-  install: () => ipc<void>("update_install"),
+  check: (alpha: boolean) => ipc<UpdateInfo | null>("update_check", { alpha }),
+  install: async (version: string) => {
+    await ensureIdle();
+    await ipc<void>("update_install", { version, apply: false });
+    try { await ensureIdle(); } catch (error) {
+      await ipc<void>("update_install", { version, apply: true, discard: true });
+      throw error;
+    }
+    await ipc<void>("update_install", { version, apply: true });
+  },
   restart: () => ipc<void>("app_restart"),
   onProgress: (handler: (progress: UpdateProgress) => void): Promise<() => void> =>
     listen<UpdateProgress>("update://progress", ({ payload }) => handler(payload)),

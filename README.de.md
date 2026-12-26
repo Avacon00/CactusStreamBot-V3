@@ -73,9 +73,11 @@
 | Linux (alle) | das `.AppImage` | `chmod +x CactusStreamBot_*.AppImage`, dann starten |
 | Windows 10 / 11 | das portable `.zip` | Das ganze ZIP entpacken, `CactusStreamBot.exe` starten. Ohne Installer: Einstellungen, Zugänge, Sounds und Sicherungen bleiben im Ordner `data` daneben, es läuft also auch vom USB-Stick. Die App ist nicht signiert, Windows warnt deshalb eventuell („Der Computer wurde durch Windows geschützt“): *Weitere Informationen*, dann *Trotzdem ausführen*. Braucht WebView2 (in Windows 11 enthalten). Autostart ist optional unter *Einstellungen, Darstellung*. |
 
-Vergleiche den Download mit `SHA256SUMS` von derselben Seite. Zum Aktualisieren lädst du die neue Version herunter und installierst sie über die alte (Windows: das neue ZIP über den alten Ordner entpacken, `data` bleibt erhalten). Die Update-Prüfung in der App funktioniert ab dem ersten stabilen Release.
+Vergleiche den Download mit `SHA256SUMS` von derselben Seite. Zum Aktualisieren lädst du die neue Version herunter und installierst sie über die alte (Windows: das neue ZIP über den alten Ordner entpacken, `data` bleibt erhalten).
 
-**Update auf alpha.7** — Lade nach dem Update die Cactus-Browserquellen in OBS neu. Falls du die optionale [Chromium-Anbindung für COSMIC](integrations/chromium-music/README.md) verwendest, aktualisiere sie separat. Der Bot kann dann bei erkannter YouTube-Werbung bis zu zwei Minuten auf den Wiedergabestart warten.
+Ab alpha.8 sucht der Bot nach abgeschlossener Einrichtung beim Start auf GitHub nach neuen Versionen. Unter Einstellungen → Support & Über kannst du die Startprüfung und Alpha-Versionen einzeln abschalten oder manuell suchen. AppImage und Windows Portable installieren signierte Updates nach Bestätigung und starten neu. Debian-Pakete aktualisierst du manuell.
+
+Von alpha.7 auf alpha.8 ist noch ein manueller Wechsel nötig. Die optionale [Chromium-Anbindung](integrations/chromium-music/README.md) wird separat aktualisiert.
 
 <details>
 <summary>Stattdessen selbst bauen</summary>
@@ -126,7 +128,7 @@ Hakt es irgendwo? In der [Schritt-für-Schritt-Anleitung](docs/GUIDE.de.md) steh
 
 ## Stand
 
-CactusStreamBot V3 ist in **Alpha** (`3.0.0-alpha.7`). Entwickelt und getestet wird unter Linux. Chat-Antworten, die Twitch-Ereignisabos, Probe-Alerts in OBS und Stream-Deck-Tasten (über OpenDeck) sind an einem echten Aufbau bestätigt. Die portable Windows-Version ist unter Windows 11 in einer virtuellen Maschine geprüft (Einrichtung, Sounds, Overlays, Sicherungen, Verschieben des Ordners, echtes OBS 33), dort noch nicht mit Twitch oder Stream Deck; macOS wird noch nicht unterstützt. Das Elgato Key Light ist unter Linux mit dem echten Gerät getestet. Die ehrliche Liste steht in den [Funktionen](docs/FEATURES.de.md).
+CactusStreamBot V3 ist in **Alpha** (`3.0.0-alpha.8`). Entwickelt und getestet wird unter Linux. Chat-Antworten, die Twitch-Ereignisabos, Probe-Alerts in OBS und Stream-Deck-Tasten (über OpenDeck) sind an einem echten Aufbau bestätigt. Die portable Windows-Version ist unter Windows 11 in einer virtuellen Maschine geprüft (Einrichtung, Sounds, Overlays, Sicherungen, Verschieben des Ordners, echtes OBS 33), dort noch nicht mit Twitch oder Stream Deck; macOS wird noch nicht unterstützt. Das Elgato Key Light ist unter Linux mit dem echten Gerät getestet. Die ehrliche Liste steht in den [Funktionen](docs/FEATURES.de.md).
 
 ## Lizenz
 

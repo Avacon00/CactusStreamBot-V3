@@ -1,8 +1,6 @@
-/**
- * Updates: prüfen nur auf Klick, installieren nur nach ausdrücklicher Bestätigung. Die App ruft beim Start nichts ab
- * (kein Kontakt zu GitHub ohne dein Zutun). Jedes Paket wird gegen den eingebrannten Schlüssel geprüft.
- */
-
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { preference, remember } from "@/services/updates";
+import { useLiveStreamStore } from "@/stores/useLiveStreamStore";
 import * as React from "react";
 import { Download, RefreshCw } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
@@ -29,7 +27,10 @@ type Phase =
   | { kind: "installed"; info: UpdateInfo }
   | { kind: "error"; error: string };
 
-export function UpdateCard(): React.JSX.Element {
+export function UpdateCard({ startup = false }: { startup?: boolean }): React.JSX.Element | null {
+  const [auto, setAuto] = React.useState(() => preference("auto", "yes") === "yes");
+  const [alpha, setAlpha] = React.useState(() => preference("alpha", "yes") === "yes");
+  const live = useLiveStreamStore((s) => s.live);
   const { t } = useI18n();
   const [status, setStatus] = React.useState<UpdateStatus | null>(null);
   const [phase, setPhase] = React.useState<Phase>({ kind: "idle" });
@@ -38,16 +39,29 @@ export function UpdateCard(): React.JSX.Element {
 
   React.useEffect(() => {
     let cancelled = false;
+    if (startup && !auto) return;
     void updatesService.status().then((s) => !cancelled && setStatus(s)).catch(() => undefined);
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [auto, startup]);
+
+  React.useEffect(() => {
+    if (!startup || !auto || !status?.configured) return;
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      void updatesService.check(alpha).then((info) => {
+        if (!cancelled && info && preference("auto") !== "no" && preference("skip") !== info.version &&
+            (preference("alpha", "yes") === "yes") === alpha) setPhase({ kind: "available", info });
+      }).catch(() => undefined);
+    }, 3500);
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [startup, auto, alpha, status]);
 
   const check = async (): Promise<void> => {
     setPhase({ kind: "checking" });
     try {
-      const info = await updatesService.check();
+      const info = await updatesService.check(alpha);
       setPhase(info === null ? { kind: "current" } : { kind: "available", info });
     } catch (err) {
       setPhase({ kind: "error", error: updateErrorKind(err) });
@@ -61,8 +75,9 @@ export function UpdateCard(): React.JSX.Element {
     let stop: (() => void) | null = null;
     try {
       stop = await updatesService.onProgress(setProgress);
-      await updatesService.install();
+      await updatesService.install(info.version);
       setPhase({ kind: "installed", info });
+      if (!status?.portable) await updatesService.restart();
     } catch (err) {
       setPhase({ kind: "error", error: updateErrorKind(err) });
     } finally {
@@ -78,7 +93,9 @@ export function UpdateCard(): React.JSX.Element {
   const busy = phase.kind === "checking" || phase.kind === "installing";
   const info = phase.kind === "available" || phase.kind === "installing" || phase.kind === "installed" ? phase.info : null;
 
-  return (
+  const dismiss = () => setPhase({ kind: "idle" });
+  if (startup && (phase.kind === "idle" || (live && !busy))) return null;
+  const card = (
     <Card>
       <CardHeader>
         <CardTitle>{t("settings.supportPage.updates.title")}</CardTitle>
@@ -86,6 +103,15 @@ export function UpdateCard(): React.JSX.Element {
       <CardContent className="space-y-3">
         <p className="text-caption text-muted-foreground">{t("settings.supportPage.updates.intro")}</p>
 
+        {!startup && <fieldset disabled={busy} className="grid gap-2 text-sm">
+          <label><input type="checkbox" checked={auto} onChange={(e) => {
+            remember("auto", e.target.checked ? "yes" : "no"); setAuto(e.target.checked);
+          }} /> {t("settings.supportPage.updates.auto")}</label>
+          <label><input type="checkbox" checked={alpha} onChange={(e) => {
+            remember("alpha", e.target.checked ? "yes" : "no"); setAlpha(e.target.checked); dismiss();
+          }} /> {t("settings.supportPage.updates.alpha")}</label>
+        </fieldset>}
+        {live && <Alert variant="info">{t("settings.supportPage.updates.errors.busy")}</Alert>}
         {status !== null && !status.configured ? (
           <Alert variant="info">{t("settings.supportPage.updates.notConfigured")}</Alert>
         ) : (
@@ -105,8 +131,12 @@ export function UpdateCard(): React.JSX.Element {
             <div className="space-y-2 rounded-2xl border border-border bg-field p-3">
               <p className="text-sm font-medium">{t("settings.supportPage.updates.available", { version: info.version })}</p>
               {info.notes ? <p className="whitespace-pre-line text-caption text-muted-foreground">{info.notes}</p> : null}
+              <div className="flex flex-wrap gap-2">
+                <Button variant="outline" onClick={dismiss}>{t("settings.supportPage.updates.later")}</Button>
+                <Button variant="outline" onClick={() => { remember("skip", info.version); dismiss(); }}>{t("settings.supportPage.updates.skip")}</Button>
+              </div>
               {status?.canSelfInstall ? (
-                <Button type="button" onClick={() => setConfirming(true)}>
+                <Button type="button" disabled={live} onClick={() => setConfirming(true)}>
                   <Download aria-hidden="true" className="size-4" />
                   {t("settings.supportPage.updates.install")}
                 </Button>
@@ -150,4 +180,9 @@ export function UpdateCard(): React.JSX.Element {
       />
     </Card>
   );
+  return startup ? <Dialog open onOpenChange={(open) => { if (!open && !busy) dismiss(); }}>
+    <DialogContent aria-describedby={undefined} className="max-h-[85vh] overflow-y-auto">
+      <DialogTitle>{t("settings.supportPage.updates.title")}</DialogTitle>{card}
+    </DialogContent>
+  </Dialog> : card;
 }

@@ -109,12 +109,12 @@ To release:
 
 1. Raise the version in `package.json`, `src-tauri/Cargo.toml` and `src-tauri/tauri.conf.json`, commit.
 2. `export TAURI_SIGNING_PRIVATE_KEY="$(cat ~/.tauri/cactusstreambot-updater.key)"` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
-3. `npm run release:linux`, check the files in `release/<version>/`, then run the printed `gh release create ...` command.
+3. `npm run release:linux -- --windows-portable` (requires cargo-xwin and zip), check the files in `release/<version>/`, then run the printed `gh release create ...` command.
 
 `npm run release:linux -- --test-key` does a dry run with a throwaway key into `release-test/`; nothing from it can be
-published. The update address only sees releases that are not marked as pre-release, and the repository must be public for the
-app to reach it. Only the AppImage can replace itself; a `.deb` install is told to download the new package by hand.
-Windows and macOS installers are not built from here.
+published. Use the Windows flag for every release offering portable updates. It builds the ZIP, signs it with the version and adds the windows-x86_64-portable entry alongside linux-x86_64 in latest.json. The updater selects the highest eligible semantic version from the latest 100 public GitHub releases, checks the tag-specific manifest, the signed version and the asset SHA-256 digest. The signature covers the ZIP, not the Windows executable via Authenticode.
+
+Updates require confirmation and a successful standard backup (without credentials). Detected streams and unsaved edits block installation. On Linux Tauri restores the old AppImage on write failure. Windows PowerShell stages the archive, waits for exit, replaces only application files and keeps the previous files in .update-*/previous. A failed swap or early nonzero exit triggers a rollback. This does not roll back database migrations.
 
 ## Portable version (Windows)
 

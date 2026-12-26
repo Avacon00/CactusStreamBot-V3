@@ -1,3 +1,4 @@
+import { UpdateCard } from "@/pages/settings/sections/update-card";
 /**
  * App-Shell-Router (§07) — seit Welle 13 als DATA-ROUTER.
  *
@@ -272,6 +273,7 @@ export function AppRoot(): React.JSX.Element {
         isDirty={closeRequest.isDirty}
       />
       {/* Tresor beim Start entsperren — nicht im Wizard, der hat sein eigenes Feld. */}
+      {dbReady && wizard === "completed" && <UpdateCard startup />}
       <VaultUnlockDialog enabled={dbReady && (wizard === "completed" || wizard === "deferred")} />
       {/* Navigation ist die zweite Hälfte des Guards (§176): Blocker + Dialog. */}
       <UnsavedChangesGuard />

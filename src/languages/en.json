@@ -3175,7 +3175,11 @@
     "supportPage": {
       "updates": {
         "title": "Updates",
-        "intro": "The app only looks when you press the button. It fetches nothing at startup. Every update is checked against the key built into the app.",
+        "auto": "Check GitHub for updates at startup",
+        "alpha": "Include alpha releases (otherwise stable only)",
+        "later": "Later",
+        "skip": "Skip version",
+        "intro": "Installation requires confirmation. You can always check manually.",
         "notConfigured": "Update checking is not set up in this version yet. Install new versions by hand from the releases.",
         "check": "Check for updates",
         "current": "Installed: {version}",
@@ -3191,9 +3195,10 @@
         "installed": "Version {version} is installed. Restart the app to use it.",
         "restart": "Restart now",
         "confirmTitle": "Install version {version}?",
-        "confirmBody": "The app downloads the update, verifies the signature and replaces itself. Make a backup first (Settings, Backup). Then restart the app.",
+        "confirmBody": "The app verifies the signature and checksum, backs up bot data excluding credentials and restarts automatically after installation.",
         "confirmInstall": "Install",
         "errors": {
+          "busy": "Stop streaming and save pending changes first. Check the OBS connection if needed.",
           "not-configured": "Update checking is not set up in this version.",
           "no-release": "There is no published version to check yet.",
           "network": "The update server cannot be reached. Check your internet connection and try again later.",

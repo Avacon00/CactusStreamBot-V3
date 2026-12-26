@@ -76,6 +76,7 @@ export interface BrowserSourceConfig {
 export type ObsRequestType =
   | "GetVersion"
   | "GetSceneList"
+  | "GetStreamStatus"
   | "GetSceneItemList"
   | "GetGroupSceneItemList"
   | "GetInputMute"
