@@ -53,6 +53,7 @@ export class ObsMusicPlayer {
   private requestId: string | null = null;
   private emitted: string | null = null;
   private sawPlaying = false;
+  private bufferingSince: number | null = null;
   private volume: number;
   private duration = 0;
   private position = 0;
@@ -84,12 +85,19 @@ export class ObsMusicPlayer {
     return this.problem;
   }
 
+  /** Chromium kann während eines Werbevorspanns noch keinen Titel melden. */
+  waitingForStart(): boolean {
+    return this.bufferingSince !== null && performance.now() - this.bufferingSince < 120_000;
+  }
+
   loadVideoById(opts: { videoId: string }): void {
     const request = this.resolveRequest(opts.videoId);
     if (!request) return;
     this.requestId = request.id;
     this.emitted = null;
     this.sawPlaying = false;
+    this.bufferingSince = null;
+    this.reportedVolume = null;
     this.duration = 0;
     this.position = 0;
     this.send({
@@ -174,6 +182,8 @@ export class ObsMusicPlayer {
     if (typeof status.durationSec === "number" && status.durationSec > 0) this.duration = status.durationSec;
     if (typeof status.positionSec === "number" && status.positionSec >= 0) this.position = status.positionSec;
     if (typeof status.volume === "number") this.reportedVolume = status.volume;
+    if (status.state === "buffering" && status.reason === "chromium-ad-wait") this.bufferingSince ??= performance.now();
+    else this.bufferingSince = null;
     this.emit(status);
   }
 

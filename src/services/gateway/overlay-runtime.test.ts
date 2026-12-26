@@ -350,13 +350,15 @@ describe("Anwendung im Dokument", () => {
   });
 
   it("404 = noch nichts veröffentlicht: Leerlauf, keine rote Gateway-Meldung (Generalprobe 16.11.2026)", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ error: "no state published yet" }), { status: 404 })));
+    const response = new Response(JSON.stringify({ error: "no state published yet" }), { status: 404 });
+    vi.stubGlobal("fetch", vi.fn(async () => response));
     await boot("alerts", "?token=t");
     await new Promise((r) => setTimeout(r, 0));
     await new Promise((r) => setTimeout(r, 0));
     const status = document.getElementById("cactus-status");
     expect(status?.textContent).toBe("");
     expect(status?.textContent).not.toContain("404");
+    expect(response.bodyUsed).toBe(true);
   });
 
   it("nimmt nach einem Neustart des Gateways (Zähler zurückgesetzt) neuere Zustände an, alte bleiben draußen", async () => {

@@ -70,7 +70,7 @@ def try_play(frame, video):
         for player in islice(walk(child), 400):
             if "html5-video-player" not in classes(player):
                 continue
-            if "ad-showing" in classes(player):
+            if {"ad-showing", "ad-interrupting"}.intersection(classes(player)):
                 return "advert"
             for button in islice(walk(player), 220):
                 if "ytp-play-button" not in classes(button):

@@ -35,7 +35,8 @@
       function finish(action) {
         if (activeJob === null) return;
         var jobId = activeJob;
-        activeJob = null;
+        // Release the data URL and decoder even when no further job arrives.
+        stop();
         acknowledge(jobId, action).catch(function () {
           return acknowledge(jobId, action);
         }).catch(function () {

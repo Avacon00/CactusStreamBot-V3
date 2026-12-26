@@ -102,6 +102,7 @@ class Output:
         self.position = 0
         self.duration = 0
         self.started = False
+        self.ad_grace_until = 0
         self.changed = None
 
     def discover(self):
@@ -263,11 +264,16 @@ class Output:
         ):
             result = accessibility(self.video, self.old_frames)
             self.next_check = time.monotonic() + 1
+            # Older gateways have a 15s watchdog that would discard the song.
+            if result in ("advert", "pressed") and d.get("supportsAdWait"):
+                self.ad_grace_until = min(self.start + 120, time.monotonic() + 8)
             if result == "pressed":
                 self.start_attempts += 1
                 self.next_check += 3
                 print("Chromium: YouTube-Wiedergabe gestartet (Play)", flush=True)
-        if not self.started and now - self.start > 12:
+        if not self.started and not want:
+            return "paused"
+        if not self.started and now - self.start > 12 and now >= self.ad_grace_until:
             return "blocked"
         return "buffering"
 
@@ -285,6 +291,8 @@ class Output:
             fields.update(durationSec=self.duration, positionSec=self.position)
         if self.volume is not None:
             fields["volume"] = self.volume
+        if state == "buffering" and time.monotonic() < self.ad_grace_until:
+            fields["reason"] = "chromium-ad-wait"
         if state == "blocked":
             fields["reason"] = "autoplay-blocked"
         return state, fields

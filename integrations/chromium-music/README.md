@@ -39,3 +39,5 @@ Zum Zurückwechseln den Dienst mit `systemctl --user stop cactus-chromium-music.
 ## Wiedergabestart nach Werbung
 
 Chromium wird mit aktivierter Barrierefreiheit gestartet. Wenn vor dem ersten Abspielen noch keine zum Titel passende MPRIS-Sitzung existiert, prüft die Erweiterung über AT-SPI den YouTube-Player im neu geöffneten Fenster. Sie drückt nur bei einem noch nicht gestarteten Video mit der angeforderten ID auf „Wiedergeben“. Werbeanzeigen und manuelle Pausen nach dem Start bleiben unberührt. Die Prüfung endet nach spätestens zwei Minuten oder zwei Startversuchen. Falls die Bedienungshilfen in einer bereits laufenden Chromium-Instanz fehlen, kann ein manueller Klick nötig sein.
+
+Ab alpha.7 wartet der Bot bei erkannter Werbung bis zu zwei Minuten auf den Start. Für ein Update von alpha.6 die Dateien `bridge.py` und `youtube_start.py` im Installationsordner ersetzen, den vorhandenen Token behalten und bei gestoppter Wiedergabe `systemctl --user restart cactus-chromium-music.service` ausführen.

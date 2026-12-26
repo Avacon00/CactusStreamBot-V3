@@ -620,11 +620,12 @@
         // App-Start kein Alert). Die Seite selbst kam nur mit gültigem Token
         // und bekannter Route — das ist Leerlauf, kein Fehler. Vorher stand
         // hier rot „Gateway: HTTP 404" (Befund Generalprobe 16.11.2026).
-        if (res.status === 404) {
-          return null;
-        }
         if (!res.ok) {
-          throw new Error("HTTP " + res.status);
+          // Consume even idle/error responses instead of retaining unread streams.
+          return res.text().then(function () {
+            if (res.status === 404) return null;
+            throw new Error("HTTP " + res.status);
+          });
         }
         return res.json();
       })

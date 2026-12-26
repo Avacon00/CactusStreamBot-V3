@@ -136,7 +136,7 @@ export function PersistentAudioLayer(): React.JSX.Element | null {
     function armStartTimeout(): void {
       clearTimeout(timer);
       timer = setTimeout(() => {
-        if (waitingForObs()) armStartTimeout();
+        if (waitingForObs() || (player instanceof ObsMusicPlayer && player.waitingForStart())) armStartTimeout();
         else if (target === "app") holdForRetry("playback-not-started");
         else settle("playback-not-started");
       }, START_TIMEOUT_MS);

@@ -157,3 +157,20 @@ describe("ObsMusicPlayer", () => {
     expect(t.commands).toEqual([{ cmd: "stop" }]);
   });
 });
+
+it("verlängert nur bestätigte Werbepausen und übernimmt keine alte Ist-Lautstärke", async () => {
+  const t = setup();
+  t.player.loadVideoById({ videoId: "vid-aaaaaaa" });
+  t.set(status({ requestId: "req-1", state: "buffering", volume: 12 }));
+  await t.tick();
+  expect(t.player.waitingForStart()).toBe(false);
+  expect(t.player.getVolume()).toBe(12);
+  t.set(status({ requestId: "req-1", state: "buffering", reason: "chromium-ad-wait" }));
+  await t.tick();
+  expect(t.player.waitingForStart()).toBe(true);
+  await vi.advanceTimersByTimeAsync(121_000);
+  expect(t.player.waitingForStart()).toBe(false);
+  t.player.loadVideoById({ videoId: "vid-aaaaaaa" });
+  expect(t.player.getVolume()).toBe(40);
+  t.player.destroy();
+});

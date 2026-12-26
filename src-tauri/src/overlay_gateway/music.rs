@@ -133,6 +133,7 @@ impl MusicChannel {
             data.insert("requestId".into(), json!(desired.request_id));
             data.insert("videoId".into(), json!(desired.video_id));
             data.insert("title".into(), json!(desired.title));
+            data.insert("supportsAdWait".into(), json!(true));
             data.insert("playing".into(), json!(desired.playing));
             data.insert("volume".into(), json!(desired.volume));
         } else {
@@ -296,7 +297,11 @@ impl MusicChannel {
             next.request_id = current.unwrap_or_default().to_string();
             if !terminal {
                 next.state = state;
-                next.reason = if state == "error" || state == "blocked" {
+                next.reason = if state == "buffering"
+                    && str_field(data, "reason") == Some("chromium-ad-wait")
+                {
+                    Some("chromium-ad-wait".to_string())
+                } else if state == "error" || state == "blocked" {
                     Some(
                         str_field(data, "reason")
                             .unwrap_or("OBS music source could not play the song")
@@ -371,8 +376,20 @@ mod tests {
         assert_eq!(state["data"]["videoId"], VIDEO);
         assert_eq!(state["data"]["playing"], true);
         assert_eq!(state["data"]["volume"], 40);
+        assert_eq!(state["data"]["supportsAdWait"], true);
         assert_eq!(state["data"]["ownerSourceId"], Value::Null);
         assert_eq!(channel.status(now)["connected"], false);
+    }
+
+    #[test]
+    fn ad_wait_only_during_buffering() {
+        let now = Instant::now();
+        let mut channel = MusicChannel::default();
+        load(&mut channel, "req-1", now);
+        channel.update(json!({"report":"buffering","sourceId":"obs-a","requestId":"req-1","reason":"chromium-ad-wait"}), now).unwrap();
+        assert_eq!(channel.status(now)["reason"], "chromium-ad-wait");
+        report(&mut channel, "obs-a", "req-1", "playing", now).unwrap();
+        assert_eq!(channel.status(now)["reason"], Value::Null);
     }
 
     #[test]

@@ -45,6 +45,7 @@ function setStatus(partial: Partial<MusicSourceStatus>): void {
 }
 
 beforeEach(() => {
+  useSongRequestStore.setState({ playbackAttempt: 0 });
   vi.useFakeTimers();
   db.updateState.mockClear();
   gateway.commands = [];
@@ -121,4 +122,19 @@ it("Fehler 153 der OBS-Quelle: der Song bleibt, der neue Versuch lädt ihn unter
   expect(gateway.commands.at(-1)).toMatchObject({
     cmd: "load", requestId: `first-r${attempt}`, videoId: "vid-first00", playing: true,
   });
+});
+
+it("wartet auf Chromium-Werbung und startet nach einem blockierten Fenster mit neuer ID", async () => {
+  useSongRequestStore.setState({ current: song("first", "vid-first00", "playing"), queue: [], isPlaying: true });
+  setStatus({ requestId: "first", state: "buffering", reason: "chromium-ad-wait" });
+  render(<LanguageProvider><PersistentAudioLayer /></LanguageProvider>);
+  await act(async () => { await vi.advanceTimersByTimeAsync(35_000); });
+  expect(useSongRequestStore.getState().isPlaying).toBe(true);
+  expect(db.updateState).not.toHaveBeenCalled();
+  setStatus({ requestId: "first", state: "blocked" });
+  await act(async () => { await vi.advanceTimersByTimeAsync(1_000); });
+  expect(useSongRequestStore.getState().isPlaying).toBe(false);
+  await act(async () => { await useSongRequestStore.getState().play(); });
+  await act(async () => { await vi.advanceTimersByTimeAsync(1_000); });
+  expect(gateway.commands.at(-1)).toMatchObject({ cmd: "load", requestId: expect.stringMatching(/^first-r\d+$/) });
 });

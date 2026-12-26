@@ -341,7 +341,8 @@ export const useSongRequestStore = create<SongRequestStateShape>((set, get) => {
       if (current) {
         set((s) => {
           // Nach einem Player-Fehler (z. B. 153) hilft nur ein neu aufgebauter Player.
-          const rebuild = !s.playerMounted || (s.error !== null && keepsSong(s.error));
+          const rebuild = !s.playerMounted || (s.error !== null && keepsSong(s.error))
+            || (s.policy.playbackTarget === "obs" && s.error === "playback-autoplay-blocked");
           return { isPlaying: true, error: null, playbackAttempt: rebuild ? s.playbackAttempt + 1 : s.playbackAttempt };
         });
         return;
