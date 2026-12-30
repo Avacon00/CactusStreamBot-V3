@@ -97,7 +97,10 @@ export function BackupSection(): React.JSX.Element {
     void refresh();
   }, [refresh]);
 
+  const exporting = React.useRef(false);
   const createBackup = async (includeSecrets: boolean): Promise<void> => {
+    if (busy || exporting.current) return;
+    exporting.current = true;
     setBusy(includeSecrets ? "create-secrets" : "create");
     try {
       const info = await backupService.create({
@@ -110,6 +113,7 @@ export function BackupSection(): React.JSX.Element {
     } catch (err) {
       toast.error(err instanceof Error ? err.message : t("errors.saveFailed"));
     } finally {
+      exporting.current = false;
       setBusy(null);
     }
   };
@@ -232,11 +236,11 @@ export function BackupSection(): React.JSX.Element {
           ) : null}
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button size="sm" busy={busy === "create"} onClick={() => void createBackup(false)}>
+          <Button size="sm" busy={busy === "create"} disabled={busy !== null} onClick={() => void createBackup(false)}>
             <Download aria-hidden="true" className="size-4" />
             {t("settings.backup.manual.run")}
           </Button>
-          <Button variant="outline" size="sm" busy={busy === "dir"} onClick={() => void openDir()}>
+          <Button variant="outline" size="sm" disabled={busy !== null} busy={busy === "dir"} onClick={() => void openDir()}>
             <FolderOpen aria-hidden="true" className="size-4" />
             {t("settings.backup.openDir")}
           </Button>
@@ -263,7 +267,7 @@ export function BackupSection(): React.JSX.Element {
           </FieldHint>
         </Field>
         <div>
-          <Button variant="outline" size="sm" busy={busy === "create-secrets"} disabled={!passwordLongEnough} onClick={() => void createBackup(true)}>
+          <Button variant="outline" size="sm" busy={busy === "create-secrets"} disabled={busy !== null || !passwordLongEnough} onClick={() => void createBackup(true)}>
             <Lock aria-hidden="true" className="size-4" />
             {t("settings.backup.encrypted.run")}
           </Button>
@@ -317,10 +321,10 @@ export function BackupSection(): React.JSX.Element {
                         {v && v.origin === "verified" ? (
                           <Badge variant="success">{t("settings.backup.list.originVerified")}</Badge>
                         ) : null}
-                        <Button variant="outline" size="sm" busy={busy === `verify:${b.path}`} onClick={() => void verify(b.path)}>
+                        <Button variant="outline" size="sm" disabled={busy !== null} busy={busy === `verify:${b.path}`} onClick={() => void verify(b.path)}>
                           {t("settings.backup.list.verify")}
                         </Button>
-                        <Button variant="outline" size="sm" onClick={() => { setRestoreTarget(b); setRestoreReport(null); }}>
+                        <Button variant="outline" size="sm" disabled={busy !== null} onClick={() => { setRestoreTarget(b); setRestoreReport(null); }}>
                           {t("settings.backup.list.restore")}
                         </Button>
                       </div>

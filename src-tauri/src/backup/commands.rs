@@ -293,7 +293,27 @@ fn strip_settings(
     removed
 }
 
-/// Gespeicherten Herkunftsschlüssel lesen; `None` = nicht vorhanden.
+/// Konflikte nur für denselben Schlüssel ignorieren, alle anderen Fehler weitergeben.
+async fn insert_missing_secret<'e>(
+    exec: impl sqlx::Executor<'e, Database = sqlx::Sqlite>,
+    dto: &EncryptedSecretDto,
+) -> Result<bool, IpcError> {
+    let result = sqlx::query(
+        "INSERT INTO secret_meta (key, ciphertext, nonce, salt, version, updated_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6) ON CONFLICT(key) DO NOTHING",
+    )
+    .bind(&dto.key)
+    .bind(&dto.ciphertext)
+    .bind(&dto.nonce)
+    .bind(&dto.salt)
+    .bind(dto.version)
+    .bind(&dto.updated_at)
+    .execute(exec)
+    .await
+    .map_err(db_err)?;
+    Ok(result.rows_affected() == 1)
+}
+
 async fn load_origin_key(
     pool: &SqlitePool,
     name: &str,
@@ -321,9 +341,18 @@ async fn load_origin_key(
     Ok(Some(Zeroizing::new(bytes)))
 }
 
+#[cfg(test)]
+tokio::task_local! {
+    static FIRST_EXPORTS: std::sync::Arc<tokio::sync::Barrier>;
+}
+
 async fn load_or_create_origin_key(pool: &SqlitePool) -> Result<Zeroizing<Vec<u8>>, IpcError> {
     if let Some(key) = load_origin_key(pool, ORIGIN_KEY_SECRET).await? {
         return Ok(key);
+    }
+    #[cfg(test)]
+    if let Ok(barrier) = FIRST_EXPORTS.try_with(std::sync::Arc::clone) {
+        barrier.wait().await;
     }
     // Erster Export/Import: frischen 256-bit-Schlüssel erzeugen und persistieren.
     let _operation = VAULT_OPERATIONS.read().await;
@@ -335,8 +364,14 @@ async fn load_or_create_origin_key(pool: &SqlitePool) -> Result<Zeroizing<Vec<u8
     } else {
         encrypt_bundle_v0(ORIGIN_KEY_SECRET, &key)
     };
-    upsert_secret_row(pool, &dto).await?;
-    Ok(key)
+    // Ein paralleler Erstexport kann den Schlüssel bereits gespeichert haben.
+    if insert_missing_secret(pool, &dto).await? {
+        return Ok(key);
+    }
+    drop(_operation);
+    load_origin_key(pool, ORIGIN_KEY_SECRET)
+        .await?
+        .ok_or_else(|| db_err(sqlx::Error::RowNotFound))
 }
 
 /// Herkunft einer Datei gegen den aktuellen und den abgelösten Schlüssel dieser Installation prüfen.
@@ -1034,6 +1069,7 @@ async fn import_secrets(
     pool: &SqlitePool,
     secrets: &BackupSecrets,
     backup_master: Zeroizing<Vec<u8>>,
+    preserve: bool,
     report: &mut RestoreReportDto,
 ) {
     let _operation = VAULT_OPERATIONS.write().await;
@@ -1129,16 +1165,30 @@ async fn import_secrets(
     }
     let result = async {
         let mut tx = pool.begin_with("BEGIN IMMEDIATE").await.map_err(db_err)?;
+        let mut imported = 0;
         for dto in &prepared {
-            upsert_secret_row(&mut *tx, dto).await?;
+            if preserve {
+                imported += usize::from(insert_missing_secret(&mut *tx, dto).await?);
+            } else {
+                upsert_secret_row(&mut *tx, dto).await?;
+                imported += 1;
+            }
         }
-        tx.commit().await.map_err(db_err)
+        tx.commit().await.map_err(db_err)?;
+        Ok::<_, IpcError>(imported)
     }
     .await;
     match result {
-        Ok(()) => report
-            .restored
-            .push(format!("secrets: {} imported", prepared.len())),
+        Ok(imported) => {
+            report
+                .restored
+                .push(format!("secrets: {imported} imported"));
+            if imported < prepared.len() {
+                report
+                    .skipped
+                    .push(format!("secrets: {} preserved", prepared.len() - imported));
+            }
+        }
         Err(err) => report.failed.push(format!("secrets: {err}")),
     }
 }
@@ -1548,7 +1598,7 @@ async fn restore_backup(
                 .to_string(),
         ),
         Some(secrets) => match backup_master {
-            Some(key) => import_secrets(pool, secrets, key, &mut report).await,
+            Some(key) => import_secrets(pool, secrets, key, args.policy == "preserve", &mut report).await,
             None => report
                 .skipped
                 .push("secrets: no backup password provided".to_string()),
@@ -2771,6 +2821,166 @@ mod tests {
         );
         assert_eq!(setting(&pool, "appearance.theme").await, None);
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[tokio::test]
+    async fn encrypted_restore_and_pre_update_backup_survive_reopen() {
+        let _guard = crate::security::vault::GLOBAL_VAULT_TEST.lock().await;
+        let dir = unique_temp_dir("encrypted");
+        let options = sqlx::sqlite::SqliteConnectOptions::new()
+            .filename(dir.join("test.db"))
+            .create_if_missing(true);
+        let mut pool = SqlitePool::connect_with(options.clone()).await.unwrap();
+        for migration in crate::db::migrations() {
+            sqlx::raw_sql(migration.sql).execute(&pool).await.unwrap();
+        }
+        let (verifier, master) =
+            crypto::create_verifier_blocking(Zeroizing::new("test-only-password".to_string()))
+                .await
+                .unwrap();
+        sqlx::query("INSERT OR REPLACE INTO security_meta VALUES (1,1,?,'now')")
+            .bind(serde_json::to_string(&verifier).unwrap())
+            .execute(&pool)
+            .await
+            .unwrap();
+        vault().lock();
+        let pre_update = || BackupCreateArgs {
+            include_secrets: false,
+            password: None,
+        };
+        assert!(create_backup(&pool, &dir, pre_update()).await.is_err());
+        vault().unlock(master.clone());
+        let (a, b) = FIRST_EXPORTS
+            .scope(std::sync::Arc::new(tokio::sync::Barrier::new(2)), async {
+                tokio::join!(export(&pool, &dir, false), export(&pool, &dir, false))
+            })
+            .await;
+        assert_ne!(a.0, b.0);
+        let save = |value: &'static [u8]| {
+            let key = master.clone();
+            let db = &pool;
+            async move {
+                let dto = encrypt_bundle_v1("obs.password", value, key).await.unwrap();
+                upsert_secret_row(db, &dto).await.unwrap();
+            }
+        };
+        save(b"before").await;
+        let (full, _) = export(&pool, &dir, true).await;
+        save(b"after").await;
+        for (policy, password, expected) in [
+            ("replace", None, "after"),
+            ("preserve", Some(BACKUP_PASSWORD), "after"),
+            ("replace", Some(BACKUP_PASSWORD), "before"),
+        ] {
+            let report = restore(&pool, &dir, &full, policy, password).await.unwrap();
+            assert!(report.failed.is_empty());
+            if policy == "preserve" {
+                assert!(report.skipped.contains(&"secrets: 1 preserved".to_string()));
+            }
+            pool.close().await;
+            let reopened = SqlitePool::connect_with(options.clone()).await.unwrap();
+            assert_eq!(
+                load_origin_key(&reopened, "obs.password")
+                    .await
+                    .unwrap()
+                    .unwrap()
+                    .as_slice(),
+                expected.as_bytes()
+            );
+            if password.is_none() {
+                for path in [&a.0, &b.0] {
+                    assert!(verify_backup(&reopened, &dir, path).await.unwrap().ok);
+                    assert!(restore(&reopened, &dir, path, "preserve", None)
+                        .await
+                        .unwrap()
+                        .failed
+                        .is_empty());
+                }
+            }
+            pool = reopened;
+        }
+        vault().lock();
+        pool.close().await;
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[tokio::test]
+    async fn concurrent_first_exports_remain_restorable() {
+        let dir = unique_temp_dir("parallel");
+        let options = sqlx::sqlite::SqliteConnectOptions::new()
+            .filename(dir.join("test.db"))
+            .create_if_missing(true);
+        let pool = SqlitePool::connect_with(options.clone()).await.unwrap();
+        for migration in crate::db::migrations() {
+            sqlx::raw_sql(migration.sql).execute(&pool).await.unwrap();
+        }
+        let (a, b) = FIRST_EXPORTS
+            .scope(std::sync::Arc::new(tokio::sync::Barrier::new(2)), async {
+                tokio::join!(export(&pool, &dir, false), export(&pool, &dir, true))
+            })
+            .await;
+        assert_ne!(a.0, b.0);
+        pool.close().await;
+        let pool = SqlitePool::connect_with(options).await.unwrap();
+        for (path, file) in [a, b] {
+            assert!(verify_backup(&pool, &dir, &path).await.unwrap().ok);
+            assert_eq!(
+                origin_of(&pool, &file).await.unwrap(),
+                OriginStatus::Verified
+            );
+            let report = restore(&pool, &dir, &path, "preserve", Some(BACKUP_PASSWORD))
+                .await
+                .unwrap();
+            assert!(report.failed.is_empty());
+        }
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[tokio::test]
+    async fn secret_restore_respects_policy_and_counts() {
+        let pool = app_pool().await;
+        let dir = unique_temp_dir("secret-policy");
+        put_secret(&pool, "obs.password", b"old").await;
+        put_secret(&pool, "twitch.accessToken", b"missing").await;
+        let (path, _) = export(&pool, &dir, true).await;
+        sqlx::query("DELETE FROM secret_meta WHERE key = 'twitch.accessToken'")
+            .execute(&pool)
+            .await
+            .unwrap();
+        put_secret(&pool, "obs.password", b"new").await;
+        put_secret(&pool, "local.only", b"local").await;
+        for (policy, value, count) in [("preserve", "new", 1), ("replace", "old", 2)] {
+            let report = restore(&pool, &dir, &path, policy, Some(BACKUP_PASSWORD))
+                .await
+                .unwrap();
+            assert!(report.failed.is_empty());
+            assert!(
+                report
+                    .restored
+                    .contains(&format!("secrets: {count} imported")),
+                "{:?}",
+                report.restored
+            );
+            assert_eq!(
+                report.skipped.contains(&"secrets: 1 preserved".to_string()),
+                policy == "preserve"
+            );
+            for (name, expected) in [
+                ("obs.password", value),
+                ("twitch.accessToken", "missing"),
+                ("local.only", "local"),
+            ] {
+                assert_eq!(
+                    load_origin_key(&pool, name)
+                        .await
+                        .unwrap()
+                        .unwrap()
+                        .as_slice(),
+                    expected.as_bytes()
+                );
+            }
+        }
+        std::fs::remove_dir_all(dir).unwrap();
     }
 
     #[tokio::test]

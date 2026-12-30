@@ -157,3 +157,21 @@ it("lässt den Dialog nach falschem Passwort offen und bietet den Weg ohne Zugan
   expect(restore).toHaveBeenLastCalledWith("/backup/cactus.json", { policy: "preserve", password: undefined });
   expect(await screen.findByText("Einstellungen: 2")).toBeVisible();
 });
+
+it("sperrt beide Exporte bis zum Ende und gibt sie nach Fehler wieder frei", async () => {
+  localStorage.setItem(LANG_STORAGE_KEY, "de");
+  let fail!: (error: Error) => void;
+  create.mockReset().mockReturnValue(new Promise((_, reject) => { fail = reject; }));
+  const user = userEvent.setup();
+  render(<LanguageProvider><TooltipProvider><BackupSection /></TooltipProvider></LanguageProvider>);
+  const manual = await screen.findByRole("button", { name: de.settings.backup.manual.run });
+  const full = screen.getByRole("button", { name: de.settings.backup.encrypted.run });
+  await user.type(screen.getByLabelText(de.settings.backup.create.password), "test-password");
+  await user.dblClick(manual);
+  expect(manual).toBeDisabled();
+  expect(full).toBeDisabled();
+  expect(create).toHaveBeenCalledTimes(1);
+  fail(new Error("disk full"));
+  await vi.waitFor(() => expect(full).toBeEnabled());
+  expect(manual).toBeEnabled();
+});

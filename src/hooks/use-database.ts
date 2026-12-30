@@ -9,6 +9,7 @@
  */
 
 import * as React from "react";
+import { securityService } from "@/services/security";
 import { runAutoBackupIfDue } from "@/services/backup/auto-backup";
 import { getDb, pruneExpiredDatabaseRows, readHistoryRetentionDays } from "@/services/database";
 import { reportStorageFailure } from "@/services/database/storage-health";
@@ -39,6 +40,25 @@ async function runRetention(): Promise<void> {
   }
 }
 
+// Vor der Statusabfrage abonnieren, damit ein gleichzeitiges Entsperren nicht verloren geht.
+// Das Boot-Promise darf nicht auf den Dialog warten, der selbst eine bereite DB braucht.
+async function scheduleStartupBackup(): Promise<void> {
+  let started = false;
+  const start = (): void => {
+    if (started) return;
+    started = true;
+    unsubscribe();
+    void runAutoBackupIfDue().catch((err) => reportStorageFailure("backup.auto", err));
+  };
+  const unsubscribe = securityService.onAvailable(start);
+  try {
+    const status = await securityService.status();
+    if (!status.enabled || !status.locked) start();
+  } catch (err) {
+    if (!started) reportStorageFailure("backup.auto", err);
+  }
+}
+
 function boot(): Promise<boolean> {
   if (bootPromise === null) {
     bootPromise = getDb()
@@ -52,10 +72,7 @@ function boot(): Promise<boolean> {
         await runRetention();
         // Lange Streams und Dauerbetrieb: nicht nur beim Start aufräumen, sondern täglich.
         retentionTimer ??= setInterval(() => void runRetention(), RETENTION_INTERVAL_MS);
-        // Wochen-Backup (Einstellung backup.autoWeekly, standardmäßig aus): Fehler sichtbar melden, Start nie abbrechen.
-        await runAutoBackupIfDue().catch((err) => {
-          reportStorageFailure("backup.auto", err);
-        });
+        void scheduleStartupBackup().catch((err) => reportStorageFailure("backup.auto", err));
         return true;
       })
       .catch((err: unknown) => {
