@@ -1222,8 +1222,12 @@ function connect(gen: number, url: string, switching = false): void {
   let ws: WebSocket;
   try {
     if (!isTwitchEventSubUrl(url)) throw new Error("Invalid EventSub endpoint");
-    const endpoint = new URL(url);
-    ws = new WebSocket("wss://eventsub.wss.twitch.tv" + endpoint.pathname + endpoint.search);
+    const reconnect = new URL(url);
+    // Component setters preserve Twitch's opaque reconnect data without changing the origin.
+    const endpoint = new URL(EVENTSUB_URL);
+    endpoint.pathname = reconnect.pathname;
+    endpoint.search = reconnect.search;
+    ws = new WebSocket(endpoint.href);
   } catch (err) {
     restartConnection(gen, err instanceof Error ? err.message : String(err));
     return;

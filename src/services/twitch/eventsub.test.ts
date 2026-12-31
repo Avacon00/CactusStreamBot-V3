@@ -880,7 +880,7 @@ describe("channel.raid — Richtung (Generalprobe 16.11.2026)", () => {
 });
 
 describe("EventSub Reconnect-Ziele", () => {
-  it("akzeptiert nur Twitch-Hosts unter wss/https", () => {
+  it("akzeptiert nur den sicheren EventSub-Endpunkt", () => {
     expect(isTwitchEventSubUrl("wss://eventsub.wss.twitch.tv/ws?challenge=abc")).toBe(true);
     expect(isTwitchEventSubUrl("wss://evil.example/ws")).toBe(false);
     expect(isTwitchEventSubUrl("wss://twitch.tv.evil.example/ws")).toBe(false);
@@ -904,7 +904,7 @@ describe("Anzeigenamen (Live-Probe 08.12.2026)", () => {
 
 describe("EventSub – Wechsel und Ratenbegrenzung", () => {
   function switchServer(old: FakeWebSocket): void {
-    old.receive("session_reconnect", { session: { reconnect_url: "wss://eventsub.wss.twitch.tv/ws?test=1" } });
+    old.receive("session_reconnect", { session: { reconnect_url: "wss://eventsub.wss.twitch.tv/ws?test=1%2B2&token=a%3D" } });
   }
 
   it("empfängt bis zum Welcome auf dem alten Socket und übernimmt Abos und Deduplizierung", async () => {
@@ -921,6 +921,7 @@ describe("EventSub – Wechsel und Ratenbegrenzung", () => {
       notify(old, "stream.online", { type: "live" }, "first");
       expect(listener).toHaveBeenCalledOnce();
       const next = socketAt(1);
+      expect(next.url).toBe("wss://eventsub.wss.twitch.tv/ws?test=1%2B2&token=a%3D");
       welcome(next, "switched");
       expect(old.closed).toBe(true);
       lateClose?.({ code: 1000 });
@@ -1027,7 +1028,7 @@ describe("EventSub – Wechsel und Ratenbegrenzung", () => {
 });
 
 it("restricts reconnects to the configured EventSub origin", () => {
-  expect(isTwitchEventSubUrl("wss://eventsub.wss.twitch.tv/ws?test=1")).toBe(true);
+  expect(isTwitchEventSubUrl("wss://eventsub.wss.twitch.tv/ws?test=1%2B2&token=a%3D")).toBe(true);
   for (const address of ["wss://other.twitch.tv/ws", "wss://eventsub.wss.twitch.tv:8443/ws", "wss://user@eventsub.wss.twitch.tv/ws", "https://eventsub.wss.twitch.tv/ws"]) {
     expect(isTwitchEventSubUrl(address)).toBe(false);
   }

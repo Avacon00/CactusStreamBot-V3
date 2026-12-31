@@ -21,19 +21,30 @@ fn target<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<String>, D::E
     String::deserialize(d).map(Some)
 }
 
-pub fn code(body: &[u8]) -> Option<String> {
+// Serde can also decode structs from positional arrays. Require one JSON object.
+fn message<T: serde::de::DeserializeOwned>(body: &[u8]) -> Option<T> {
     if body.len() > 4096 {
         return None;
     }
-    let Pair { code } = serde_json::from_slice(body).ok()?;
+    let input = std::str::from_utf8(body)
+        .ok()?
+        .trim_matches([' ', '\n', '\r', '\t']);
+    if !input.starts_with('{') || !input.ends_with('}') {
+        return None;
+    }
+    let mut decoder = serde_json::Deserializer::from_str(input);
+    let value = T::deserialize(&mut decoder).ok()?;
+    decoder.end().ok()?;
+    Some(value)
+}
+
+pub fn code(body: &[u8]) -> Option<String> {
+    let Pair { code } = message(body)?;
     (code.len() <= 32).then_some(code)
 }
 
 pub fn action(body: &[u8]) -> Option<Value> {
-    if body.len() > 4096 {
-        return None;
-    }
-    let Action { action, target } = serde_json::from_slice(body).ok()?;
+    let Action { action, target } = message(body)?;
     if action.len() > 16 || target.as_ref().is_some_and(|s| s.len() > 256) {
         return None;
     }
@@ -59,7 +70,12 @@ mod tests {
             Some(json!({"action":"scene","target":"Test Scene"}))
         );
         assert!(action(br#"{"action":"clip"}"#).is_some());
+        assert!(code(br#"["ABCD-EFGH"]"#).is_none());
+        assert!(action(b" \n{\"action\":\"clip\"}\t").is_some());
         for body in [
+            r#"["scene","Test Scene"]"#,
+            r#"{"action":"clip"}{"action":"clip"}"#,
+            r#"{"action":"clip","target":null}"#,
             r#"{"action":"clip","extra":true}"#,
             r#"{"action":"sound","target":{}}"#,
             r#"{"action":"clip","action":"marker"}"#,
