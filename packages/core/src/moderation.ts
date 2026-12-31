@@ -25,7 +25,7 @@ const EXEMPT_ROLES = ["broadcaster", "moderator"] as const;
 
 const URL_PATTERN = /https?:\/\/[^\s]+/gi;
 /** Satzzeichen, die an einer Adresse kleben, aber nicht dazugehören. */
-const TRAILING_PUNCTUATION = /[)\]}>,.;:!?"'»“”]+$/u;
+const TRAILING_PUNCTUATION = /[)\]}>,.;:!?"'»“”]$/u;
 /** Zusammenhängende Folge „label.label…", wie sie in Adressen ohne `http://` vorkommt. */
 const DOTTED_NAME = /(?<![\p{L}\p{N}_-])(?:[\p{L}\p{N}-]+\.)+[\p{L}\p{N}-]+(?![\p{L}\p{N}_-])/gu;
 /** Endungen, bei denen ein bloßes „name.endung" als Adresse zählt. */
@@ -177,7 +177,9 @@ function linkedHosts(text: string): string[] {
     if (host) hosts.push(host);
   };
   const rest = text.replace(URL_PATTERN, (url) => {
-    add(url.replace(TRAILING_PUNCTUATION, ""));
+    let end = url.length;
+    while (end > 0 && TRAILING_PUNCTUATION.test(url[end - 1]!)) end--;
+    add(url.slice(0, end));
     return " ";
   });
   for (const match of rest.matchAll(DOTTED_NAME)) {

@@ -126,3 +126,11 @@ describe("timerActionDue", () => {
     expect(timerActionDue({ ...timer, onlyWhenLive: false }, ctx({ isLive: false }))).toEqual({ due: true });
   });
 });
+
+it("limits placeholder scanning to valid counter names", () => {
+  const name = "a".repeat(24);
+  const invalid = "{counter:".repeat(10000) + "x".repeat(25) + "}";
+  const text = invalid + " {counter:" + name + "}";
+  expect(counterNamesIn(text)).toEqual([name]);
+  expect(resolveCounterPlaceholders(text, { [name]: 7 })).toBe(invalid + " 7");
+});

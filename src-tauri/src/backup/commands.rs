@@ -2189,7 +2189,10 @@ mod tests {
 
     // ------------------------------- Export: Altzugänge und Herkunftsschlüssel (H5, H6)
 
-    const BACKUP_PASSWORD: &str = "test-backup-password";
+    fn backup_password() -> &'static str {
+        static PASSWORD: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+        PASSWORD.get_or_init(|| uuid::Uuid::new_v4().to_string())
+    }
     /// Name, unter dem der Herkunftsschlüssel vor der Rotation lag.
     const OLD_ORIGIN_KEY: &str = "backup.originKey";
 
@@ -2240,7 +2243,7 @@ mod tests {
             dir,
             BackupCreateArgs {
                 include_secrets,
-                password: include_secrets.then(|| BACKUP_PASSWORD.to_string()),
+                password: include_secrets.then(|| backup_password().to_string()),
             },
         )
         .await
@@ -2255,7 +2258,7 @@ mod tests {
         let secrets = content.secrets.expect("secret part present");
         let bundle: VerifierBundle = serde_json::from_str(&secrets.verifier).unwrap();
         let master =
-            crypto::verify_and_derive_blocking(bundle, Zeroizing::new(BACKUP_PASSWORD.into()))
+            crypto::verify_and_derive_blocking(bundle, Zeroizing::new(backup_password().into()))
                 .await
                 .expect("backup password");
         let mut out = std::collections::BTreeMap::new();
@@ -2601,7 +2604,7 @@ mod tests {
         );
 
         // Mit richtigem Passwort kommen auch die Zugangsdaten zurück.
-        let report = restore(&pool, &dir, &file, "replace", Some(BACKUP_PASSWORD))
+        let report = restore(&pool, &dir, &file, "replace", Some(backup_password()))
             .await
             .unwrap();
         assert!(report.restored.iter().any(|e| e.starts_with("secrets: ")));
@@ -2625,7 +2628,7 @@ mod tests {
         .unwrap();
         vault().lock();
 
-        let error = restore(&pool, &dir, &file, "replace", Some(BACKUP_PASSWORD))
+        let error = restore(&pool, &dir, &file, "replace", Some(backup_password()))
             .await
             .unwrap_err();
         assert!(
@@ -2776,7 +2779,7 @@ mod tests {
 
             let pool = app_pool().await;
             put_secret(&pool, "twitch.accessToken", b"local-access").await;
-            let report = restore(&pool, &dir, &path, policy, Some(BACKUP_PASSWORD))
+            let report = restore(&pool, &dir, &path, policy, Some(backup_password()))
                 .await
                 .unwrap();
             assert!(
@@ -2869,8 +2872,8 @@ mod tests {
         save(b"after").await;
         for (policy, password, expected) in [
             ("replace", None, "after"),
-            ("preserve", Some(BACKUP_PASSWORD), "after"),
-            ("replace", Some(BACKUP_PASSWORD), "before"),
+            ("preserve", Some(backup_password()), "after"),
+            ("replace", Some(backup_password()), "before"),
         ] {
             let report = restore(&pool, &dir, &full, policy, password).await.unwrap();
             assert!(report.failed.is_empty());
@@ -2928,7 +2931,7 @@ mod tests {
                 origin_of(&pool, &file).await.unwrap(),
                 OriginStatus::Verified
             );
-            let report = restore(&pool, &dir, &path, "preserve", Some(BACKUP_PASSWORD))
+            let report = restore(&pool, &dir, &path, "preserve", Some(backup_password()))
                 .await
                 .unwrap();
             assert!(report.failed.is_empty());
@@ -2950,7 +2953,7 @@ mod tests {
         put_secret(&pool, "obs.password", b"new").await;
         put_secret(&pool, "local.only", b"local").await;
         for (policy, value, count) in [("preserve", "new", 1), ("replace", "old", 2)] {
-            let report = restore(&pool, &dir, &path, policy, Some(BACKUP_PASSWORD))
+            let report = restore(&pool, &dir, &path, policy, Some(backup_password()))
                 .await
                 .unwrap();
             assert!(report.failed.is_empty());
@@ -3006,7 +3009,7 @@ mod tests {
                 .unwrap();
             put_setting(&pool, "twitch.channelName", "changed_later".into()).await;
 
-            let report = restore(&pool, &dir, &path, policy, Some(BACKUP_PASSWORD))
+            let report = restore(&pool, &dir, &path, policy, Some(backup_password()))
                 .await
                 .unwrap();
             assert!(report.failed.is_empty(), "{policy}: {:?}", report.failed);

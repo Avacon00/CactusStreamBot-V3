@@ -84,7 +84,7 @@ async function openParams(route: string): Promise<HTMLElement> {
 /** Theme über die Galerie wählen: Dialog öffnen, Kachel anklicken (schließt den Dialog). */
 async function pickTheme(card: HTMLElement, theme: keyof typeof de.overlays.params.themes): Promise<void> {
   await userEvent.click(within(card).getByLabelText(de.overlays.params.theme));
-  await userEvent.click(await screen.findByRole("radio", { name: new RegExp(`^${de.overlays.params.themes[theme].replace(/[()]/g, "\\$&")}`) }));
+  await userEvent.click(await screen.findByRole("radio", { name: (name) => name.startsWith(de.overlays.params.themes[theme]) }));
 }
 
 /**

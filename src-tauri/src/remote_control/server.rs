@@ -181,14 +181,10 @@ async fn pair(
     ConnectInfo(peer): ConnectInfo<SocketAddr>,
     body: Bytes,
 ) -> Response {
-    let Ok(data) = serde_json::from_slice::<Value>(&body) else {
+    let Some(code) = crate::control_input::code(&body) else {
         return json_error(StatusCode::BAD_REQUEST, "invalid JSON");
     };
-    let code = data["code"].as_str().unwrap_or("");
-    if code.len() > 32 {
-        return json_error(StatusCode::BAD_REQUEST, "invalid code");
-    }
-    let outcome = lock(&remote.inner).pair(peer.ip(), code, Instant::now());
+    let outcome = lock(&remote.inner).pair(peer.ip(), &code, Instant::now());
     let mut inner = lock(&remote.inner);
     match outcome {
         Ok(token) => {
@@ -255,7 +251,7 @@ async fn action(
     let Some((session, _)) = session_of(&remote, &headers) else {
         return json_error(StatusCode::UNAUTHORIZED, "Not paired");
     };
-    let Ok(data) = serde_json::from_slice::<Value>(&body) else {
+    let Some(data) = crate::control_input::action(&body) else {
         return json_error(StatusCode::BAD_REQUEST, "invalid JSON");
     };
     let label = format!(

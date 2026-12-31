@@ -84,14 +84,12 @@ fn argon2() -> Argon2<'static> {
     Argon2::new(Algorithm::Argon2id, Version::V0x13, params)
 }
 
-/// CSPRNG-Bytes (ThreadRng = ChaCha, OS-geseedet). rand 0.8s `Standard`
-/// implementiert `Distribution` nicht für generische `[u8; N]` — `fill_bytes`
-/// ist versionsstabil und gleichwertig sicher.
-pub fn random_bytes<const N: usize>() -> [u8; N] {
-    use rand::RngCore;
-    let mut buf = [0u8; N];
-    rand::thread_rng().fill_bytes(&mut buf);
-    buf
+/// OS-seeded ThreadRng, restricted to array sizes supported by rand.
+pub fn random_bytes<const N: usize>() -> [u8; N]
+where
+    rand::distributions::Standard: rand::distributions::Distribution<[u8; N]>,
+{
+    rand::random()
 }
 
 pub fn b64_encode(bytes: &[u8]) -> String {
@@ -236,23 +234,23 @@ mod tests {
 
     #[test]
     fn derive_key_is_deterministic_per_salt() {
-        let salt = [7u8; SALT_LEN];
+        let salt = random_bytes::<SALT_LEN>();
         let a = derive_key(b"secret-material", &salt).unwrap();
         let b = derive_key(b"secret-material", &salt).unwrap();
         assert_eq!(*a, *b);
-        let other_salt = [8u8; SALT_LEN];
+        let other_salt = random_bytes::<SALT_LEN>();
         let c = derive_key(b"secret-material", &other_salt).unwrap();
         assert_ne!(*a, *c, "anderes Salt muss anderen Key ergeben");
     }
 
     #[test]
     fn derive_key_rejects_wrong_salt_len() {
-        assert!(derive_key(b"x", &[1, 2, 3]).is_err());
+        assert!(derive_key(b"x", &random_bytes::<3>()).is_err());
     }
 
     #[test]
     fn aes_roundtrip() {
-        let key = [3u8; KEY_LEN];
+        let key = random_bytes::<KEY_LEN>();
         let (nonce, ct) = aes_encrypt(&key, b"hallo cactus").unwrap();
         let pt = aes_decrypt(&key, &nonce, &ct).unwrap();
         assert_eq!(pt, b"hallo cactus");
@@ -260,7 +258,7 @@ mod tests {
 
     #[test]
     fn aes_rejects_tampered_ciphertext() {
-        let key = [3u8; KEY_LEN];
+        let key = random_bytes::<KEY_LEN>();
         let (nonce, mut ct) = aes_encrypt(&key, b"payload").unwrap();
         if let Some(b) = ct.first_mut() {
             *b ^= 0xFF;
@@ -270,7 +268,7 @@ mod tests {
 
     #[test]
     fn aes_nonce_is_random_per_call() {
-        let key = [3u8; KEY_LEN];
+        let key = random_bytes::<KEY_LEN>();
         let (n1, _) = aes_encrypt(&key, b"same").unwrap();
         let (n2, _) = aes_encrypt(&key, b"same").unwrap();
         assert_ne!(n1, n2);
@@ -278,12 +276,13 @@ mod tests {
 
     #[test]
     fn verifier_roundtrip() {
-        let (bundle, master) = create_verifier("correct horse battery").unwrap();
-        let derived = verify_and_derive(&bundle, "correct horse battery")
-            .expect("richtiges Passwort muss verifizieren");
+        let password = uuid::Uuid::new_v4().to_string();
+        let (bundle, master) = create_verifier(&password).unwrap();
+        let derived =
+            verify_and_derive(&bundle, &password).expect("richtiges Passwort muss verifizieren");
         assert_eq!(*derived, *master, "Master-Key muss reproduzierbar sein");
         assert!(
-            verify_and_derive(&bundle, "wrong password").is_none(),
+            verify_and_derive(&bundle, &uuid::Uuid::new_v4().to_string()).is_none(),
             "falsches Passwort darf nicht verifizieren"
         );
     }
@@ -323,7 +322,7 @@ mod tests {
     /// Sync-Funktionen (gleiche Parameter, gleicher Master-Key).
     #[tokio::test]
     async fn blocking_wrapper_sind_wertgleich_zu_sync() {
-        let salt = [5u8; SALT_LEN];
+        let salt = random_bytes::<SALT_LEN>();
         let sync = derive_key(b"material", &salt).unwrap();
         let async_key = derive_key_blocking(Zeroizing::new(b"material".to_vec()), salt.to_vec())
             .await

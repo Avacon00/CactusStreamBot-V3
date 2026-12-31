@@ -113,3 +113,8 @@ describe("normalizeIrcMessage — Twitch-GIFs (gifs-Tag)", () => {
     expect(line(`0-33|a|${URL}`, TEXT, "USERNOTICE")?.gifs).toBeUndefined();
   });
 });
+
+it("decodes IRC escapes once, preserving escaped backslashes", () => {
+  const line = parseIrcLine(String.raw`@name=a\sb\\n\\s :nick PRIVMSG #test :hi`);
+  expect(line?.tags.get("name")).toBe("a b\\n\\s");
+});

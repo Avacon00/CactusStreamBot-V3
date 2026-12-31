@@ -35,13 +35,8 @@ function api(): RuntimeApi {
 
 /** Inline-Skripte einer Seite in Dokumentreihenfolge (ohne src-Skripte). */
 function inlineScripts(html: string): string[] {
-  return [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1] as string);
-}
-
-/** Body-Inhalt ohne Skripte — die Struktur, die der Renderer füllt. */
-function bodyMarkup(html: string): string {
-  const body = /<body[^>]*>([\s\S]*)<\/body>/.exec(html)?.[1] ?? "";
-  return body.replace(/<script[\s\S]*?<\/script>/g, "");
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  return Array.from(doc.querySelectorAll("script:not([src])"), (node) => node.textContent ?? "");
 }
 
 const OWNED_ATTRS = ["data-theme", "data-season", "data-accent", "data-position", "data-scale", "data-overlay-preview"];
@@ -70,7 +65,9 @@ async function loadPage(route: string, search: string): Promise<RuntimeApi> {
   (window as unknown as { CactusOverlay?: RuntimeApi }).CactusOverlay?.stop();
   const html = readFileSync(path.join(OVERLAYS_DIR, `${route}.html`), "utf8");
   window.history.replaceState(null, "", `/overlay/${route}${search}`);
-  document.body.innerHTML = bodyMarkup(html);
+  const parsed = new DOMParser().parseFromString(html, "text/html");
+  parsed.querySelectorAll("script").forEach((node) => node.remove());
+  document.body.replaceChildren(...Array.from(parsed.body.childNodes));
 
   // DCL geht an ein frisches Ziel, damit kein Boot-Listener einer vorherigen
   // Seite in dieses Dokument zurückzeichnet (ein Test = ein Seitenaufruf).

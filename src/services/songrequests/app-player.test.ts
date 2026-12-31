@@ -83,7 +83,7 @@ it("meldet sich an, gibt Befehle weiter und nimmt nur Ereignisse der eigenen Sei
 
 it("app-player.html hört nur auf die App und steuert den YouTube-Player", () => {
   const html = readFileSync(path.resolve(import.meta.dirname, "../../../src-tauri/assets/overlays/app-player.html"), "utf8");
-  const script = /<script>([\s\S]*?)<\/script>/.exec(html)![1]!;
+  const script = new DOMParser().parseFromString(html, "text/html").querySelector("script:not([src])")!.textContent!;
   const posted: Array<[Record<string, unknown>, string]> = [];
   const parent = { postMessage: (message: Record<string, unknown>, origin: string) => posted.push([message, origin]) };
   let listener: (event: unknown) => void = () => undefined;

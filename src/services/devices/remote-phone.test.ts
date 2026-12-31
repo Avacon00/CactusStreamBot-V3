@@ -26,7 +26,9 @@ async function load(hash: string, routes: (call: Call) => Response): Promise<Cal
     calls.push(call);
     return routes(call);
   }));
-  document.body.innerHTML = HTML.slice(HTML.indexOf("<body>") + 6, HTML.indexOf("</body>")).replace(/<script[^>]*><\/script>/, "");
+  const parsed = new DOMParser().parseFromString(HTML, "text/html");
+  parsed.querySelectorAll("script").forEach((node) => node.remove());
+  document.body.replaceChildren(...Array.from(parsed.body.childNodes));
   window.history.replaceState(null, "", `/${hash}`);
   (0, eval)(SCRIPT);
   await new Promise((r) => setTimeout(r, 0));

@@ -241,3 +241,8 @@ describe("Lesbarkeit des Akzents (§09)", () => {
     expect(hexLuminance("ffffff")).toBeNull();
   });
 });
+it("rejects long malformed decimals without changing valid scale syntax", () => {
+  const bad = "1".repeat(50000) + "x";
+  expect(validateOverlayParams("alerts", { scale: bad }).issues[0]?.reason).toBe("not-a-number");
+  expect(validateOverlayParams("alerts", { scale: "1." }).accepted.scale).toBe("1");
+});

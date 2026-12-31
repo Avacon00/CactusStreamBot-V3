@@ -258,15 +258,14 @@ pub async fn pair(
             "Only local plugin requests are accepted",
         );
     }
-    let data: Value = match serde_json::from_slice(&body) {
-        Ok(v) => v,
-        Err(_) => return fail(StatusCode::BAD_REQUEST, "invalid JSON"),
+    let Some(code) = crate::control_input::code(&body) else {
+        return fail(StatusCode::BAD_REQUEST, "invalid JSON");
     };
     let mut deck = lock_or_recover(state());
     if !deck
         .code
         .as_mut()
-        .is_some_and(|c| c.redeem(data["code"].as_str().unwrap_or(""), Instant::now()))
+        .is_some_and(|c| c.redeem(&code, Instant::now()))
     {
         return fail(
             StatusCode::UNAUTHORIZED,
@@ -362,9 +361,8 @@ pub async fn action(
     if let Err((status, message)) = check(&headers, peer) {
         return fail(status, message);
     }
-    let data: Value = match serde_json::from_slice(&body) {
-        Ok(v) => v,
-        Err(_) => return fail(StatusCode::BAD_REQUEST, "invalid JSON"),
+    let Some(data) = crate::control_input::action(&body) else {
+        return fail(StatusCode::BAD_REQUEST, "invalid JSON");
     };
     if let Err(e) = validate_action(&data) {
         return fail(StatusCode::BAD_REQUEST, e);

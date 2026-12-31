@@ -15,6 +15,7 @@
 
 mod app;
 mod backup;
+mod control_input;
 mod db;
 mod dbtx;
 mod devices;

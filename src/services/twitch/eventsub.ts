@@ -39,14 +39,12 @@ import type { TwitchStateListener } from "./types";
 const EVENTSUB_URL = "wss://eventsub.wss.twitch.tv/ws";
 const MAX_SUBSCRIPTION_RETRIES = 4;
 
-/** Reconnect-Ziele müssen auf einen Twitch-Host unter wss/https zeigen. */
+/** Only the TLS endpoint also allowed by the desktop CSP. */
 export function isTwitchEventSubUrl(value: string): boolean {
   try {
     const url = new URL(value);
-    return (
-      (url.protocol === "wss:" || url.protocol === "https:") &&
-      (url.hostname === "twitch.tv" || url.hostname.endsWith(".twitch.tv"))
-    );
+    return url.origin === "wss://eventsub.wss.twitch.tv" &&
+      !url.username && !url.password && !value.includes("#");
   } catch {
     return false;
   }
@@ -1223,7 +1221,9 @@ function connect(gen: number, url: string, switching = false): void {
 
   let ws: WebSocket;
   try {
-    ws = new WebSocket(url);
+    if (!isTwitchEventSubUrl(url)) throw new Error("Invalid EventSub endpoint");
+    const endpoint = new URL(url);
+    ws = new WebSocket("wss://eventsub.wss.twitch.tv" + endpoint.pathname + endpoint.search);
   } catch (err) {
     restartConnection(gen, err instanceof Error ? err.message : String(err));
     return;

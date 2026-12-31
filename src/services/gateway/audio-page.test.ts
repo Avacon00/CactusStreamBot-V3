@@ -10,7 +10,7 @@ afterEach(() => {
 
 it.each([["ended", "done"], ["error", "failed"]])("gibt nach %s die Audiodaten frei", async (event, action) => {
   const page = readFileSync("src-tauri/assets/overlays/audio.html", "utf8");
-  const script = page.match(/<script>([\s\S]+?)<\/script>/)?.[1];
+  const script = new DOMParser().parseFromString(page, "text/html").querySelector("script:not([src])")!.textContent!;
   expect(script).toBeTruthy();
   const player = document.createElement("audio");
   player.id = "player";

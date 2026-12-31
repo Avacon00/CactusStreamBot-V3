@@ -367,7 +367,7 @@ export function validateOverlayParams(
       case "float": {
         // Streng: "8000ms", "1e4", "0x10", " 12 " (getrimmt ok) — nur reine
         // Dezimalschreibweise. Number() allein ließe "0x10" und "" durch.
-        const pattern = spec.kind === "int" ? /^[+-]?\d+$/ : /^[+-]?(?:\d+\.?\d*|\.\d+)$/;
+        const pattern = spec.kind === "int" ? /^[+-]?\d+$/ : /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/;
         if (!pattern.test(value)) {
           reject("not-a-number");
           continue;

@@ -12,12 +12,8 @@ import type { ChatEmotePosition, ChatGif, ChatRemoval, ChatRole, NormalizedChatM
 
 /** Twitch-Tag-Escapes (\s = Leerzeichen, \: = Semikolon, …). */
 function unescapeTag(value: string): string {
-  return value
-    .replace(/\\s/g, " ")
-    .replace(/\\:/g, ";")
-    .replace(/\\\\/g, "\\")
-    .replace(/\\r/g, "\r")
-    .replace(/\\n/g, "\n");
+  const escapes: Record<string, string> = { s: " ", ":": ";", "\\": "\\", r: "\r", n: "\n" };
+  return value.replace(/\\([s:\\rn])/g, (_, key: string) => escapes[key]!);
 }
 
 /** Zerlegt "@tags :prefix COMMAND params :trailing" in seine Teile. */

@@ -128,7 +128,7 @@ export function canRunAction(input: ActionGateInput): ActionGateResult {
 /** Alle `{counter:name}` eines Textes (nur gültige Namen), ohne Doppelte. */
 export function counterNamesIn(text: string): string[] {
   const names = new Set<string>();
-  for (const match of text.matchAll(/\{counter:([^}\s]+)\}/g)) {
+  for (const match of text.matchAll(/\{counter:([^{}\s]{1,24})\}/g)) {
     const name = (match[1] ?? "").toLowerCase();
     if (COUNTER_NAME_PATTERN.test(name)) names.add(name);
   }
@@ -137,7 +137,7 @@ export function counterNamesIn(text: string): string[] {
 
 /** `{counter:name}` durch den Zählerwert ersetzen; ein noch nie benutzter Zähler steht bei 0. Ungültige Namen bleiben stehen. */
 export function resolveCounterPlaceholders(text: string, counters: Readonly<Record<string, number>>): string {
-  return text.replace(/\{counter:([^}\s]+)\}/g, (whole, raw: string) => {
+  return text.replace(/\{counter:([^{}\s]{1,24})\}/g, (whole, raw: string) => {
     const name = raw.toLowerCase();
     return COUNTER_NAME_PATTERN.test(name) ? String(counters[name] ?? 0) : whole;
   });

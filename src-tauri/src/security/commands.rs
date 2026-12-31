@@ -536,8 +536,10 @@ mod tests {
     fn spaces_alone_are_not_a_new_password_but_still_open_an_old_vault() {
         let spaces = " ".repeat(MIN_PASSWORD_LEN);
         assert!(validate_new_password(&spaces).is_err());
-        assert!(validate_new_password("  sieben7  ").is_err());
-        assert!(validate_new_password("acht zei").is_ok());
+        assert!(
+            validate_new_password(&format!("  {}  ", "a".repeat(MIN_PASSWORD_LEN - 1))).is_err()
+        );
+        assert!(validate_new_password(&"a".repeat(MIN_PASSWORD_LEN)).is_ok());
         assert!(validate_password(&spaces).is_ok());
     }
 
@@ -553,10 +555,11 @@ mod tests {
             .execute(&pool)
             .await
             .unwrap();
-        let (verifier, master) =
-            crypto::create_verifier_blocking(Zeroizing::new("test-old-password".to_owned()))
-                .await
-                .unwrap();
+        let old = uuid::Uuid::new_v4().to_string();
+        let new = uuid::Uuid::new_v4().to_string();
+        let (verifier, master) = crypto::create_verifier_blocking(Zeroizing::new(old.clone()))
+            .await
+            .unwrap();
         sqlx::query("INSERT INTO security_meta VALUES (1, 1, ?, 'now')")
             .bind(serde_json::to_string(&verifier).unwrap())
             .execute(&pool)
@@ -573,19 +576,16 @@ mod tests {
 
         let (rotated, written) = tokio::join!(
             biased;
-            change_password(&pool, "test-old-password", "test-new-password".to_owned()),
+            change_password(&pool, &old, new.clone()),
             store_secret(&pool, "twitch.accessToken", "refreshed-token"),
         );
         rotated.unwrap();
         assert_eq!(written.unwrap().version, SECRET_VERSION_AES_GCM);
         vault().lock();
         let verifier = parse_verifier(&load_meta(&pool).await.unwrap().unwrap()).unwrap();
-        let master = crypto::verify_and_derive_blocking(
-            verifier,
-            Zeroizing::new("test-new-password".to_owned()),
-        )
-        .await
-        .unwrap();
+        let master = crypto::verify_and_derive_blocking(verifier, Zeroizing::new(new))
+            .await
+            .unwrap();
         vault().unlock(master);
         assert_eq!(
             load_secret(&pool, "twitch.accessToken")

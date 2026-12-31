@@ -1025,3 +1025,10 @@ describe("EventSub – Wechsel und Ratenbegrenzung", () => {
     expect(FakeWebSocket.instances).toHaveLength(2);
   });
 });
+
+it("restricts reconnects to the configured EventSub origin", () => {
+  expect(isTwitchEventSubUrl("wss://eventsub.wss.twitch.tv/ws?test=1")).toBe(true);
+  for (const address of ["wss://other.twitch.tv/ws", "wss://eventsub.wss.twitch.tv:8443/ws", "wss://user@eventsub.wss.twitch.tv/ws", "https://eventsub.wss.twitch.tv/ws"]) {
+    expect(isTwitchEventSubUrl(address)).toBe(false);
+  }
+});
