@@ -75,6 +75,8 @@
 
 Compare the download with `SHA256SUMS` from the same page. To update, download the new version and install it over the old one (Windows: extract the new ZIP over the old folder, `data` is kept).
 
+**Alpha.11** waits for you to unlock the password-protected vault before checking for updates, including manual checks.
+
 **Alpha.10** tightens validation of Twitch reconnect destinations and commands from the phone remote and Stream Deck. It also improves handling of long chat messages and placeholders.
 
 **Alpha.9** fixes weekly backups after unlocking, concurrent first exports and credential conflicts during restore. Verify older backups before relying on them. If verification fails, create a new backup from the original profile.
@@ -132,7 +134,7 @@ Stuck somewhere? The [step-by-step guide](docs/GUIDE.md) has one-step fixes for 
 
 ## Status
 
-CactusStreamBot V3 is in **alpha** (`3.0.0-alpha.10`). It is developed and tested on Linux. Chat replies, the Twitch event subscriptions, test alerts in OBS and Stream Deck keys (through OpenDeck) are confirmed on a real setup. The portable Windows version has been tested on Windows 11 in a virtual machine (setup, sounds, overlays, backups, moving the folder, a real OBS 33), not yet with Twitch or a Stream Deck there; macOS is not supported yet. The Elgato Key Light was tested with the real device on Linux. See [Features](docs/FEATURES.md) for the honest list.
+CactusStreamBot V3 is in **alpha** (`3.0.0-alpha.11`). It is developed and tested on Linux. Chat replies, the Twitch event subscriptions, test alerts in OBS and Stream Deck keys (through OpenDeck) are confirmed on a real setup. The portable Windows version has been tested on Windows 11 in a virtual machine (setup, sounds, overlays, backups, moving the folder, a real OBS 33), not yet with Twitch or a Stream Deck there; macOS is not supported yet. The Elgato Key Light was tested with the real device on Linux. See [Features](docs/FEATURES.md) for the honest list.
 
 ## License
 

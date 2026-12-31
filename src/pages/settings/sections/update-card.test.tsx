@@ -6,6 +6,9 @@ import userEvent from "@testing-library/user-event";
 import { LANG_STORAGE_KEY } from "@/i18n/app-language";
 import { LanguageProvider } from "@/i18n/i18n-provider";
 
+const vault = vi.hoisted(() => ({ status: vi.fn(), unlock: vi.fn(), onAvailable: vi.fn((_listener: () => void) => () => {}) }));
+vi.mock("@/services/security", () => ({ securityService: vault }));
+
 const { updates, app } = vi.hoisted(() => ({
   updates: { status: vi.fn(), check: vi.fn(), install: vi.fn(), restart: vi.fn(), onProgress: vi.fn() },
   app: { openExternalUrl: vi.fn() },
@@ -32,6 +35,7 @@ beforeEach(() => {
   for (const key of ["auto", "alpha", "skip"]) localStorage.removeItem("updates." + key);
   localStorage.setItem(LANG_STORAGE_KEY, "de");
   vi.clearAllMocks();
+  vault.status.mockResolvedValue({ enabled: false, locked: false });
   updates.status.mockResolvedValue({ configured: true, canSelfInstall: true, currentVersion: "3.0.0-alpha.0" });
   updates.check.mockResolvedValue(null);
   updates.install.mockResolvedValue(undefined);
@@ -173,4 +177,34 @@ it.each(["yes", "no", "skip"])("Startprüfung %s installiert nie still", async (
     expect(Boolean(screen.queryByText("Neue Statistik"))).toBe(mode === "yes");
     expect(updates.install).not.toHaveBeenCalled();
   } finally { vi.useRealTimers(); }
+});
+
+it("wartet beim Start auch nach Später bis zur Entsperrung", async () => {
+  const { act } = await import("@testing-library/react");
+  vi.useFakeTimers();
+  try {
+    let available!: () => void;
+    vault.onAvailable.mockImplementationOnce((listener: () => void) => { available = listener; return () => {}; });
+    vault.status.mockResolvedValue({ enabled: true, locked: true });
+    await act(async () => { render(<LanguageProvider><UpdateCard startup /></LanguageProvider>); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(10000); });
+    expect(updates.check).not.toHaveBeenCalled();
+    vault.status.mockResolvedValue({ enabled: true, locked: false });
+    await act(async () => { available(); available(); await vi.advanceTimersByTimeAsync(8000); });
+    expect(updates.check).toHaveBeenCalledTimes(1);
+  } finally { vi.useRealTimers(); }
+});
+
+it("sucht manuell erst nach erfolgreicher Passworteingabe", async () => {
+  vault.status.mockResolvedValue({ enabled: true, locked: true });
+  vault.unlock.mockRejectedValueOnce(new Error("wrong-password")).mockResolvedValueOnce({});
+  const user = userEvent.setup();
+  show();
+  await user.click(await screen.findByRole("button", { name: "Nach Updates suchen" }));
+  await user.type(await screen.findByLabelText("Passwort"), "test");
+  await user.click(screen.getByRole("button", { name: "Entsperren" }));
+  expect(updates.check).not.toHaveBeenCalled();
+  vault.status.mockResolvedValue({ enabled: true, locked: false });
+  await user.click(screen.getByRole("button", { name: "Entsperren" }));
+  await waitFor(() => expect(updates.check).toHaveBeenCalledTimes(1));
 });

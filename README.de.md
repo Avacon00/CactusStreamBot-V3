@@ -75,6 +75,8 @@
 
 Vergleiche den Download mit `SHA256SUMS` von derselben Seite. Zum Aktualisieren lädst du die neue Version herunter und installierst sie über die alte (Windows: das neue ZIP über den alten Ordner entpacken, `data` bleibt erhalten).
 
+**Alpha.11** wartet bei aktivem Passwortschutz mit der Update-Suche, bis du den Tresor entsperrt hast. Das gilt auch für die manuelle Suche.
+
 **Alpha.10** prüft Twitch-Verbindungsziele und Befehle von Handy und Stream Deck strenger. Lange Chatnachrichten und Platzhalter werden effizienter verarbeitet.
 
 **Alpha.9** korrigiert Wochenbackups nach dem Entsperren, gleichzeitige Erstexporte und den Umgang mit vorhandenen Zugangsdaten beim Wiederherstellen. Prüfe ältere Sicherungen vor der Nutzung. Schlägt die Prüfung fehl, erstelle eine neue Sicherung aus dem ursprünglichen Profil.
@@ -132,7 +134,7 @@ Hakt es irgendwo? In der [Schritt-für-Schritt-Anleitung](docs/GUIDE.de.md) steh
 
 ## Stand
 
-CactusStreamBot V3 ist in **Alpha** (`3.0.0-alpha.10`). Entwickelt und getestet wird unter Linux. Chat-Antworten, die Twitch-Ereignisabos, Probe-Alerts in OBS und Stream-Deck-Tasten (über OpenDeck) sind an einem echten Aufbau bestätigt. Die portable Windows-Version ist unter Windows 11 in einer virtuellen Maschine geprüft (Einrichtung, Sounds, Overlays, Sicherungen, Verschieben des Ordners, echtes OBS 33), dort noch nicht mit Twitch oder Stream Deck; macOS wird noch nicht unterstützt. Das Elgato Key Light ist unter Linux mit dem echten Gerät getestet. Die ehrliche Liste steht in den [Funktionen](docs/FEATURES.de.md).
+CactusStreamBot V3 ist in **Alpha** (`3.0.0-alpha.11`). Entwickelt und getestet wird unter Linux. Chat-Antworten, die Twitch-Ereignisabos, Probe-Alerts in OBS und Stream-Deck-Tasten (über OpenDeck) sind an einem echten Aufbau bestätigt. Die portable Windows-Version ist unter Windows 11 in einer virtuellen Maschine geprüft (Einrichtung, Sounds, Overlays, Sicherungen, Verschieben des Ordners, echtes OBS 33), dort noch nicht mit Twitch oder Stream Deck; macOS wird noch nicht unterstützt. Das Elgato Key Light ist unter Linux mit dem echten Gerät getestet. Die ehrliche Liste steht in den [Funktionen](docs/FEATURES.de.md).
 
 ## Lizenz
 

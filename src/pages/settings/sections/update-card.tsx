@@ -1,3 +1,5 @@
+import { securityService } from "@/services/security";
+import { VaultUnlockForm } from "@/components/settings/vault-unlock-form";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { preference, remember } from "@/services/updates";
 import { useLiveStreamStore } from "@/stores/useLiveStreamStore";
@@ -18,7 +20,15 @@ import {
   type UpdateStatus,
 } from "@/services/updates";
 
+const manualCheck = "cactus:manual-update-check";
+
+async function vaultLocked(): Promise<boolean> {
+  const vault = await securityService.status();
+  return vault.enabled && vault.locked;
+}
+
 type Phase =
+  | { kind: "unlock" }
   | { kind: "idle" }
   | { kind: "checking" }
   | { kind: "current" }
@@ -49,18 +59,43 @@ export function UpdateCard({ startup = false }: { startup?: boolean }): React.JS
   React.useEffect(() => {
     if (!startup || !auto || !status?.configured) return;
     let cancelled = false;
-    const timer = setTimeout(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    let generation = 0;
+    const stop = () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+    const schedule = () => {
+      clearTimeout(timer);
+      const attempt = ++generation;
+      if (!cancelled) timer = setTimeout(() => void run(attempt), 3500);
+    };
+    const run = async (attempt: number) => {
+      if (await vaultLocked().catch(() => true) || cancelled || attempt !== generation) return;
+      unsubscribe();
       void updatesService.check(alpha).then((info) => {
         if (!cancelled && info && preference("auto") !== "no" && preference("skip") !== info.version &&
             (preference("alpha", "yes") === "yes") === alpha) setPhase({ kind: "available", info });
       }).catch(() => undefined);
-    }, 3500);
-    return () => { cancelled = true; clearTimeout(timer); };
+    };
+    const unsubscribe = securityService.onAvailable(schedule);
+    window.addEventListener(manualCheck, stop);
+    schedule();
+    return () => {
+      stop();
+      unsubscribe();
+      window.removeEventListener(manualCheck, stop);
+    };
   }, [startup, auto, alpha, status]);
 
   const check = async (): Promise<void> => {
+    window.dispatchEvent(new Event(manualCheck));
     setPhase({ kind: "checking" });
     try {
+      if (await vaultLocked()) {
+        setPhase({ kind: "unlock" });
+        return;
+      }
       const info = await updatesService.check(alpha);
       setPhase(info === null ? { kind: "current" } : { kind: "available", info });
     } catch (err) {
@@ -124,6 +159,9 @@ export function UpdateCard({ startup = false }: { startup?: boolean }): React.JS
           </div>
         )}
 
+        {phase.kind === "unlock" && (
+          <VaultUnlockForm inputId={startup ? "startup-update-password" : "update-password"} autoFocus onUnlocked={() => void check()} />
+        )}
         <div role="status" aria-live="polite" className="space-y-2">
           {phase.kind === "checking" ? <p className="text-caption">{t("settings.supportPage.updates.checking")}</p> : null}
           {phase.kind === "current" ? <p className="text-caption">{t("settings.supportPage.updates.upToDate")}</p> : null}
