@@ -130,6 +130,7 @@ Sitzungen und Protokoll leben nur im Speicher und enden mit der App.
 ### 3b. Updates (Update-Prüfung)
 
 Ab alpha.8 fragt die App nach abgeschlossener Einrichtung beim Start die öffentlichen GitHub-Releases ab.
+Ab alpha.11 warten beide Suchwege, bis du den passwortgeschützten Tresor entsperrst. Bei „Später“ bleibt die Suche aus, bis du ihn entsperrst.
 GitHub erhält dabei die IP-Adresse und den Namen der App. Die Startprüfung und die Berücksichtigung von
 Alpha-Versionen lassen sich unter „Support & Über“ abschalten. Die manuelle Suche bleibt verfügbar.
 Vertrauensmodell (`src-tauri/src/updates.rs`):

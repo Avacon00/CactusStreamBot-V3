@@ -240,10 +240,10 @@ var CONTENT = {
           { q: "I forgot the app password", a: "It cannot be recovered. Restore a backup that includes logins, or sign in to your accounts again.", tags: "password forgot security lock" },
           { q: "Where are the logs?", a: "Settings, Support & about, then Open next to Logs.", tags: "logs folder support" }
         ] },
-      { id: "updates", t: "Updates", intro: "Check for a new version, only when you press the button.",
-        blocks: [{ ul: ["Settings, Help & diagnostics, Updates: press Check for updates. The app fetches nothing at startup.", "If a new version is found, confirm the install (make a backup first), then restart.", "A .deb installation cannot replace itself: download the new package from the releases page."] }],
+      { id: "updates", t: "Updates", intro: "After setup, the bot checks GitHub at startup. In Settings → Support & About you can disable startup checks and alpha releases independently or check manually.",
+        blocks: [{ ul: ["From alpha.11, both checks wait for you to unlock a password-protected vault. Choosing Later postpones the check until you unlock it.", "When upgrading from alpha.8 through alpha.10, unlock the vault first. If the update dialog covers the password prompt, close it with the X, unlock and check again.", "AppImage and Windows Portable install signed updates after confirmation and restart. Update Debian packages manually."] }],
         fixes: [
-          { q: "It says there is no published version yet", a: "Nothing has been released yet, or the repository is not public. Install new versions by hand from the releases page.", tags: "update no release version public" },
+          { q: "It says there is no published version yet", a: "Enable alpha releases in Settings → Support & About if you want to receive prereleases, then check again.", tags: "update no release version public" },
           { q: "The update signature is invalid", a: "The package was not signed with the key built into this app, so it was not installed. Download the package by hand from the official releases page.", tags: "update signature invalid" }
         ] },
       { id: "phone", t: "Phone remote", intro: "Trigger a sound, clip or marker from your phone.",
@@ -367,10 +367,10 @@ var CONTENT = {
           { q: "Ich habe das App-Passwort vergessen", a: "Es lässt sich nicht wiederherstellen. Eine Sicherung mit Zugängen zurückspielen oder die Konten neu verbinden.", tags: "passwort vergessen sicherheit sperre" },
           { q: "Wo sind die Logs?", a: "Einstellungen, Support & Über, dann Öffnen neben Logs.", tags: "logs ordner support" }
         ] },
-      { id: "updates", t: "Updates", intro: "Nach einer neuen Version suchen, nur auf Knopfdruck.",
-        blocks: [{ ul: ["Einstellungen, Hilfe & Diagnose, Updates: Nach Updates suchen drücken. Beim Start ruft die App nichts ab.", "Wird eine neue Version gefunden, bestätigst du die Installation (vorher ein Backup machen) und startest neu.", "Eine .deb-Installation kann sich nicht selbst ersetzen: lade das neue Paket von der Releases-Seite herunter."] }],
+      { id: "updates", t: "Updates", intro: "Nach der Einrichtung sucht der Bot beim Start auf GitHub nach Updates. Unter Einstellungen → Support & Über kannst du die Startprüfung und Alpha-Versionen einzeln abschalten oder manuell suchen.",
+        blocks: [{ ul: ["Ab alpha.11 warten beide Suchwege, bis du den passwortgeschützten Tresor entsperrst. Bei „Später“ bleibt die Suche aus, bis du ihn entsperrst.", "Beim Wechsel von alpha.8 bis alpha.10 entsperrst du zuerst den Tresor. Verdeckt der Update-Dialog die Passwortabfrage, schließe ihn mit dem X und suche nach dem Entsperren erneut.", "AppImage und Windows Portable installieren signierte Updates erst nach deiner Bestätigung und starten neu. Debian-Pakete aktualisierst du manuell."] }],
         fixes: [
-          { q: "Es heißt, es gibt noch keine veröffentlichte Version", a: "Es wurde noch nichts veröffentlicht, oder das Repository ist nicht öffentlich. Installiere neue Versionen von Hand von der Releases-Seite.", tags: "update keine version veröffentlicht öffentlich" },
+          { q: "Es heißt, es gibt noch keine veröffentlichte Version", a: "Aktiviere unter Einstellungen → Support & Über die Alpha-Versionen, wenn du Vorabversionen erhalten möchtest, und suche erneut.", tags: "update keine version veröffentlicht öffentlich" },
           { q: "Die Update-Signatur ist ungültig", a: "Das Paket wurde nicht mit dem in der App eingebauten Schlüssel signiert und deshalb nicht installiert. Lade das Paket von Hand von der offiziellen Releases-Seite herunter.", tags: "update signatur ungültig" }
         ] },
       { id: "phone", t: "Handy-Fernsteuerung", intro: "Sound, Clip oder Marker vom Handy auslösen.",

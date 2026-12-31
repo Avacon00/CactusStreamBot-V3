@@ -73,17 +73,17 @@
 | Linux (any) | the `.AppImage` | `chmod +x CactusStreamBot_*.AppImage`, then run it |
 | Windows 10 / 11 | the portable `.zip` | Extract the whole ZIP, start `CactusStreamBot.exe`. No installer: settings, logins, sounds and backups stay in the `data` folder next to it, so it also runs from a USB stick. The app is not signed, so Windows may warn ("Windows protected your PC"): *More info*, then *Run anyway*. Needs WebView2 (included in Windows 11). Autostart is optional under *Settings, Appearance*. |
 
-Compare the download with `SHA256SUMS` from the same page. To update, download the new version and install it over the old one (Windows: extract the new ZIP over the old folder, `data` is kept).
+Verify manual downloads against [SHA256SUMS](https://github.com/Avacon00/CactusStreamBot-V3/releases/download/v3.0.0-alpha.11/SHA256SUMS).
 
-**Alpha.11** waits for you to unlock the password-protected vault before checking for updates, including manual checks.
+### Updating with [3.0.0-alpha.11](https://github.com/Avacon00/CactusStreamBot-V3/releases/tag/v3.0.0-alpha.11)
 
-**Alpha.10** tightens validation of Twitch reconnect destinations and commands from the phone remote and Stream Deck. It also improves handling of long chat messages and placeholders.
+After setup, the bot checks GitHub at startup. In Settings → Support & About you can disable startup checks and alpha releases independently or check manually. From alpha.11, both checks wait for you to unlock a password-protected vault. Choosing Later postpones the check until you unlock it.
 
-**Alpha.9** fixes weekly backups after unlocking, concurrent first exports and credential conflicts during restore. Verify older backups before relying on them. If verification fails, create a new backup from the original profile.
+AppImage and Windows Portable install signed updates after confirmation and restart. Update Debian packages manually.
 
-From alpha.8, the bot checks GitHub at startup after setup. In Settings → Support & About you can disable startup checks or alpha releases independently and check manually. AppImage and Windows Portable install signed updates after confirmation and restart. Debian packages require a manual update.
+When upgrading from alpha.8 through alpha.10, unlock the vault first. If the update dialog covers the password prompt, close it with the X, unlock and check again.
 
-Install alpha.8 manually if you are on alpha.7. Update the optional [Chromium helper](integrations/chromium-music/README.md) separately.
+For alpha.7 and earlier, install the current version manually. Update the optional [Chromium helper](integrations/chromium-music/README.md) separately.
 
 <details>
 <summary>Build it yourself instead</summary>

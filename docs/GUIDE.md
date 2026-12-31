@@ -281,7 +281,11 @@ The connection is **not encrypted**: use it only on your own Wi-Fi. It is off af
 
 ### Updates
 
-*Settings, Help & diagnostics, Updates*: press **Check for updates**. The app only looks when you press the button and fetches nothing at startup. If a new version is found you confirm the install first (make a backup before), then restart. A `.deb` installation cannot replace itself: the card then links to the releases page.
+After setup, the bot checks GitHub at startup. In Settings → Support & About you can disable startup checks and alpha releases independently or check manually. From alpha.11, both checks wait for you to unlock a password-protected vault. Choosing Later postpones the check until you unlock it.
+
+When upgrading from alpha.8 through alpha.10, unlock the vault first. If the update dialog covers the password prompt, close it with the X, unlock and check again.
+
+AppImage and Windows Portable install signed updates after confirmation and restart. Update Debian packages manually.
 
 ---
 

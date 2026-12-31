@@ -281,7 +281,11 @@ Die Verbindung ist **nicht verschlüsselt**: nutze sie nur im eigenen WLAN. Nach
 
 ### Updates
 
-*Einstellungen, Hilfe & Diagnose, Updates*: drücke **Nach Updates suchen**. Die App sucht nur auf Knopfdruck und ruft beim Start nichts ab. Wird eine neue Version gefunden, bestätigst du die Installation zuerst (mache vorher ein Backup) und startest dann neu. Eine `.deb`-Installation kann sich nicht selbst ersetzen: die Karte verweist dann auf die Releases-Seite.
+Nach der Einrichtung sucht der Bot beim Start auf GitHub nach Updates. Unter Einstellungen → Support & Über kannst du die Startprüfung und Alpha-Versionen einzeln abschalten oder manuell suchen. Ab alpha.11 warten beide Suchwege, bis du den passwortgeschützten Tresor entsperrst. Bei „Später“ bleibt die Suche aus, bis du ihn entsperrst.
+
+Beim Wechsel von alpha.8 bis alpha.10 entsperrst du zuerst den Tresor. Verdeckt der Update-Dialog die Passwortabfrage, schließe ihn mit dem X und suche nach dem Entsperren erneut.
+
+AppImage und Windows Portable installieren signierte Updates erst nach deiner Bestätigung und starten neu. Debian-Pakete aktualisierst du manuell.
 
 ---
 

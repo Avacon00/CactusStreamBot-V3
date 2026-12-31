@@ -3,7 +3,7 @@
 Was CactusStreamBot V3 heute kann, je Bereich, und was noch nicht.
 Zurück zur [README](../README.de.md) · English: [Features](FEATURES.md)
 
-Stand: **Alpha** (`3.0.0-alpha.8`). Entwickelt und getestet unter Linux.
+Stand: **Alpha** (`3.0.0-alpha.11`). Entwickelt und getestet unter Linux.
 
 ## Chat und Befehle
 
@@ -86,8 +86,8 @@ Stand: **Alpha** (`3.0.0-alpha.8`). Entwickelt und getestet unter Linux.
 
 ## Noch nicht
 
-- Ab alpha.8 sucht der Bot nach abgeschlossener Einrichtung beim Start auf GitHub nach neuen Versionen. Unter Einstellungen → Support & Über kannst du die Startprüfung und Alpha-Versionen einzeln abschalten oder manuell suchen. AppImage und Windows Portable installieren signierte Updates nach Bestätigung und starten neu. Debian-Pakete aktualisierst du manuell.
-- Für Windows gibt es eine portable Version ohne Installer (alle Daten im Unterordner `data`), unter Windows 11 in einer virtuellen Maschine geprüft (auch mit einem echten OBS 33), dort noch nicht mit Twitch oder Stream Deck. Der Autostart ist wählbar (Einstellungen, Darstellung) und zieht beim Verschieben des Ordners mit; die portable Version aktualisiert sich nicht selbst. macOS wird noch nicht unterstützt.
+- Nach der Einrichtung sucht der Bot beim Start auf GitHub nach Updates. Unter Einstellungen → Support & Über kannst du die Startprüfung und Alpha-Versionen einzeln abschalten oder manuell suchen. Ab alpha.11 warten beide Suchwege, bis du den passwortgeschützten Tresor entsperrst. Bei „Später“ bleibt die Suche aus, bis du ihn entsperrst. AppImage und Windows Portable installieren signierte Updates erst nach deiner Bestätigung und starten neu. Debian-Pakete aktualisierst du manuell.
+- Für Windows gibt es eine portable Version ohne Installer (alle Daten im Unterordner `data`), unter Windows 11 in einer virtuellen Maschine geprüft (auch mit einem echten OBS 33), dort noch nicht mit Twitch oder Stream Deck. Der Autostart ist wählbar (Einstellungen, Darstellung) und zieht beim Verschieben des Ordners mit. macOS wird noch nicht unterstützt.
 - Keine Skripte oder Web-Abfragen als Variablen. Aktionen haben keine Verzweigungen oder Schleifen und keinen grafischen Ablaufplan.
 - YouTube ist in dieser Alpha gesperrt („Kommt später“): Es lässt sich weder in der Ersteinrichtung noch unter Konten & Plattformen verbinden, und der YouTube-Livechat startet nicht. Der Fokus liegt zuerst auf Twitch. Song-Wünsche per YouTube-Link bleiben verfügbar. YouTube kann bei der Wiedergabe eine Anmeldung verlangen.
 - Eigene Cloud-Adressen blockt die Sicherheitsrichtlinie der App; die optionale Server-Edition gibt es noch nicht, Cloud-Sync hat also kein Gegenstück.

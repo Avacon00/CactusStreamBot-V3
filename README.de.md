@@ -73,17 +73,17 @@
 | Linux (alle) | das `.AppImage` | `chmod +x CactusStreamBot_*.AppImage`, dann starten |
 | Windows 10 / 11 | das portable `.zip` | Das ganze ZIP entpacken, `CactusStreamBot.exe` starten. Ohne Installer: Einstellungen, Zugänge, Sounds und Sicherungen bleiben im Ordner `data` daneben, es läuft also auch vom USB-Stick. Die App ist nicht signiert, Windows warnt deshalb eventuell („Der Computer wurde durch Windows geschützt“): *Weitere Informationen*, dann *Trotzdem ausführen*. Braucht WebView2 (in Windows 11 enthalten). Autostart ist optional unter *Einstellungen, Darstellung*. |
 
-Vergleiche den Download mit `SHA256SUMS` von derselben Seite. Zum Aktualisieren lädst du die neue Version herunter und installierst sie über die alte (Windows: das neue ZIP über den alten Ordner entpacken, `data` bleibt erhalten).
+Prüfe manuelle Downloads mit [SHA256SUMS](https://github.com/Avacon00/CactusStreamBot-V3/releases/download/v3.0.0-alpha.11/SHA256SUMS).
 
-**Alpha.11** wartet bei aktivem Passwortschutz mit der Update-Suche, bis du den Tresor entsperrt hast. Das gilt auch für die manuelle Suche.
+### Updates mit [3.0.0-alpha.11](https://github.com/Avacon00/CactusStreamBot-V3/releases/tag/v3.0.0-alpha.11)
 
-**Alpha.10** prüft Twitch-Verbindungsziele und Befehle von Handy und Stream Deck strenger. Lange Chatnachrichten und Platzhalter werden effizienter verarbeitet.
+Nach der Einrichtung sucht der Bot beim Start auf GitHub nach Updates. Unter Einstellungen → Support & Über kannst du die Startprüfung und Alpha-Versionen einzeln abschalten oder manuell suchen. Ab alpha.11 warten beide Suchwege, bis du den passwortgeschützten Tresor entsperrst. Bei „Später“ bleibt die Suche aus, bis du ihn entsperrst.
 
-**Alpha.9** korrigiert Wochenbackups nach dem Entsperren, gleichzeitige Erstexporte und den Umgang mit vorhandenen Zugangsdaten beim Wiederherstellen. Prüfe ältere Sicherungen vor der Nutzung. Schlägt die Prüfung fehl, erstelle eine neue Sicherung aus dem ursprünglichen Profil.
+AppImage und Windows Portable installieren signierte Updates erst nach deiner Bestätigung und starten neu. Debian-Pakete aktualisierst du manuell.
 
-Ab alpha.8 sucht der Bot nach abgeschlossener Einrichtung beim Start auf GitHub nach neuen Versionen. Unter Einstellungen → Support & Über kannst du die Startprüfung und Alpha-Versionen einzeln abschalten oder manuell suchen. AppImage und Windows Portable installieren signierte Updates nach Bestätigung und starten neu. Debian-Pakete aktualisierst du manuell.
+Beim Wechsel von alpha.8 bis alpha.10 entsperrst du zuerst den Tresor. Verdeckt der Update-Dialog die Passwortabfrage, schließe ihn mit dem X und suche nach dem Entsperren erneut.
 
-Von alpha.7 auf alpha.8 ist noch ein manueller Wechsel nötig. Die optionale [Chromium-Anbindung](integrations/chromium-music/README.md) wird separat aktualisiert.
+Für alpha.7 und älter installierst du die aktuelle Version manuell. Die optionale [Chromium-Anbindung](integrations/chromium-music/README.md) wird separat aktualisiert.
 
 <details>
 <summary>Stattdessen selbst bauen</summary>
