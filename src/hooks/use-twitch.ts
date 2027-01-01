@@ -285,7 +285,7 @@ async function handleTwitchEvent(incoming: TwitchEvent): Promise<void> {
     }
   } catch (err) {
     console.warn(
-      `[twitch] event routing failed (${event.subscriptionType}):`,
+      "%s", `[twitch] event routing failed (${event.subscriptionType}):`,
       err instanceof Error ? err.message : String(err),
     );
   }

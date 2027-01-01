@@ -89,7 +89,7 @@ function intervalPublisher(
       if (!warned) {
         warned = true;
         console.warn(
-          `[overlays] ${id}: collect failed (keeping last state):`,
+          "%s", `[overlays] ${id}: collect failed (keeping last state):`,
           err instanceof Error ? err.message : String(err),
         );
       }

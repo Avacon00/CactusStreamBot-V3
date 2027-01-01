@@ -114,7 +114,7 @@ pub async fn start() -> Result<bool, IpcError> {
         inner.run_id += 1;
         inner.running = true;
         inner.port = Some(port);
-        inner.started_at = Some(chrono::Utc::now().to_rfc3339());
+        inner.started_at = Some(crate::timestamps::utc_timestamp());
         inner.shutdown = Some(shutdown_tx);
         inner.run_id
     };
@@ -818,7 +818,7 @@ async fn api_control(
     state.generation += 1;
     let envelope = json!({
         "route": route,
-        "updatedAtMs": chrono::Utc::now().timestamp_millis(),
+        "updatedAtMs": crate::timestamps::unix_ms(),
         "generation": state.generation,
         "data": data,
     });

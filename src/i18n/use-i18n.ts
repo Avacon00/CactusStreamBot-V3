@@ -19,7 +19,7 @@ export function lookupKey(dict: unknown, key: string): string | null {
   let node: unknown = dict;
   for (const part of key.split(".")) {
     if (node === null || typeof node !== "object") return null;
-    node = (node as Record<string, unknown>)[part];
+    node = Object.getOwnPropertyDescriptor(node, part)?.value;
   }
   return typeof node === "string" ? node : null;
 }

@@ -73,9 +73,11 @@
 | Linux (any) | the `.AppImage` | `chmod +x CactusStreamBot_*.AppImage`, then run it |
 | Windows 10 / 11 | the portable `.zip` | Extract the whole ZIP, start `CactusStreamBot.exe`. No installer: settings, logins, sounds and backups stay in the `data` folder next to it, so it also runs from a USB stick. The app is not signed, so Windows may warn ("Windows protected your PC"): *More info*, then *Run anyway*. Needs WebView2 (included in Windows 11). Autostart is optional under *Settings, Appearance*. |
 
-Verify manual downloads against [SHA256SUMS](https://github.com/Avacon00/CactusStreamBot-V3/releases/download/v3.0.0-alpha.11/SHA256SUMS).
+Verify manual downloads against [SHA256SUMS](https://github.com/Avacon00/CactusStreamBot-V3/releases/download/v3.0.0-alpha.12/SHA256SUMS).
 
-### Updating with [3.0.0-alpha.11](https://github.com/Avacon00/CactusStreamBot-V3/releases/tag/v3.0.0-alpha.11)
+### Updating with [3.0.0-alpha.12](https://github.com/Avacon00/CactusStreamBot-V3/releases/tag/v3.0.0-alpha.12)
+
+Alpha.12 limits OBS connections to the local machine, improves overlay message validation and updates Rust dependencies.
 
 After setup, the bot checks GitHub at startup. In Settings → Support & About you can disable startup checks and alpha releases independently or check manually. From alpha.11, both checks wait for you to unlock a password-protected vault. Choosing Later postpones the check until you unlock it.
 
@@ -134,7 +136,7 @@ Stuck somewhere? The [step-by-step guide](docs/GUIDE.md) has one-step fixes for 
 
 ## Status
 
-CactusStreamBot V3 is in **alpha** (`3.0.0-alpha.11`). It is developed and tested on Linux. Chat replies, the Twitch event subscriptions, test alerts in OBS and Stream Deck keys (through OpenDeck) are confirmed on a real setup. The portable Windows version has been tested on Windows 11 in a virtual machine (setup, sounds, overlays, backups, moving the folder, a real OBS 33), not yet with Twitch or a Stream Deck there; macOS is not supported yet. The Elgato Key Light was tested with the real device on Linux. See [Features](docs/FEATURES.md) for the honest list.
+CactusStreamBot V3 is in **alpha** (`3.0.0-alpha.12`). It is developed and tested on Linux. Chat replies, the Twitch event subscriptions, test alerts in OBS and Stream Deck keys (through OpenDeck) are confirmed on a real setup. The portable Windows version has been tested on Windows 11 in a virtual machine (setup, sounds, overlays, backups, moving the folder, a real OBS 33), not yet with Twitch or a Stream Deck there; macOS is not supported yet. The Elgato Key Light was tested with the real device on Linux. See [Features](docs/FEATURES.md) for the honest list.
 
 ## License
 

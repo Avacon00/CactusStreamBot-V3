@@ -83,7 +83,7 @@ function readBlobPath(blob: unknown, segments: readonly string[]): unknown {
   let current: unknown = blob;
   for (const segment of segments) {
     if (typeof current !== "object" || current === null) return undefined;
-    current = (current as Record<string, unknown>)[segment];
+    current = Object.getOwnPropertyDescriptor(current, segment)?.value;
   }
   return current;
 }
@@ -94,9 +94,9 @@ function deleteBlobPath(blob: Record<string, unknown>, segments: readonly string
   let current: unknown = blob;
   for (const segment of segments.slice(0, -1)) {
     if (typeof current !== "object" || current === null) return;
-    current = (current as Record<string, unknown>)[segment];
+    current = Object.getOwnPropertyDescriptor(current, segment)?.value;
   }
-  if (typeof current === "object" && current !== null) {
+  if (typeof current === "object" && current !== null && Object.hasOwn(current, last)) {
     delete (current as Record<string, unknown>)[last];
   }
 }

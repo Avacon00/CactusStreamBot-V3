@@ -227,7 +227,7 @@ impl Inner {
             self.log.pop_front();
         }
         self.log.push_back(LogEntry {
-            at_ms: chrono::Utc::now().timestamp_millis(),
+            at_ms: crate::timestamps::unix_ms(),
             kind: kind.into(),
             detail: detail.into(),
             ip: ip.map(|i| i.to_string()).unwrap_or_default(),

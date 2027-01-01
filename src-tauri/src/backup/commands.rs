@@ -695,7 +695,7 @@ async fn create_backup(
         format_version: FORMAT_VERSION,
         app: APP_ID.to_string(),
         app_version: env!("CARGO_PKG_VERSION").to_string(),
-        created_at: chrono::Utc::now().to_rfc3339(),
+        created_at: crate::timestamps::utc_timestamp(),
         include_secrets: options.include_secrets,
     };
     // Medien-Manifest VOR der Serialisierung erfassen (Befund 13.11.).
@@ -725,7 +725,7 @@ async fn create_backup(
     let file_bytes = encode_backup(&file, MAX_BACKUP_FILE_BYTES as usize)?;
 
     // Only publish a complete file. The unique suffix permits concurrent backups.
-    let stamp = chrono::Utc::now().format("%Y%m%dT%H%M%SZ").to_string();
+    let stamp = crate::timestamps::backup_stamp();
     let id = uuid::Uuid::new_v4();
     let path = directory.join(format!("{FILE_PREFIX}{stamp}-{id}{FILE_SUFFIX}"));
     let temporary = path.with_extension("tmp");

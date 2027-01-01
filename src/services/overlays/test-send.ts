@@ -90,7 +90,7 @@ async function restoreRealState(route: OverlayRoute): Promise<void> {
     else await resyncOverlayRoute(route);
   } catch (error) {
     console.warn(
-      `[overlays] ${route}: real state could not be restored after the test:`,
+      "%s", `[overlays] ${route}: real state could not be restored after the test:`,
       error instanceof Error ? error.message : String(error),
     );
   }

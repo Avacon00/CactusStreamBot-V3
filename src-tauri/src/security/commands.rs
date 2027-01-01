@@ -159,7 +159,7 @@ pub async fn encrypt_bundle_v1(
         nonce: crypto::b64_encode(&nonce),
         salt: crypto::b64_encode(&salt),
         version: SECRET_VERSION_AES_GCM,
-        updated_at: chrono::Utc::now().to_rfc3339(),
+        updated_at: crate::timestamps::utc_timestamp(),
     })
 }
 
@@ -170,7 +170,7 @@ pub fn encrypt_bundle_v0(key: &str, plaintext: &[u8]) -> EncryptedSecretDto {
         nonce: String::new(),
         salt: String::new(),
         version: SECRET_VERSION_PLAIN,
-        updated_at: chrono::Utc::now().to_rfc3339(),
+        updated_at: crate::timestamps::utc_timestamp(),
     }
 }
 
@@ -293,7 +293,7 @@ pub async fn security_enable(password: String) -> Result<SecurityStatusDto, IpcE
     let (bundle, master) = crypto::create_verifier_blocking(Zeroizing::new(password)).await?;
     let verifier_json = serde_json::to_string(&bundle)
         .map_err(|e| IpcError::unknown(format!("verifier serialization failed: {e}")))?;
-    let now = chrono::Utc::now().to_rfc3339();
+    let now = crate::timestamps::utc_timestamp();
 
     let mut tx = pool.begin().await.map_err(db_err)?;
     sqlx::query(

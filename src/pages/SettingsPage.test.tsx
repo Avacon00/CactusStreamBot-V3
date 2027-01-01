@@ -108,7 +108,7 @@ it.each([
   show();
   await user.type(screen.getByRole("searchbox"), query + "{Enter}");
   expect(await screen.findByText(content)).toBeVisible();
-  await waitFor(() => expect(screen.getByRole("heading", { name: new RegExp(title) })).toHaveFocus());
+  await waitFor(() => expect(screen.getByRole("heading", { name: (name) => name.includes(title) })).toHaveFocus());
 });
 
 it("fokussiert den Creator-Schnellzugriff über den Direktlink", async () => {

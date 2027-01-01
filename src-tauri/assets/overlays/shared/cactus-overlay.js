@@ -741,6 +741,8 @@
     applyParams(parsed.values, parsed.issues);
     if (rehearsalPreview) {
       window.addEventListener("message", function (event) {
+        if (event.origin !== "tauri://localhost" && event.origin !== "http://tauri.localhost" &&
+            event.origin !== "http://localhost:1420" && event.origin !== window.location.origin) return;
         if (window.parent === window || event.source !== window.parent || !event.data ||
             event.data.type !== "cactus-rehearsal" || typeof api.onState !== "function") return;
         api.onState(event.data.payload);

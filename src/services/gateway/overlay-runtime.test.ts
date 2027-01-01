@@ -425,7 +425,8 @@ describe("Parität: ES5-Runtime ↔ @cactus/contracts", () => {
   }
 
   function runtimeNumber(name: string): number {
-    const match = new RegExp(`var ${name} = ([\\d.]+);`).exec(RUNTIME_SOURCE);
+    const assignment = RUNTIME_SOURCE.split(`var ${name} = `)[1] ?? "";
+    const match = /^([\d.]+);/.exec(assignment);
     expect(match, `${name} fehlt in der Runtime`).not.toBeNull();
     return Number(match?.[1]);
   }
@@ -499,4 +500,22 @@ describe("lange Listen (Live-Probe 08.12.2026: drittes Ziel abgeschnitten)", () 
     card.remove();
     runtime.stop();
   });
+});
+
+it("accepts rehearsal frames only from the trusted parent", async () => {
+  const parentWindow = document.createElement("iframe");
+  document.body.append(parentWindow);
+  const source = parentWindow.contentWindow!;
+  vi.stubGlobal("parent", source);
+  const runtime = await boot("alerts", "#rehearsal");
+  const receive = vi.fn();
+  runtime.onState = receive;
+  const send = (origin: string, sender: Window) => window.dispatchEvent(new MessageEvent("message", {
+    origin, source: sender, data: { type: "cactus-rehearsal", payload: "demo" },
+  }));
+  send("https://example.org", source);
+  send("http://tauri.localhost", window);
+  expect(receive).not.toHaveBeenCalled();
+  send("http://tauri.localhost", source);
+  expect(receive).toHaveBeenCalledExactlyOnceWith("demo");
 });

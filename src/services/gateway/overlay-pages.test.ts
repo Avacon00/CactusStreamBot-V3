@@ -386,6 +386,8 @@ describe("community.html — ?mode und ?duration wirken auf den Feed", () => {
 
   it("Feed-Text bleibt Text", async () => {
     await loadPage("community", "?token=t");
+    // Negative test fixture only, no connection or script execution.
+    // nosemgrep: javascript.lang.security.audit.unknown-value-with-script-tag.unknown-value-with-script-tag
     publish({ feed: [{ text: "<script>alert(1)</script>", atMs: now }] });
     const row = document.querySelector("#feed li .cactus-break") as HTMLElement;
     expect(row.textContent).toBe("<script>alert(1)</script>");

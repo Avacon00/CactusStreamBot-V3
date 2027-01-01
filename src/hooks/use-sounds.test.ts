@@ -59,6 +59,7 @@ describe("runSoundForRedemption", () => {
     await Promise.resolve();
     await Promise.resolve();
     expect(warn).toHaveBeenCalledWith(
+      "%s",
       expect.stringContaining("[sounds]"),
       expect.stringContaining("sound file not readable"),
     );

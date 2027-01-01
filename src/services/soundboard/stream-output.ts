@@ -266,7 +266,7 @@ export function warnStreamFallback(soundName: string, err: unknown): void {
   const strings = detectAppLang() === "de" ? de : en;
   toast.warning(`${strings.soundboard.stream.failed}: ${soundName} — ${messageOf(err)}`);
   console.warn(
-    `[soundboard] "${soundName}" did not reach the stream:`,
+    "%s", `[soundboard] "${soundName}" did not reach the stream:`,
     messageOf(err),
   );
 }

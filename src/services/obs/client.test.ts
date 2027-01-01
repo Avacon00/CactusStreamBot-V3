@@ -68,3 +68,12 @@ it("der OBS-Test schließt nur den Prüf-Socket und lässt die laufende Verbindu
   expect(active.close).not.toHaveBeenCalled();
   expect(useConnectionStore.getState().obs).toMatchObject({ state: "connected", detail: "127.0.0.1:4455" });
 });
+
+it.each([["example.org", 4455], ["127.0.0.1@other", 4455], ["localhost", 0], ["localhost", 65536], ["localhost", 1.5]] as const)(
+  "rejects invalid OBS target %s:%s before creating a socket", async (host, port) => {
+    vi.stubGlobal("WebSocket", TestSocket);
+    await expect(obsClient.connect(host, port)).rejects.toThrow("invalid OBS");
+    await expect(obsClient.testConnection(host, port, "", new AbortController().signal)).rejects.toThrow("invalid OBS");
+    expect(TestSocket.all).toHaveLength(0);
+  },
+);

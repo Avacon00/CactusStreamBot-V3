@@ -1,6 +1,6 @@
 [package]
 name = "cactus-stream-bot"
-version = "3.0.0-alpha.11"
+version = "3.0.0-alpha.12"
 description = "CactusStreamBot V3 — lokales Streaming-Control-Center (Desktop, Tauri 2)"
 authors = ["SirNugg3tron"]
 edition = "2021"
@@ -48,7 +48,7 @@ base64 = "0.22"
 # rand 0.8: kompatibel mit aes-gcm/argon2 (rand_core 0.6-Ökosystem).
 rand = "0.8"
 uuid = { version = "1", features = ["v4"] }
-chrono = { version = "0.4", features = ["serde"] }
+time = { version = "0.3", features = ["formatting", "macros"] }
 hex = "0.4"
 subtle = "2"
 include_dir = "0.7"
@@ -67,3 +67,13 @@ winreg = "0.56"
 [dev-dependencies]
 tauri = { version = "2", features = ["test"] }
 tower = { version = "0.5", features = ["util"] }
+
+[patch.crates-io]
+# SQLx 0.8 requires older SQLite bindings. See vendor/sqlx-sqlite/README.md.
+sqlx-sqlite = { path = "vendor/sqlx-sqlite" }
+glib = { path = "vendor/glib" }
+glib-macros = { path = "vendor/glib-macros" }
+gtk3-macros = { path = "vendor/gtk3-macros" }
+tauri-plugin-single-instance = { path = "vendor/tauri-plugin-single-instance" }
+tauri-plugin-opener = { path = "vendor/tauri-plugin-opener" }
+tauri-plugin-notification = { path = "vendor/tauri-plugin-notification" }

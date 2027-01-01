@@ -80,7 +80,7 @@ function createVisualizerPublisher(): OverlayPublisher {
     } catch (err) {
       if (el !== playback || warned) return;
       warned = true;
-      console.warn(`[overlays] pub:${ROUTE}: audio level unavailable:`, err instanceof Error ? err.message : String(err));
+      console.warn("%s", `[overlays] pub:${ROUTE}: audio level unavailable:`, err instanceof Error ? err.message : String(err));
     }
   }
 

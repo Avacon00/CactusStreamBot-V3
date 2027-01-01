@@ -13,8 +13,7 @@
  * Das Passwort erscheint nie in Zustandsdetails/Fehlern (§10).
  *
  * Grenzen (dokumentiert, §08):
- * - Standard-Host ist „localhost"; die CSP (connect-src) erlaubt ws: auch zu
- *   127.0.0.1 und LAN-Hosts.
+ * - OBS läuft lokal. localhost wird auf IPv4-Loopback vereinheitlicht.
  * - Kein Auto-Reconnect im Client: unerwarteter Close → Zustand
  *   „disconnected" mit Code; Neuversuch ist Aufgabe der UI/Hooks.
  * - Host/Port-Persistenz machen die Consumer (obs-section/SetupWizard
@@ -28,17 +27,22 @@ import { securityService } from "@/services/security";
 import { useConnectionStore } from "@/stores/useConnectionStore";
 import { ObsWebSocket } from "./obsWebSocket";
 
+function obsEndpoint(host: string, port: number): URL {
+  if (!["localhost", "127.0.0.1"].includes(host.trim().toLowerCase()) ||
+      !Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new Error("invalid OBS WebSocket address");
+  }
+  // OBS WebSocket v5 uses plaintext only on the fixed local loopback interface.
+  return new URL(`ws://127.0.0.1:${port}`);
+}
+
 let socket: ObsWebSocket | null = null;
 let connectionGeneration = 0;
 
 export const obsClient = {
   /** Prüft den OBS-Handshake in einer eigenen, kurzlebigen Verbindung. */
   async testConnection(host: string, port: number, inputPassword: string, signal: AbortSignal): Promise<void> {
-    const endpoint = new URL(`ws://${host.trim()}:${port}`);
-    if (endpoint.username || endpoint.password || endpoint.pathname !== "/" || endpoint.search || endpoint.hash ||
-        Number(endpoint.port || "80") !== port) {
-      throw new Error("invalid OBS WebSocket address");
-    }
+    const endpoint = obsEndpoint(host, port);
     const password = inputPassword.trim() || await securityService.decryptSecret("obs.password");
     signal.throwIfAborted();
     const probe = new ObsWebSocket();
@@ -53,13 +57,14 @@ export const obsClient = {
   },
 
   /**
-   * Verbindet zu ws://{host}:{port} und identifiziert sich. Wirft bei jedem
+   * Verbindet zu lokalem OBS und identifiziert sich. Wirft bei jedem
    * Fehlschlag (Timeout, Auth, CSP-Block, OBS aus) mit ehrlicher Meldung und
    * setzt den Verbindungszustand entsprechend.
    */
   async connect(host: string, port: number): Promise<void> {
+    const url = obsEndpoint(host, port);
     const generation = ++connectionGeneration;
-    const endpoint = `${host.trim()}:${port}`;
+    const endpoint = url.host;
     socket?.disconnect();
     socket = null;
     useConnectionStore.getState().setObs("checking", endpoint);
@@ -75,7 +80,7 @@ export const obsClient = {
           .getState()
           .setObs("disconnected", `OBS closed the connection (code ${code}${reason ? `: ${reason}` : ""})`);
       });
-      await next.connect(`ws://${endpoint}`, password);
+      await next.connect(url.href, password);
       if (generation !== connectionGeneration || socket !== next) {
         next.disconnect();
         throw new Error("OBS connection request replaced");

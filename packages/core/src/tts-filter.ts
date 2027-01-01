@@ -36,6 +36,8 @@ export function filterTtsText(raw: string, options: TtsFilterOptions = {}): TtsF
     if (!t) continue;
     const escaped = t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     // Wortgrenze wie in der Moderation: alles außer Buchstaben und Ziffern trennt, auch Satzzeichen.
+    // The term is escaped as literal text above. Only the fixed Unicode boundaries are regex syntax.
+    // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp
     const pattern = new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, "giu");
     text = text.replace(pattern, " ").replace(/\s{2,}/g, " ").trim();
   }

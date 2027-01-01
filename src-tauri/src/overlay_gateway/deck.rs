@@ -177,9 +177,7 @@ pub async fn deck_pairing_start() -> Result<Value, IpcError> {
         .collect();
     let code = format!("{}-{}", &raw[..4], &raw[4..]);
     lock_or_recover(state()).code = Some(PairCode::new(&code, Instant::now()));
-    Ok(
-        json!({"code":format!("{code}:{port}"),"expiresAtMs":chrono::Utc::now().timestamp_millis()+300_000}),
-    )
+    Ok(json!({"code":format!("{code}:{port}"),"expiresAtMs":crate::timestamps::unix_ms()+300_000}))
 }
 #[derive(Serialize, Debug, PartialEq)]
 #[serde(rename_all = "camelCase")]
@@ -329,7 +327,7 @@ pub(crate) async fn bridge_event(event: &'static str, data: Value) -> Response {
         app.emit_to(
             "main",
             event,
-            json!({"requestId":request_id,"request":data,"expiresAtMs":chrono::Utc::now().timestamp_millis()+8000}),
+            json!({"requestId":request_id,"request":data,"expiresAtMs":crate::timestamps::unix_ms()+8000}),
         )
         .is_ok()
     });

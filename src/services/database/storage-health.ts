@@ -61,7 +61,7 @@ export function reportStorageFailure(scope: string, err: unknown): void {
     message: err instanceof Error ? err.message : String(err),
   });
   while (failures.length > MAX_ENTRIES) failures.shift();
-  console.warn(`[storage] ${scope}: write failed —`, err instanceof Error ? err.message : String(err));
+  console.warn("%s", `[storage] ${scope}: write failed —`, err instanceof Error ? err.message : String(err));
   notify();
 }
 

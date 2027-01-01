@@ -116,7 +116,7 @@ function cardOf(platform: "Twitch" | "YouTube"): HTMLElement {
 
 async function openEditor(user: ReturnType<typeof userEvent.setup>, platform: "Twitch" | "YouTube"): Promise<HTMLElement> {
   const row = cardOf(platform);
-  await user.click(within(row).getByRole("button", { name: new RegExp(`^${platform} (einrichten|verwalten)$`) }));
+  await user.click(within(row).getByRole("button", { name: (name) => name === platform + " einrichten" || name === platform + " verwalten" }));
   return row;
 }
 

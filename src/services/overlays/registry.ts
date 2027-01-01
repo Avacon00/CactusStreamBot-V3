@@ -29,7 +29,7 @@ function createPublisherContext(): PublisherContext {
     publish: (route, data) => {
       return gatewayService.publish(route, data).catch((err: unknown) => {
         console.warn(
-          `[overlays] ${route} publish failed (gateway running? route paired?):`,
+          "%s", `[overlays] ${route} publish failed (gateway running? route paired?):`,
           err instanceof Error ? err.message : String(err),
         );
       });
@@ -49,7 +49,7 @@ export async function resyncOverlayRoute(route: OverlayRoute): Promise<void> {
       await publisher.resync?.(route);
     } catch (err) {
       console.warn(
-        `[overlays] publisher "${publisher.id}" could not resync ${route}:`,
+        "%s", `[overlays] publisher "${publisher.id}" could not resync ${route}:`,
         err instanceof Error ? err.message : String(err),
       );
     }
@@ -67,7 +67,7 @@ export function startOverlayPublishers(): void {
     } catch (err) {
       // Ein fehlerhafter Publisher darf die übrigen nicht mitreißen (§06).
       console.warn(
-        `[overlays] publisher "${publisher.id}" failed to start:`,
+        "%s", `[overlays] publisher "${publisher.id}" failed to start:`,
         err instanceof Error ? err.message : String(err),
       );
     }

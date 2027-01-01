@@ -81,7 +81,7 @@ impl AudioDelivery {
             Some(current) => json!({ "action": "idle", "jobId": current.id.to_string() }),
             None => json!({ "action": "idle" }),
         };
-        json!({ "route": "audio", "generation": self.generation, "updatedAtMs": chrono::Utc::now().timestamp_millis(), "data": data })
+        json!({ "route": "audio", "generation": self.generation, "updatedAtMs": crate::timestamps::unix_ms(), "data": data })
     }
 
     pub fn update(&mut self, mut data: Value, now: Instant) -> Result<Value, Rejection> {

@@ -8,9 +8,7 @@
 - **OBS Studio ≥ 28** (obs-websocket v5 ist eingebaut): unter
   *Werkzeuge → obs-websocket-Einstellungen* aktivieren; Standard-Port `4455`;
   Passwort optional (wenn gesetzt, in CactusStreamBot hinterlegen).
-- **Host muss `127.0.0.1` sein** — die eingefrorene WebView-CSP erlaubt
-  `ws://` nur zu 127.0.0.1. Der Hostname „localhost" und LAN-Adressen werden
-  blockiert (dokumentierte Grenze, PARITY.md).
+- **Host:** `127.0.0.1` oder `localhost`. Der Bot verwendet immer die lokale IPv4-Adresse. LAN-Ziele sind gesperrt.
 - **Gateway läuft**: Overlays-Seite → Gateway starten (Port 18455+). Ohne
   Gateway kein Audio-Pairing → OBS-Route schlägt ehrlich fehl.
 

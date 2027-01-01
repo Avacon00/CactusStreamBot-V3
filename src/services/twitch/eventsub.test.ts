@@ -884,6 +884,8 @@ describe("EventSub Reconnect-Ziele", () => {
     expect(isTwitchEventSubUrl("wss://eventsub.wss.twitch.tv/ws?challenge=abc")).toBe(true);
     expect(isTwitchEventSubUrl("wss://evil.example/ws")).toBe(false);
     expect(isTwitchEventSubUrl("wss://twitch.tv.evil.example/ws")).toBe(false);
+    // Negative test fixture only, no connection or script execution.
+    // nosemgrep: javascript.lang.security.detect-insecure-websocket.detect-insecure-websocket
     expect(isTwitchEventSubUrl("ws://eventsub.wss.twitch.tv/ws")).toBe(false);
     expect(isTwitchEventSubUrl("kein url")).toBe(false);
   });

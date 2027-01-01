@@ -488,7 +488,7 @@ pub async fn remote_pairing_start() -> Result<PairingInfo, IpcError> {
     Ok(PairingInfo {
         url: format!("http://{}/#code={code}", expected_host(addr)),
         code,
-        expires_at_ms: chrono::Utc::now().timestamp_millis() + ttl.as_millis() as i64,
+        expires_at_ms: crate::timestamps::unix_ms() + ttl.as_millis() as i64,
     })
 }
 

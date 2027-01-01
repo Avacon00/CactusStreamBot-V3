@@ -45,7 +45,7 @@ export function runSoundForRedemption(
 
   void soundboardService.play(sound).catch((err: unknown) => {
     console.warn(
-      `[sounds] playback failed for "${sound.name}":`,
+      "%s", `[sounds] playback failed for "${sound.name}":`,
       err instanceof Error ? err.message : String(err),
     );
   });

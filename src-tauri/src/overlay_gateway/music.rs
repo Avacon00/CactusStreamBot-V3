@@ -148,7 +148,7 @@ impl MusicChannel {
         json!({
             "route": "music",
             "generation": self.generation,
-            "updatedAtMs": chrono::Utc::now().timestamp_millis(),
+            "updatedAtMs": crate::timestamps::unix_ms(),
             "data": Value::Object(data),
         })
     }

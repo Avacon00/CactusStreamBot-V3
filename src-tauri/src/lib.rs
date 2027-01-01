@@ -31,6 +31,7 @@ mod shorten;
 mod soundboard;
 mod state;
 mod system_stats;
+mod timestamps;
 mod updates;
 mod youtube_oauth;
 
@@ -316,4 +317,16 @@ pub fn run() {
         ])
         .run(context)
         .expect("Fehler beim Start von CactusStreamBot V3");
+}
+
+#[cfg(all(test, target_os = "linux"))]
+#[test]
+fn glib_variant_strings_survive_bidirectional_iteration() {
+    use gtk::glib::variant::ToVariant;
+    let value = vec!["Grün", "", "🌵"].to_variant();
+    let mut strings = value.array_iter_str().unwrap();
+    assert_eq!(strings.next(), Some("Grün"));
+    assert_eq!(strings.next_back(), Some("🌵"));
+    assert_eq!(strings.next(), Some(""));
+    assert_eq!(strings.next(), None);
 }

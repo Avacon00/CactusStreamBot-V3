@@ -228,6 +228,8 @@ function evaluateTerms(
 /** Wortgrenzen-Matching, case-insensitive (§12). */
 export function containsTerm(haystackLower: string, termLower: string): boolean {
   const escaped = termLower.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  // The term is escaped as literal text above. Only the fixed Unicode boundaries are regex syntax.
+  // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp
   const pattern = new RegExp(`(^|[^\\p{L}\\p{N}])${escaped}([^\\p{L}\\p{N}]|$)`, "u");
   return pattern.test(haystackLower);
 }
