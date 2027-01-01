@@ -79,7 +79,7 @@ Verify manual downloads against [SHA256SUMS](https://github.com/Avacon00/CactusS
 
 Alpha.12 limits OBS connections to the local machine, improves overlay message validation and updates Rust dependencies.
 
-After setup, the bot checks GitHub at startup. In Settings → Support & About you can disable startup checks and alpha releases independently or check manually. From alpha.11, both checks wait for you to unlock a password-protected vault. Choosing Later postpones the check until you unlock it.
+After setup, the bot checks GitHub at startup. In Settings → Help & diagnostics you can disable startup checks and alpha releases independently or check manually. From alpha.11, both checks wait for you to unlock a password-protected vault. Choosing Later postpones the check until you unlock it.
 
 AppImage and Windows Portable install signed updates after confirmation and restart. Update Debian packages manually.
 

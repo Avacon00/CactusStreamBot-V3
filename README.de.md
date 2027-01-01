@@ -79,7 +79,7 @@ Prüfe manuelle Downloads mit [SHA256SUMS](https://github.com/Avacon00/CactusStr
 
 Alpha.12 erlaubt OBS-Verbindungen nur auf dem lokalen Rechner, verbessert die Prüfung von Overlay-Nachrichten und aktualisiert die Rust-Abhängigkeiten.
 
-Nach der Einrichtung sucht der Bot beim Start auf GitHub nach Updates. Unter Einstellungen → Support & Über kannst du die Startprüfung und Alpha-Versionen einzeln abschalten oder manuell suchen. Ab alpha.11 warten beide Suchwege, bis du den passwortgeschützten Tresor entsperrst. Bei „Später“ bleibt die Suche aus, bis du ihn entsperrst.
+Nach der Einrichtung sucht der Bot beim Start auf GitHub nach Updates. Unter Einstellungen → Hilfe & Diagnose kannst du die Startprüfung und Alpha-Versionen einzeln abschalten oder manuell suchen. Ab alpha.11 warten beide Suchwege, bis du den passwortgeschützten Tresor entsperrst. Bei „Später“ bleibt die Suche aus, bis du ihn entsperrst.
 
 AppImage und Windows Portable installieren signierte Updates erst nach deiner Bestätigung und starten neu. Debian-Pakete aktualisierst du manuell.
 
